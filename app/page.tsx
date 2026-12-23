@@ -67,24 +67,29 @@ function InteractiveRestroom({ choices, selected, onSelect }: { choices: Scenari
         <rect x="24" y="24" width="632" height="42" rx="12" fill="#f8f4eb" opacity=".78"/>
         <text x="340" y="51" textAnchor="middle" fill="#77796f" fontSize="12" fontWeight="800" letterSpacing="3">PICK YOUR POSITION</text>
 
-        {/* Background restroom users: fully clothed, with a playful animated water stream. */}
-        {[{x:168,shirt:"#7c9181",pants:"#454a43",delay:"0s"},{x:512,shirt:"#b68b70",pants:"#4b4c55",delay:"-.8s"}].map((person) => (
-          <g key={person.x} transform={`translate(${person.x} 0)`}>
-            <path d="M-25 194h50l-4 12v34q0 14-21 14t-21-14v-34z" fill="#f7f3ea" stroke="#aab4aa" strokeWidth="2.5"/>
-            <path d="M-14 205h28v28q0 8-14 8t-14-8z" fill="#d5e2df"/>
-            <ellipse cx="0" cy="267" rx="29" ry="6" fill="#8d877b" opacity=".25"/>
-            <g className="restroom-person" style={{transformOrigin:"0px 190px",animationDelay:person.delay}}>
-              <circle cx="0" cy="112" r="17" fill="#b77f5e"/>
-              <path d="M-16 106q1-23 19-19q14 2 15 20q-13-9-34-1" fill="#3e3831"/>
-              <path d="M-20 137q-2-8 8-12h24q10 4 8 12l9 65H-29z" fill={person.shirt}/>
-              <path d="M-17 195h34l-3 65h-12l-2-44-3 44h-12z" fill={person.pants}/>
-              <path d="M-18 145l-10 42m46-42 10 42" stroke="#b77f5e" strokeWidth="8" strokeLinecap="round"/>
-              <path d="M-12 259h12m6 0h12" stroke="#383b37" strokeWidth="7" strokeLinecap="round"/>
+        {/* Every occupant is centred on an occupied fixture. Draw people first so the porcelain visibly sits in front of them. */}
+        {[
+          { index: 0, name: "PERSON A", shirt: "#7c9181", pants: "#454a43", delay: "0s" },
+          { index: 2, name: "PERSON B", shirt: "#b68b70", pants: "#4b4c55", delay: "-.8s" },
+        ].map((person) => {
+          const x = positions[person.index];
+          return (
+            <g key={person.name} transform={`translate(${x} 0)`}>
+              <ellipse cx="0" cy="310" rx="25" ry="6" fill="#8d877b" opacity=".22"/>
+              <g className="restroom-person" style={{ transformOrigin: "0px 190px", animationDelay: person.delay }}>
+                <circle cx="0" cy="105" r="18" fill="#b77f5e"/>
+                <path d="M-17 99q1-23 19-20q14 2 15 20q-13-9-34 0" fill="#3e3831"/>
+                <path d="M-23 132q-2-8 9-13h28q11 5 9 13l8 126h-60z" fill={person.shirt}/>
+                <path d="M-18 248h36l-4 58h-11l-3-39-3 39h-11z" fill={person.pants}/>
+                <path d="M-20 145l-8 42m48-42 8 42" stroke="#b77f5e" strokeWidth="8" strokeLinecap="round"/>
+                <path d="M-13 304h12m6 0h12" stroke="#383b37" strokeWidth="7" strokeLinecap="round"/>
+              </g>
+              <path className="pee-stream" d="M0 214q-7 10 0 25" fill="none" stroke="#77bfc7" strokeWidth="3.5" strokeLinecap="round" style={{ animationDelay: person.delay }}/>
+              <rect x="-43" y="70" width="86" height="20" rx="10" fill="#39443b"/>
+              <text x="0" y="84" textAnchor="middle" fill="#fff" fontSize="8" fontWeight="900" letterSpacing="1">{person.name}</text>
             </g>
-            <path className="pee-stream" d="M2 197q-10 15 0 34" fill="none" stroke="#77bfc7" strokeWidth="3.5" strokeLinecap="round" style={{animationDelay:person.delay}}/>
-            <ellipse cx="2" cy="235" rx="8" ry="3" fill="#8acbd0" opacity=".55"/>
-          </g>
-        ))}
+          );
+        })}
 
         {choices.map((choice, index) => {
           const x = positions[index];
