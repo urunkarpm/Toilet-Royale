@@ -48,7 +48,8 @@ function SceneArt({ scene, className = "" }: { scene: Scenario["scene"]; classNa
 }
 
 function InteractiveRestroom({ choices, selected, onSelect }: { choices: Scenario["choices"]; selected: string | null; onSelect: (id: string) => void }) {
-  const positions = [78, 252, 426, 600];
+  // Four equal columns, sharing the same fixture baseline and label baseline.
+  const positions = [95, 258, 422, 585];
   return (
     <div className="overflow-hidden rounded-[26px] border border-[#d9d2c4] bg-[#e8e1d3] p-2 shadow-card sm:p-3">
       <svg viewBox="0 0 680 440" className="block h-auto w-full rounded-[20px]" role="group" aria-label="Interactive restroom. Click one of the four urinals to choose your spot." xmlns="http://www.w3.org/2000/svg">
@@ -107,13 +108,13 @@ function InteractiveRestroom({ choices, selected, onSelect }: { choices: Scenari
               </g>
               <circle cx={x} cy="238" r="12" fill={active ? "#d7f36a" : "#e5dfd3"} stroke={active ? "#78921e" : "#c5bcad"} strokeWidth="1.5" pointerEvents="none"/>
               <text x={x} y="242" textAnchor="middle" fill="#3d4431" fontSize="10" fontWeight="900" pointerEvents="none">{index+1}</text>
-              <text x={x} y="376" textAnchor="middle" fill="#24261f" fontSize="11" fontWeight="800" pointerEvents="none">{`SPOT ${index+1}`}</text>
-              {active && <g pointerEvents="none"><rect x={x-48} y="388" width="96" height="23" rx="11" fill="#171914"/><text x={x} y="403" textAnchor="middle" fill="#d7f36a" fontSize="9" fontWeight="900" letterSpacing="1">YOUR PICK</text></g>}
+              <text x={x} y="376" textAnchor="middle" fill="#24261f" fontSize="10" fontWeight="900" pointerEvents="none">{`0${index+1}`}</text>
             </g>
           );
         })}
         <text x="340" y="430" textAnchor="middle" fill="#77796f" fontSize="10" fontWeight="800" letterSpacing="2">TAP A URINAL TO CLAIM YOUR SPOT</text>
       </svg>
+      <div className="grid grid-cols-4 gap-1 border-t border-[#d2c9b8] px-1 pt-3 sm:gap-3 sm:px-3">{choices.map((choice, index) => <div key={choice.id} className={`min-h-[42px] px-1 text-center text-[9px] font-extrabold leading-tight sm:text-[11px] ${selected === choice.id ? "text-[#657d1d]" : "text-[#55584f]"}`}><span className="mb-1 block text-[8px] tracking-[.12em] text-[#969083]">SPOT 0{index+1}</span>{choice.label}</div>)}</div>
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3 text-[10px] font-bold tracking-[.12em] text-[#77796f]">
         <span>{selected ? choices.find((choice) => choice.id === selected)?.label : "FOUR SPOTS. ONE DECISION."}</span>
         <span className="text-[#8ca72d]">CLICK THE PORCELAIN</span>
@@ -246,12 +247,23 @@ export default function Home() {
             <div className="mb-7 flex items-center justify-between gap-4"><button onClick={restart} className="inline-flex items-center gap-2 text-xs font-bold text-[#77796f] hover:text-[#171914]"><ArrowLeft size={15}/> QUIT ROUND</button><div className="text-[10px] font-black tracking-[.2em] text-[#77796f]">SCENARIO <span className="text-[#171914]">{String(index + 1).padStart(2, "0")}</span> / 10</div><div className="flex items-center gap-2 text-xs font-bold"><Clock3 size={14}/>{timerEnabled ? `00:${String(seconds).padStart(2, "0")}` : "NO TIMER"}</div></div>
             <div className="mb-8 h-1.5 overflow-hidden rounded-full bg-[#e3ddcf]"><motion.div className="h-full rounded-full bg-[#a4c53e]" animate={{ width: `${((index + (revealed ? 1 : 0)) / scenarios.length) * 100}%` }} transition={{ duration: .45 }}/></div>
             <div className="mx-auto max-w-[900px]">
-              <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <div className="text-[10px] font-black tracking-[.2em] text-[#8ca72d]">SCENARIO {String(index + 1).padStart(2, "0")} / {scenario.category}</div>
-                  <h2 className="display mt-2 text-3xl font-bold leading-[.98] sm:text-4xl">{scenario.title}</h2>
+              <div className="mb-5">
+                <div className="mb-3 flex flex-wrap items-center gap-2">
+                  <span className="text-[10px] font-black tracking-[.2em] text-[#8ca72d]">ROUND {String(index + 1).padStart(2, "0")} / {scenario.category}</span>
+                  <span className="rounded-full border border-[#d9d2c4] bg-white/60 px-2.5 py-1 text-[9px] font-black tracking-[.14em] text-[#77796f]">{scenario.difficulty}</span>
                 </div>
-                <p className="text-xs font-semibold text-[#77796f]">Choose by clicking the actual urinal.</p>
+                <h2 className="display text-3xl font-bold leading-[.98] sm:text-4xl">{scenario.title}</h2>
+                <div className="mt-4 grid gap-3 sm:grid-cols-[1.2fr_.8fr]">
+                  <div className="rounded-2xl border border-[#ded7c9] bg-white/65 p-4 sm:p-5">
+                    <div className="mb-2 flex items-center gap-2 text-[9px] font-black tracking-[.2em] text-[#77796f]"><Info size={13}/> THE SITUATION</div>
+                    <p className="text-sm leading-6 text-[#41443b]">{scenario.setup}</p>
+                  </div>
+                  <div className="rounded-2xl border border-[#cbd99b] bg-[#edf4d9] p-4 sm:p-5">
+                    <div className="mb-2 flex items-center gap-2 text-[9px] font-black tracking-[.2em] text-[#70851f]"><Sparkles size={13}/> THE TWIST</div>
+                    <p className="text-sm font-semibold leading-6 text-[#414b2b]">{scenario.twist}</p>
+                  </div>
+                </div>
+                <p className="mt-4 text-center text-[10px] font-bold tracking-[.12em] text-[#77796f]">NOW CHOOSE YOUR SPOT — CLICK THE PORCELAIN</p>
               </div>
               {!revealed ? <div>
                 <InteractiveRestroom choices={scenario.choices} selected={selected} onSelect={setSelected}/>
