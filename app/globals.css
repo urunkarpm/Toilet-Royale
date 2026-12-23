@@ -4,7 +4,7 @@
 
 :root { color-scheme: dark; }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: auto; }
 body {
   margin: 0;
   background: #080a0d;
@@ -13,10 +13,7 @@ body {
 }
 button { font: inherit; }
 ::selection { background: #d7f36a; color: #10130b; }
-.grain {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.12'/%3E%3C/svg%3E");
-  pointer-events: none;
-}
+.grain { display: none; pointer-events: none; }
 .display { font-family: var(--font-display), Arial, sans-serif; letter-spacing: -.065em; }
 .panel-shadow { box-shadow: 0 28px 90px rgba(0, 0, 0, .48), 0 0 40px rgba(215, 243, 106, .035); }
 .choice-button { transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease; }
@@ -55,13 +52,13 @@ body {
     radial-gradient(ellipse at 18% 8%, rgba(166, 41, 108, .11), transparent 35rem),
     radial-gradient(ellipse at 82% 28%, rgba(85, 120, 37, .10), transparent 32rem),
     linear-gradient(180deg, #0b0d10 0%, #080a0d 55%, #0d1014 100%);
-  background-attachment: fixed;
+  background-attachment: scroll;
 }
 .grain { opacity: .26; mix-blend-mode: soft-light; }
 .urinal-target:hover {
   filter: drop-shadow(0 0 9px rgba(215, 243, 106, .55));
 }
-.restroom-person { animation-duration: 3.4s; }
+.restroom-person { animation-duration: 5s; }
 
 button:not(:disabled) { cursor: pointer; }
 button:disabled { filter: saturate(.35); }
