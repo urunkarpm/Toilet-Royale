@@ -331,7 +331,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
         })}
 
         {walkingTo === null && <g transform="translate(360 326)" opacity=".96"><ellipse cx="0" cy="40" rx="24" ry="5" fill="#000" opacity=".28"/><g className="restroom-person"><ellipse cx="0" cy="0" rx="16" ry="18" fill="#b77f5e"/><path d="M-17 -3q-2-22 17-22t17 22q-8-8-17-8t-17 8" fill="#24211f"/><path d="M-23 27q-1-10 10-13h26q11 3 10 13l7 104h-60z" fill="#a4c53e"/><path d="M-20 38l-12 45m52-45 12 45" stroke="#b77f5e" strokeWidth="8" strokeLinecap="round"/><path d="M-17 125h34l-3 57h-11l-3-40-3 40h-11z" fill="#4d514c"/><path d="M-16 180h12m8 0h12" stroke="#343a34" strokeWidth="7" strokeLinecap="round"/></g></g>}
-        {walkingTo !== null && <motion.g initial={{ x: 360, y: 520, opacity: 0 }} animate={livePeople.some((person) => person.slotIndex === walkingTo) ? { x: 360, y: 390, opacity: 1 } : { x: slots[walkingTo]?.x ?? 360, y: 326, opacity: 1 }} transition={{ duration: livePeople.some((person) => person.slotIndex === walkingTo) ? 0.2 : 1.05, ease: "easeInOut" }}><ellipse cx="0" cy="40" rx="24" ry="5" fill="#000" opacity=".28"/><g className="restroom-person"><ellipse cx="0" cy="0" rx="16" ry="18" fill="#b77f5e"/><path d="M-17 -3q-2-22 17-22t17 22q-8-8-17-8t-17 8" fill="#24211f"/><path d="M-23 27q-1-10 10-13h26q11 3 10 13l7 104h-60z" fill="#a4c53e"/><path d="M-20 38l-12 45m52-45 12 45" stroke="#b77f5e" strokeWidth="8" strokeLinecap="round"/><path d="M-17 125h34l-3 57h-11l-3-40-3 40h-11z" fill="#4d514c"/><path d="M-16 180h12m8 0h12" stroke="#343a34" strokeWidth="7" strokeLinecap="round"/></g>{livePeople.some((person) => person.slotIndex === walkingTo) && <g transform="translate(0 -34)"><rect x="-38" y="-16" width="76" height="15" rx="7" fill="#fffdf8" stroke="#a96560"/><text x="0" y="-5" textAnchor="middle" fontSize="7" fontWeight="900" fill="#965a55">WAITING...</text></g>}</motion.g>}
+        {walkingTo !== null && <motion.g initial={{ x: 360, y: 520, opacity: 0 }} animate={livePeople.some((person) => person.slotIndex === walkingTo) ? { x: 360, y: 365, opacity: 1 } : { x: slots[walkingTo]?.x ?? 360, y: 326, opacity: 1 }} transition={{ duration: livePeople.some((person) => person.slotIndex === walkingTo) ? 0.2 : 1.05, ease: "easeInOut" }}><ellipse cx="0" cy="40" rx="24" ry="5" fill="#000" opacity=".28"/><g className="restroom-person"><ellipse cx="0" cy="0" rx="16" ry="18" fill="#b77f5e"/><path d="M-17 -3q-2-22 17-22t17 22q-8-8-17-8t-17 8" fill="#24211f"/><path d="M-23 27q-1-10 10-13h26q11 3 10 13l7 104h-60z" fill="#a4c53e"/><path d="M-20 38l-12 45m52-45 12 45" stroke="#b77f5e" strokeWidth="8" strokeLinecap="round"/><path d="M-17 125h34l-3 57h-11l-3-40-3 40h-11z" fill="#4d514c"/><path d="M-16 180h12m8 0h12" stroke="#343a34" strokeWidth="7" strokeLinecap="round"/></g>{livePeople.some((person) => person.slotIndex === walkingTo) && <g transform="translate(0 -34)"><rect x="-38" y="-16" width="76" height="15" rx="7" fill="#fffdf8" stroke="#a96560"/><text x="0" y="-5" textAnchor="middle" fontSize="7" fontWeight="900" fill="#965a55">WAITING...</text></g>}</motion.g>}
 
         {slots.map((slot, slotIndex) => {
           const x = slot.x;
@@ -553,9 +553,10 @@ export default function Home() {
     const nextAnswers = [...answers.filter((item) => item.scenarioId !== scenario.id), answer];
     setAnswers(nextAnswers);
     setSelected(null);
+    const selectedChoice = scenario.choices.find((choice) => choice.id === choiceId);
     setRoundFeedback({
-      headline: didTimeout ? "DIGNITY: DEPARTED." : waitedMs > 0 ? "A TEST OF PATIENCE." : "DECISION MADE.",
-      caption: didTimeout ? "Your bladder has filed a formal complaint." : waitedMs > 0 ? "You waited. The room noticed. Nobody said a word." : "The room will remember this. Unfortunately.",
+      headline: didTimeout ? "DIGNITY: DEPARTED." : selectedChoice?.outcomeTitle ?? selectedChoice?.label ?? "DECISION MADE.",
+      caption: didTimeout ? "Your bladder has filed a formal complaint." : selectedChoice?.outcome ?? (waitedMs > 0 ? "You waited. The room noticed. Nobody said a word." : "The room will remember this. Unfortunately."),
       busted: didTimeout,
     });
     window.setTimeout(() => {
@@ -658,7 +659,7 @@ export default function Home() {
               <AnimatePresence>
                 {roundFeedback && <motion.div key="round-feedback" initial={{ opacity: 0, y: 12, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.22 }} className={`mt-3 flex items-center gap-3 rounded-2xl border px-4 py-3 shadow-sm ${roundFeedback.busted ? "border-[#d9aaa2] bg-[#f5e5e1]" : "border-[#dce5cb] bg-[#f4f7ec]"}`}>
                   <div className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl text-lg font-black ${roundFeedback.busted ? "bg-[#a96560] text-white" : "bg-[#dce9bd] text-[#526b24]"}`}>{roundFeedback.busted ? "!" : "✓"}</div>
-                  <div className="min-w-0"><div className="display text-lg font-bold leading-tight">{roundFeedback.headline}</div><div className="text-xs text-[#66685e]">{roundFeedback.caption}</div></div>
+                  <div className="min-w-0"><div className="display text-lg font-bold leading-tight">{roundFeedback.headline}</div><div className="line-clamp-2 text-xs text-[#66685e]">{roundFeedback.caption}</div></div>
                   <div className="ml-auto shrink-0 text-[8px] font-black tracking-[.12em] text-[#77796f]">NEXT...</div>
                 </motion.div>}
               </AnimatePresence>
