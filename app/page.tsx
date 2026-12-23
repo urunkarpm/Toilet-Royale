@@ -20,9 +20,10 @@ function SceneArt({ scene, className = "" }: { scene: Scenario["scene"]; classNa
       {[35, 205, 375, 545].map((x) => <path key={x} d={`M${x} 0V275`} stroke="#313841" strokeWidth="2"/>)}
       <rect x="42" y="30" width="180" height="12" rx="6" fill="#343a43"/>
       <rect x="470" y="28" width="160" height="14" rx="7" fill="#343a43"/>
-      <rect x="250" y="36" width="178" height="96" rx="10" fill="#292f36" stroke="#3a414a" strokeWidth="3"/>
-      <rect x="263" y="49" width="152" height="70" rx="5" fill="#28343a"/>
-      <path d="M263 91H415" stroke="#292f36" strokeWidth="4"/>
+      <rect x="250" y="36" width="178" height="96" rx="10" fill="#12171d" stroke="#d7f36a" strokeWidth="2"/>
+      <rect x="263" y="49" width="152" height="70" rx="5" fill="#1d3036"/>
+      <text x="339" y="79" textAnchor="middle" fill="#d7f36a" fontSize="11" fontWeight="900" letterSpacing="2">NO SMALL</text>
+      <text x="339" y="99" textAnchor="middle" fill="#ff80bd" fontSize="15" fontWeight="900" letterSpacing="2">TALK.</text>
       <rect x="270" y="143" width="138" height="9" rx="4" fill="#525a64"/>
       {people.map((color, i) => {
         const x = 120 + i * 180;
@@ -47,9 +48,23 @@ function SceneArt({ scene, className = "" }: { scene: Scenario["scene"]; classNa
   );
 }
 
-function InteractiveRestroom({ choices, selected, onSelect }: { choices: Scenario["choices"]; selected: string | null; onSelect: (id: string) => void }) {
+function InteractiveRestroom({ scenario, selected, onSelect }: { scenario: Scenario; selected: string | null; onSelect: (id: string) => void }) {
+  const choices = scenario.choices;
   // Four equal columns, sharing the same fixture baseline and label baseline.
   const positions = [95, 258, 422, 585];
+  const occupantNames: Record<string, [string, string]> = {
+    "office-politics": ["THE MANAGER", "KEVIN / ACCOUNTS"],
+    "mall-urinal": ["MALL DAD", "LOST TOURIST"],
+    airport: ["GATE 27 GUY", "NECK-PILLOW NINJA"],
+    wedding: ["BRIDE'S DAD", "OLD PRINCIPAL"],
+    stadium: ["HOME FAN", "AWAY FAN"],
+    nightclub: ["THE GHOSTED EX", "MYSTERY REGULAR"],
+    "petrol-pump": ["HIGHWAY UNCLE", "NIGHT-SHIFT LEGEND"],
+    cafe: ["DATE'S FRIEND", "MIRROR GUY"],
+    concert: ["FRONT-ROW FAN", "THE ROADIE"],
+    "final-boss": ["YOUR NEIGHBOUR", "GYM TRAINER"],
+  };
+  const [firstOccupant, secondOccupant] = occupantNames[scenario.id] ?? ["GUY #1", "GUY #2"];
   return (
     <div className="overflow-hidden rounded-[26px] border border-[#2b3038] bg-[#191e24] p-2 shadow-card sm:p-3">
       <svg viewBox="0 0 680 440" className="block h-auto w-full rounded-[20px]" role="group" aria-label="Interactive restroom. Click one of the four urinals to choose your spot." xmlns="http://www.w3.org/2000/svg">
@@ -74,8 +89,8 @@ function InteractiveRestroom({ choices, selected, onSelect }: { choices: Scenari
         </g>
         {/* Every occupant is centred on an occupied fixture. Draw people first so the porcelain visibly sits in front of them. */}
         {[
-          { index: 0, name: "GUY #1", shirt: "#7c9181", pants: "#454a43", delay: "0s" },
-          { index: 2, name: "GUY #2", shirt: "#b68b70", pants: "#4b4c55", delay: "-.8s" },
+          { index: 0, name: firstOccupant, shirt: "#7c9181", pants: "#454a43", delay: "0s" },
+          { index: 2, name: secondOccupant, shirt: "#b68b70", pants: "#4b4c55", delay: "-.8s" },
         ].map((person) => {
           const x = positions[person.index];
           return (
@@ -90,8 +105,8 @@ function InteractiveRestroom({ choices, selected, onSelect }: { choices: Scenari
                 <path d="M-13 304h12m6 0h12" stroke="#383b37" strokeWidth="7" strokeLinecap="round"/>
               </g>
               <path className="pee-stream" d="M0 214q-7 10 0 25" fill="none" stroke="#77bfc7" strokeWidth="3.5" strokeLinecap="round" style={{ animationDelay: person.delay }}/>
-              <rect x="-43" y="70" width="86" height="20" rx="10" fill="#182019"/>
-              <text x="0" y="84" textAnchor="middle" fill="#fff" fontSize="8" fontWeight="900" letterSpacing="1">{person.name}</text>
+              <rect x="-66" y="70" width="132" height="20" rx="10" fill="#182019" stroke="#d7f36a" strokeOpacity=".45"/>
+              <text x="0" y="84" textAnchor="middle" fill="#fff" fontSize="7.3" fontWeight="900" letterSpacing=".55">{person.name}</text>
             </g>
           );
         })}
@@ -141,7 +156,7 @@ function Logo() {
 }
 
 function Meter({ label, value, color }: { label: string; value: number; color: string }) {
-  return <div><div className="mb-2 flex items-center justify-between text-xs font-bold"><span>{label}</span><span className="tabular-nums text-[#a1a6ae]">{value}</span></div><div className="h-2 overflow-hidden rounded-full bg-[#e8e3d8]"><motion.div initial={{ width: 0 }} animate={{ width: `${value}%` }} transition={{ duration: .65, ease: "easeOut" }} className="h-full rounded-full" style={{ backgroundColor: color }}/></div></div>;
+  return <div><div className="mb-2 flex items-center justify-between text-xs font-bold"><span>{label}</span><span className="tabular-nums text-[#a1a6ae]">{value}</span></div><div className="h-2 overflow-hidden rounded-full bg-[#303740]"><motion.div initial={{ width: 0 }} animate={{ width: `${value}%` }} transition={{ duration: .65, ease: "easeOut" }} className="h-full rounded-full" style={{ backgroundColor: color }}/></div></div>;
 }
 
 export default function Home() {
@@ -258,7 +273,7 @@ export default function Home() {
 
           {screen === "game" && <motion.section key="game" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} className="mx-auto w-full max-w-[980px] flex-1 py-8">
             <div className="mb-7 flex items-center justify-between gap-4"><button onClick={restart} className="inline-flex items-center gap-2 text-xs font-bold text-[#a1a6ae] hover:text-[#f1f2eb]"><ArrowLeft size={15}/> QUIT ROUND</button><div className="text-[10px] font-black tracking-[.2em] text-[#a1a6ae]">SCENARIO <span className="text-[#f1f2eb]">{String(index + 1).padStart(2, "0")}</span> / 10</div><div className="flex items-center gap-2 text-xs font-bold"><Clock3 size={14}/>{timerEnabled ? `00:${String(seconds).padStart(2, "0")}` : "NO TIMER"}</div></div>
-            <div className="mb-8 h-1.5 overflow-hidden rounded-full bg-[#252b32]"><motion.div className="h-full rounded-full bg-[#a4c53e]" animate={{ width: `${((index + (revealed ? 1 : 0)) / scenarios.length) * 100}%` }} transition={{ duration: .45 }}/></div>
+            <div className="mb-8 h-1.5 overflow-hidden rounded-full bg-[#252b32]"><motion.div className="h-full rounded-full bg-[#d7f36a] shadow-[0_0_14px_rgba(215,243,106,.6)]" animate={{ width: `${((index + (revealed ? 1 : 0)) / scenarios.length) * 100}%` }} transition={{ duration: .45 }}/></div>
             <div className="mx-auto max-w-[900px]">
               <div className="mb-5">
                 <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -279,7 +294,7 @@ export default function Home() {
                 <p className="mt-4 text-center text-[10px] font-bold tracking-[.12em] text-[#a1a6ae]">NOW CHOOSE YOUR SPOT — CLICK THE PORCELAIN</p>
               </div>
               {!revealed ? <div>
-                <InteractiveRestroom choices={scenario.choices} selected={selected} onSelect={setSelected}/>
+                <InteractiveRestroom scenario={scenario} selected={selected} onSelect={setSelected}/>
                 <div className="mt-4 flex items-center justify-between gap-3">
                   <span className="text-[10px] font-bold tracking-[.14em] text-[#989fa8]">{selected ? "SPOT SELECTED — READY?" : "PICK ONE OF THE FOUR SPOTS"}</span>
                   <button disabled={!selected} onClick={commitChoice} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#d7f36a] px-5 py-3.5 text-xs font-bold text-[#11150d] transition hover:bg-[#c2e957] disabled:cursor-not-allowed disabled:opacity-35">LOCK IT IN <ArrowRight size={15}/></button>
@@ -288,7 +303,7 @@ export default function Home() {
                 <div className="flex items-center gap-2 text-[9px] font-black tracking-[.2em] text-[#c4ef57]"><Sparkles size={13}/> CONSEQUENCE UNLOCKED</div>
                 <h3 className="display mt-3 text-2xl font-bold">{currentChoice?.outcomeTitle ?? "The clock has made the choice."}</h3>
                 <p className="mt-2 text-sm leading-6 text-[#c0c1bb]">{currentChoice?.outcome ?? "Time ran out. Your instinct chose the fallback option. We hope it was worth it."}</p>
-                {currentChoice && <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">{(Object.keys(statLabels) as StatKey[]).map((key) => <div key={key} className="rounded-lg bg-[#171c22]/90 p-2.5"><div className="text-[9px] font-bold text-[#a1a6ae]">{statLabels[key]}</div><div className={`mt-1 text-sm font-black ${currentChoice.scores[key] >= 0 ? "text-[#607b19]" : "text-[#b65c4a]"}`}>{currentChoice.scores[key] > 0 ? "+" : ""}{currentChoice.scores[key]}</div></div>)}</div>}
+                {currentChoice && <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">{(Object.keys(statLabels) as StatKey[]).map((key) => <div key={key} className="rounded-lg bg-[#171c22]/90 p-2.5"><div className="text-[9px] font-bold text-[#a1a6ae]">{statLabels[key]}</div><div className={`mt-1 text-sm font-black ${currentChoice.scores[key] >= 0 ? "text-[#d7f36a]" : "text-[#ff8b83]"}`}>{currentChoice.scores[key] > 0 ? "+" : ""}{currentChoice.scores[key]}</div></div>)}</div>}
                 <button onClick={nextScenario} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#d7f36a] px-5 py-4 text-sm font-bold text-[#11150d] hover:bg-[#c2e957]">{index === 9 ? "REVEAL MY VERDICT" : "NEXT SCENARIO"} <ArrowRight size={16}/></button>
               </motion.div>}
             </div>
@@ -298,7 +313,7 @@ export default function Home() {
             <div className="text-center"><div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-[#d7f36a] text-[#11150d]"><Trophy size={27}/></div><div className="text-[10px] font-black tracking-[.25em] text-[#a1a6ae]">THE ROYALE RESULTS ARE IN</div><h1 className="display mt-3 text-5xl font-bold sm:text-7xl">YOUR DIGNITY.<br/><span className="text-[#c0eb4b]">OUR VERDICT.</span></h1></div>
             <div className="panel-shadow mx-auto mt-9 max-w-[700px] overflow-hidden rounded-[26px] border border-white/10 bg-[#171c22]/90">
               <div className="bg-[#11161c] px-6 py-8 text-center text-[#f2f1e8] sm:px-10"><div className="text-[9px] font-black tracking-[.25em] text-[#d7f36a]">YOUR RESTROOM PERSONA</div><div className="display mt-3 text-4xl font-bold sm:text-5xl">{archetype.name}</div><p className="mt-2 text-sm text-[#a1a6ae]">{archetype.subtitle}</p><div className="mt-7 flex items-end justify-center gap-2"><span className="display text-7xl font-bold text-[#d7f36a]">{overall}</span><span className="mb-2 text-sm font-bold text-[#a1a6ae]">/ 100</span></div><div className="mt-5 inline-flex rounded-full border border-white/15 px-4 py-2 text-xs italic text-[#d9dcd2]">"{archetype.roast}"</div></div>
-              <div className="grid gap-8 p-6 sm:grid-cols-[1fr_1fr] sm:p-9"><div><div className="mb-4 text-[10px] font-black tracking-[.2em] text-[#a1a6ae]">YOUR STATS</div><div className="space-y-5"><Meter label="DIGNITY" value={stats.dignity} color="#9dbb37"/><Meter label="BRO CODE" value={stats.broCode} color="#7196a4"/><Meter label="SURVIVAL" value={stats.survival} color="#d49b64"/><Meter label="CONFIDENCE" value={stats.confidence} color="#a18cc5"/></div></div><div className="flex flex-col justify-between"><div><div className="mb-3 text-[10px] font-black tracking-[.2em] text-[#a1a6ae]">THE OFFICIAL ASSESSMENT</div><p className="text-sm leading-7 text-[#c0c1bb]">{archetype.description}</p></div><div className="mt-6 rounded-xl bg-[#20262d] p-4"><div className="text-[9px] font-black tracking-[.18em] text-[#a1a6ae]">YOUR CAMPAIGN</div><div className="display mt-1 text-2xl font-bold">10 / 10</div><div className="text-xs text-[#a1a6ae]">Scenarios survived. Mostly.</div></div></div></div>
+              <div className="grid gap-8 p-6 sm:grid-cols-[1fr_1fr] sm:p-9"><div><div className="mb-4 text-[10px] font-black tracking-[.2em] text-[#a1a6ae]">YOUR STATS</div><div className="space-y-5"><Meter label="DIGNITY" value={stats.dignity} color="#d7f36a"/><Meter label="BRO CODE" value={stats.broCode} color="#54d4df"/><Meter label="SURVIVAL" value={stats.survival} color="#ffad73"/><Meter label="CONFIDENCE" value={stats.confidence} color="#c08aff"/></div></div><div className="flex flex-col justify-between"><div><div className="mb-3 text-[10px] font-black tracking-[.2em] text-[#a1a6ae]">THE OFFICIAL ASSESSMENT</div><p className="text-sm leading-7 text-[#c0c1bb]">{archetype.description}</p></div><div className="mt-6 rounded-xl bg-[#20262d] p-4"><div className="text-[9px] font-black tracking-[.18em] text-[#a1a6ae]">YOUR CAMPAIGN</div><div className="display mt-1 text-2xl font-bold">10 / 10</div><div className="text-xs text-[#a1a6ae]">Scenarios survived. Mostly.</div></div></div></div>
               <div className="flex flex-col gap-3 border-t border-[#303740] p-5 sm:flex-row"><button onClick={shareResult} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#d7f36a] px-5 py-4 text-sm font-bold text-[#11150d] hover:bg-[#c2e957]"><Share2 size={16}/>{copied ? "COPIED TO CLIPBOARD" : "SHARE MY VERDICT"}</button><button onClick={restart} className="flex items-center justify-center gap-2 rounded-xl border border-[#353b44] px-5 py-4 text-sm font-bold hover:bg-[#080a0d] text-[#f2f1e8]"><RotateCcw size={16}/> PLAY AGAIN</button></div>
             </div>
             {history.length > 0 && <div className="mx-auto mt-8 max-w-[700px]"><div className="mb-3 flex items-center gap-2 text-[10px] font-black tracking-[.2em] text-[#a1a6ae]"><History size={14}/> RECENT VERDICTS</div><div className="space-y-2">{history.slice(0, 3).map((item, i) => <div key={item.date + i} className="flex items-center justify-between rounded-xl border border-[#353b44] bg-[#171c22]/80 px-4 py-3 text-xs"><span className="font-bold">{item.archetype}</span><span className="tabular-nums text-[#a1a6ae]">{item.score}/100 · {new Date(item.date).toLocaleDateString()}</span></div>)}</div></div>}
