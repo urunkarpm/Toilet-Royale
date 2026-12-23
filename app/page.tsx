@@ -48,111 +48,216 @@ function SceneArt({ scene, className = "" }: { scene: Scenario["scene"]; classNa
   );
 }
 
-function InteractiveRestroom({ scenario, selected, onSelect }: { scenario: Scenario; selected: string | null; onSelect: (id: string) => void }) {
-  const choices = scenario.choices;
-  // Four equal columns, sharing the same fixture baseline and label baseline.
-  const positions = [95, 258, 422, 585];
-  const occupantNames: Record<string, [string, string]> = {
-    "office-politics": ["THE MANAGER", "KEVIN / ACCOUNTS"],
-    "mall-urinal": ["MALL DAD", "LOST TOURIST"],
-    airport: ["GATE 27 GUY", "NECK-PILLOW NINJA"],
-    wedding: ["BRIDE'S DAD", "OLD PRINCIPAL"],
-    stadium: ["HOME FAN", "AWAY FAN"],
-    nightclub: ["THE GHOSTED EX", "MYSTERY REGULAR"],
-    "petrol-pump": ["HIGHWAY UNCLE", "NIGHT-SHIFT LEGEND"],
-    cafe: ["DATE'S FRIEND", "MIRROR GUY"],
-    concert: ["FRONT-ROW FAN", "THE ROADIE"],
-    "final-boss": ["YOUR NEIGHBOUR", "GYM TRAINER"],
+type RestroomPerson = {
+  name: string;
+  shirt: string;
+  pants: string;
+  skin: string;
+  hair: string;
+  accessory: "glasses" | "cap" | "phone" | "none";
+  delay: string;
+  duration: string;
+  phrase: string;
+};
+
+type RestroomSlot = {
+  x: number;
+  physicalNumber: number;
+  choice?: Scenario["choices"][number];
+  person?: RestroomPerson;
+};
+
+function createRandom(seed: number) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let value = state;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
   };
-  const [firstOccupant, secondOccupant] = occupantNames[scenario.id] ?? ["GUY #1", "GUY #2"];
+}
+
+function shuffled<T>(items: T[], random: () => number): T[] {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+function createRestroomLayout(scenario: Scenario, seed: number) {
+  const random = createRandom(seed);
+  const cast: Record<string, { names: string[]; minimum: number }> = {
+    "office-politics": { names: ["THE MANAGER", "KEVIN / ACCOUNTS", "INTERN ON PROBATION"], minimum: 2 },
+    "mall-urinal": { names: ["MALL DAD", "LOST TOURIST", "SECURITY UNCLE"], minimum: 2 },
+    airport: { names: ["GATE 27 GUY", "NECK-PILLOW NINJA", "FREQUENT FLYER"], minimum: 1 },
+    wedding: { names: ["BRIDE'S DAD", "OLD PRINCIPAL", "RELATIVE FROM PUNE"], minimum: 2 },
+    stadium: { names: ["HOME FAN", "AWAY FAN", "OVEREXCITED REF"], minimum: 2 },
+    nightclub: { names: ["THE GHOSTED EX", "MYSTERY REGULAR", "DANCE-FLOOR PHILOSOPHER"], minimum: 1 },
+    "petrol-pump": { names: ["HIGHWAY UNCLE", "NIGHT-SHIFT LEGEND"], minimum: 0 },
+    cafe: { names: ["DATE'S FRIEND", "MIRROR GUY"], minimum: 1 },
+    concert: { names: ["FRONT-ROW FAN", "THE ROADIE", "MERCH QUEUE LEGEND"], minimum: 1 },
+    "final-boss": { names: ["YOUR NEIGHBOUR", "GYM TRAINER", "THE LEG-DAY GUY"], minimum: 2 },
+  };
+  const palette = [
+    { wall: "#252b32", floor: "#11161c", grid: "#343a43", neon: "#d7f36a", hot: "#ff80bd", water: "#62d9df" },
+    { wall: "#25202d", floor: "#15101d", grid: "#46344e", neon: "#c7a3ff", hot: "#ff79a8", water: "#73dbed" },
+    { wall: "#1c2a2b", floor: "#0e171a", grid: "#294244", neon: "#64e6cb", hot: "#ffc078", water: "#8de7f0" },
+    { wall: "#30251e", floor: "#17110d", grid: "#49372a", neon: "#ffcb62", hot: "#ff83a8", water: "#72d9dc" },
+  ][Math.floor(random() * 4)];
+  const signLines = [
+    ["AIM LOW.", "DREAM BIG."],
+    ["NO SMALL", "TALK."],
+    ["WASH YOUR", "HANDS, LEGEND."],
+    ["YOUR EX", "IS OUTSIDE."],
+    ["THIS IS", "NOT A PODCAST."],
+    ["KEEP CALM.", "ZIP IT."],
+  ][Math.floor(random() * 6)];
+  const props = ["mirror", "sink", "vent", "wet-floor", "pipe"][Math.floor(random() * 5)];
+  const castConfig = cast[scenario.id] ?? { names: ["MYSTERY GUY", "REGULAR GUY"], minimum: 1 };
+  const peopleCount = castConfig.minimum + Math.floor(random() * (castConfig.names.length - castConfig.minimum + 1));
+  const namePool = shuffled(castConfig.names, random).slice(0, peopleCount);
+  const shirts = ["#7c9181", "#b68b70", "#7e83a9", "#bd9b54", "#568d95", "#a66f83", "#768cbd"];
+  const pants = ["#343b46", "#4b4c55", "#343b35", "#554338", "#34354a"];
+  const skins = ["#b77f5e", "#d29a72", "#98694f", "#e0ad84", "#a87459"];
+  const hair = ["#24211f", "#463329", "#17191b", "#6d5542", "#292c3f"];
+  const accessories: RestroomPerson["accessory"][] = ["glasses", "cap", "phone", "none", "none"];
+  const phrases = ["NO EYE CONTACT.", "BRO. REALLY?", "NICE WEATHER.", "WE MEET AGAIN.", "LEG DAY TOMORROW.", "I'M JUST HERE.", "NOT A WORD."];
+  const people = namePool.map((name, index) => ({
+    name,
+    shirt: shirts[Math.floor(random() * shirts.length)],
+    pants: pants[Math.floor(random() * pants.length)],
+    skin: skins[Math.floor(random() * skins.length)],
+    hair: hair[Math.floor(random() * hair.length)],
+    accessory: accessories[Math.floor(random() * accessories.length)],
+    delay: `${(random() * -1.8).toFixed(2)}s`,
+    duration: `${(2.3 + random() * 1.8).toFixed(2)}s`,
+    phrase: phrases[Math.floor(random() * phrases.length)],
+  }));
+  const totalFixtures = scenario.choices.length + people.length;
+  const occupiedSlots = new Set(shuffled(Array.from({ length: totalFixtures }, (_, i) => i), random).slice(0, people.length));
+  const choicePool = shuffled(scenario.choices, random);
+  const slots: RestroomSlot[] = [];
+  let personIndex = 0;
+  let choiceIndex = 0;
+  for (let i = 0; i < totalFixtures; i += 1) {
+    const x = totalFixtures === 1 ? 360 : 54 + (612 / (totalFixtures - 1)) * i;
+    if (occupiedSlots.has(i)) {
+      slots.push({ x, physicalNumber: i + 1, person: people[personIndex++] });
+    } else {
+      slots.push({ x, physicalNumber: i + 1, choice: choicePool[choiceIndex++] });
+    }
+  }
+  return { slots, palette, signLines, props, peopleCount, totalFixtures };
+}
+
+function InteractiveRestroom({ scenario, seed, selected, onSelect }: { scenario: Scenario; seed: number; selected: string | null; onSelect: (id: string) => void }) {
+  const layout = useMemo(() => createRestroomLayout(scenario, seed), [scenario, seed]);
+  const { slots, palette, signLines, props } = layout;
+  const choices = slots.filter((slot) => slot.choice);
+
   return (
     <div className="overflow-hidden rounded-[26px] border border-[#2b3038] bg-[#191e24] p-2 shadow-card sm:p-3">
-      <svg viewBox="0 0 680 440" className="block h-auto w-full rounded-[20px]" role="group" aria-label="Interactive restroom. Click one of the four urinals to choose your spot." xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="0 0 720 470" className="block h-auto w-full rounded-[20px]" role="group" aria-label={`Dynamic restroom with ${layout.totalFixtures} fixtures and ${layout.peopleCount} people. Click a vacant fixture to choose your spot.`} xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="restroom-wall" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#252b32"/><stop offset="1" stopColor="#151a20"/></linearGradient>
-          <linearGradient id="porcelain" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff"/><stop offset="1" stopColor="#d8e0d9"/></linearGradient>
+          <linearGradient id="restroom-wall" x1="0" y1="0" x2="0" y2="1"><stop stopColor={palette.wall}/><stop offset="1" stopColor={palette.floor}/></linearGradient>
+          <linearGradient id="porcelain" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff"/><stop offset="1" stopColor="#c5d4cf"/></linearGradient>
           <filter id="selected-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
         </defs>
-        <rect width="680" height="440" rx="22" fill="url(#restroom-wall)"/>
-        <path d="M0 0H680V74H0z" fill="#1b2027"/>
-        {[0,170,340,510,680].map((x) => <path key={x} d={`M${x} 0V300`} stroke="#343a43" strokeWidth="3"/>)}
-        <path d="M0 300H680V440H0z" fill="#11161c"/>
-        <path d="M0 306H680" stroke="#414852" strokeWidth="4"/>
-        {[40,210,380,550].map((x) => <path key={x} d={`M${x} 330l-28 110M${x+90} 330l28 110`} stroke="#2f3740" strokeWidth="2" opacity=".65"/>)}
-        <rect x="24" y="24" width="632" height="42" rx="12" fill="#14191f" stroke="#d7f36a" strokeOpacity=".48" strokeWidth="1.5"/><path d="M42 24H638" stroke="#d7f36a" strokeWidth="2" opacity=".75"/>
-        <text x="340" y="51" textAnchor="middle" fill="#d7f36a" fontSize="12" fontWeight="900" letterSpacing="3">THE LINEUP OF POOR DECISIONS</text>
+        <rect width="720" height="470" rx="22" fill="url(#restroom-wall)"/>
+        <path d="M0 0H720V82H0z" fill="#11161c" opacity=".56"/>
+        {Array.from({ length: 8 }, (_, i) => <path key={i} d={`M${i * 104 - 18} 0V370`} stroke={palette.grid} strokeWidth="2" opacity=".72"/>)}
+        {Array.from({ length: 4 }, (_, i) => <path key={i} d={`M0 ${92 + i * 68}H720`} stroke={palette.grid} strokeWidth="1.5" opacity=".44"/>)}
+        <path d="M0 370H720V470H0z" fill={palette.floor}/>
+        <path d="M0 376H720" stroke={palette.grid} strokeWidth="4"/>
+        {Array.from({ length: 5 }, (_, i) => <path key={i} d={`M${48 + i * 145} 390l-24 80m94-80 24 80`} stroke={palette.grid} strokeWidth="2" opacity=".58"/>)}
+        <rect x="24" y="18" width="672" height="43" rx="12" fill="#101419" stroke={palette.neon} strokeOpacity=".62" strokeWidth="1.5"/>
+        <path d="M42 18H678" stroke={palette.neon} strokeWidth="2" opacity=".85"/>
+        <text x="360" y="45" textAnchor="middle" fill={palette.neon} fontSize="12" fontWeight="900" letterSpacing="3">THE LINEUP OF POOR DECISIONS</text>
 
-        <g transform="translate(340 119)" opacity=".9">
-          <path d="M-77 -22l154 0 0 43 -154 0z" fill="#101419" stroke="#a52e72" strokeWidth="2" transform="rotate(-2)"/>
-          <text x="0" y="-3" textAnchor="middle" fill="#ff80bd" fontSize="10" fontWeight="900" letterSpacing="1.5">AIM LOW.</text>
-          <text x="0" y="11" textAnchor="middle" fill="#d7f36a" fontSize="10" fontWeight="900" letterSpacing="1.5">DREAM BIG.</text>
+        <g transform="translate(360 112)" opacity=".96">
+          <path d="M-88 -22l176 0 0 45 -176 0z" fill="#101419" stroke={palette.hot} strokeWidth="2" transform="rotate(-2)"/>
+          <text x="0" y="-3" textAnchor="middle" fill={palette.hot} fontSize="10" fontWeight="900" letterSpacing="1.5">{signLines[0]}</text>
+          <text x="0" y="12" textAnchor="middle" fill={palette.neon} fontSize="10" fontWeight="900" letterSpacing="1.4">{signLines[1]}</text>
         </g>
-        {/* Every occupant is centred on an occupied fixture. Draw people first so the porcelain visibly sits in front of them. */}
-        {[
-          { index: 0, name: firstOccupant, shirt: "#7c9181", pants: "#454a43", delay: "0s" },
-          { index: 2, name: secondOccupant, shirt: "#b68b70", pants: "#4b4c55", delay: "-.8s" },
-        ].map((person) => {
-          const x = positions[person.index];
+
+        {props === "mirror" && <g transform="translate(48 112)"><rect width="92" height="60" rx="6" fill="#151b20" stroke={palette.neon} strokeOpacity=".5" strokeWidth="2"/><rect x="8" y="8" width="76" height="44" rx="4" fill="#253c42"/><path d="M8 39Q36 22 84 39" fill="none" stroke="#9ee1df" strokeWidth="2" opacity=".5"/></g>}
+        {props === "sink" && <g transform="translate(565 108)"><path d="M0 16h100v17q0 15-15 15H15Q0 48 0 33z" fill="#d3ded8" stroke="#65746e" strokeWidth="3"/><path d="M35 0q15-13 30 0v13H35z" fill="none" stroke={palette.neon} strokeWidth="4"/><path d="M50 18v15" stroke="#76dce3" strokeWidth="3" strokeDasharray="3 4"/></g>}
+        {props === "vent" && <g transform="translate(567 110)"><rect width="92" height="58" rx="7" fill="#13181d" stroke={palette.hot} strokeWidth="2"/>{[12,27,42].map((y) => <path key={y} d={`M12 ${y}H80`} stroke="#79868a" strokeWidth="5" strokeLinecap="round"/>)}</g>}
+        {props === "wet-floor" && <g transform="translate(586 300)"><path d="M0 0l35 0 22 54H-22z" fill="#e6b94c" stroke="#171a1d" strokeWidth="3"/><text x="17" y="26" textAnchor="middle" fill="#171a1d" fontSize="8" fontWeight="900">WET</text><text x="17" y="36" textAnchor="middle" fill="#171a1d" fontSize="7" fontWeight="900">FLOOR</text></g>}
+        {props === "pipe" && <g><path d="M18 80V190q0 15 15 15h22" fill="none" stroke="#889398" strokeWidth="7"/><circle cx="55" cy="205" r="7" fill={palette.hot}/></g>}
+
+        {slots.map((slot) => {
+          const x = slot.x;
+          if (!slot.person) return null;
+          const person = slot.person;
           return (
-            <g key={person.name} transform={`translate(${x} 0)`}>
-              <ellipse cx="0" cy="310" rx="25" ry="6" fill="#8d877b" opacity=".22"/>
-              <g className="restroom-person" style={{ transformOrigin: "0px 190px", animationDelay: person.delay }}>
-                <circle cx="0" cy="105" r="18" fill="#b77f5e"/>
-                <path d="M-17 99q1-23 19-20q14 2 15 20q-13-9-34 0" fill="#3e3831"/>
-                <path d="M-23 132q-2-8 9-13h28q11 5 9 13l8 126h-60z" fill={person.shirt}/>
-                <path d="M-18 248h36l-4 58h-11l-3-39-3 39h-11z" fill={person.pants}/>
-                <path d="M-20 145l-8 42m48-42 8 42" stroke="#b77f5e" strokeWidth="8" strokeLinecap="round"/>
-                <path d="M-13 304h12m6 0h12" stroke="#383b37" strokeWidth="7" strokeLinecap="round"/>
+            <g key={`person-${slot.physicalNumber}`} transform={`translate(${x} 0)`}>
+              <ellipse cx="0" cy="366" rx="24" ry="5" fill="#000" opacity=".3"/>
+              <g className="restroom-person" style={{ transformOrigin: "0px 255px", animationDelay: person.delay, animationDuration: person.duration }}>
+                <circle cx="0" cy="177" r="17" fill={person.skin}/>
+                <path d="M-16 172q0-22 18-20q14 2 15 20q-13-8-33 0" fill={person.hair}/>
+                {person.accessory === "cap" && <path d="M-18 164q18-16 36 0v5h-36z" fill={person.shirt}/>}
+                {person.accessory === "glasses" && <g fill="none" stroke="#17191c" strokeWidth="2"><circle cx="-7" cy="178" r="5"/><circle cx="7" cy="178" r="5"/><path d="M-2 178H2"/></g>}
+                <path d="M-21 201q-2-8 8-12h26q10 4 8 12l8 107h-58z" fill={person.shirt}/>
+                <path d="M-20 214l-11 37m42-37 11 37" stroke={person.skin} strokeWidth="8" strokeLinecap="round"/>
+                <path d="M-17 303h34l-4 56h-10l-3-40-3 40h-10z" fill={person.pants}/>
+                {person.accessory === "phone" && <g transform="translate(24 237) rotate(-12)"><rect width="12" height="22" rx="2" fill="#11161c" stroke={palette.neon} strokeWidth="1.2"/><circle cx="6" cy="18" r="1" fill="#fff"/></g>}
+                <path d="M-6 185q6 5 12 0" fill="none" stroke="#5b342b" strokeWidth="1.5" strokeLinecap="round"/>
               </g>
-              <path className="pee-stream" d="M0 214q-7 10 0 25" fill="none" stroke="#77bfc7" strokeWidth="3.5" strokeLinecap="round" style={{ animationDelay: person.delay }}/>
-              <rect x="-66" y="70" width="132" height="20" rx="10" fill="#182019" stroke="#d7f36a" strokeOpacity=".45"/>
-              <text x="0" y="84" textAnchor="middle" fill="#fff" fontSize="7.3" fontWeight="900" letterSpacing=".55">{person.name}</text>
+              <path className="pee-stream" d="M0 272q-7 10 0 24" fill="none" stroke={palette.water} strokeWidth="3.5" strokeLinecap="round" style={{ animationDelay: person.delay }}/>
+              <rect x="-45" y="140" width="90" height="17" rx="8.5" fill="#101419" stroke={palette.neon} strokeOpacity=".6"/>
+              <text x="0" y="152" textAnchor="middle" fill="#fff" fontSize="6.6" fontWeight="900" letterSpacing=".35">{person.name}</text>
+              <g opacity=".9"><path d="M-41 132q-4-9 6-12h74q10 3 6 12l-4 4h-78z" fill="#101419" stroke={palette.hot} strokeWidth="1"/><text x="0" y="132" textAnchor="middle" fill={palette.hot} fontSize="5.7" fontWeight="900">{person.phrase}</text></g>
             </g>
           );
         })}
 
-        {choices.map((choice, index) => {
-          const x = positions[index];
-          const active = selected === choice.id;
-          const occupied = index === 0 || index === 2;
+        {slots.map((slot) => {
+          const x = slot.x;
+          const choice = slot.choice;
+          const active = !!choice && selected === choice.id;
+          const occupied = !!slot.person;
           return (
-            <g key={choice.id}>
-              <rect x={x-39} y="214" width="78" height="17" rx="8.5" fill={occupied ? "#42182e" : "#172116"} stroke={occupied ? "#b83f79" : "#a9d83e"} strokeWidth="1.2"/>
-              <text x={x} y="225.5" textAnchor="middle" fill={occupied ? "#ffc0dd" : "#d7f36a"} fontSize="7.5" fontWeight="900" letterSpacing=".8">{occupied ? "OCCUPIED" : "VACANT"}</text>
-              <ellipse cx={x} cy="365" rx="31" ry="7" fill="#8d877b" opacity=".2"/>
+            <g key={`fixture-${slot.physicalNumber}`}>
+              <rect x={x-32} y="284" width="64" height="16" rx="8" fill={occupied ? "#42182e" : "#172116"} stroke={occupied ? palette.hot : palette.neon} strokeWidth="1.1"/>
+              <text x={x} y="295" textAnchor="middle" fill={occupied ? "#ffc0dd" : palette.neon} fontSize="6.7" fontWeight="900" letterSpacing=".4">{occupied ? "OCCUPIED" : "YOUR SPOT"}</text>
+              <ellipse cx={x} cy="423" rx="25" ry="6" fill="#000" opacity=".24"/>
               <g filter={active ? "url(#selected-glow)" : undefined}>
                 <path
-                  d={`M${x-30} 244h60l-5 18q-1 5-7 8v53q0 19-18 19t-18-19v-53q-6-3-7-8z`}
-                  fill={active ? "#eff7d0" : "url(#porcelain)"} stroke={active ? "#d7f36a" : "#74817b"} strokeWidth={active ? "5" : "3"}
-                  className="urinal-target" role="button" tabIndex={0} focusable="true" aria-label={`Choose spot ${index + 1}: ${choice.label}`} aria-pressed={active}
-                  onClick={() => onSelect(choice.id)}
-                  onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelect(choice.id); } }}
+                  d={`M${x-24} 306h48l-4 17q-1 5-6 7v57q0 18-14 18t-14-18v-57q-5-2-6-7z`}
+                  fill={active ? "#eff7d0" : "url(#porcelain)"} stroke={active ? palette.neon : "#74817b"} strokeWidth={active ? "4.5" : "2.5"}
+                  className={choice ? "urinal-target" : ""} role={choice ? "button" : undefined} tabIndex={choice ? 0 : -1} focusable={choice ? "true" : "false"} aria-label={choice ? `Choose spot ${slot.physicalNumber}: ${choice.label}` : `Occupied by ${slot.person?.name}`} aria-pressed={choice ? active : undefined}
+                  onClick={choice ? () => onSelect(choice.id) : undefined}
+                  onKeyDown={choice ? (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelect(choice.id); } } : undefined}
+                  style={{ cursor: choice ? "pointer" : "default" }}
                 >
-                  <title>{choice.label}</title>
+                  {choice && <title>{choice.label}</title>}
                 </path>
-                <path d={`M${x-17} 269h34v48q0 10-17 10t-17-10z`} fill={active ? "#344923" : "#c9d5d0"} opacity=".9" pointerEvents="none"/>
-                <path d={`M${x-14} 282h28`} stroke="#788f89" strokeWidth="3" strokeLinecap="round" pointerEvents="none"/>
-                <path d={`M${x-8} 343v9m16-9v9`} stroke="#74817b" strokeWidth="4" strokeLinecap="round" pointerEvents="none"/>
+                <path d={`M${x-14} 329h28v49q0 10-14 10t-14-10z`} fill={active ? "#344923" : "#c9d5d0"} opacity=".92" pointerEvents="none"/>
+                <path d={`M${x-11} 344h22`} stroke="#788f89" strokeWidth="3" strokeLinecap="round" pointerEvents="none"/>
+                <path d={`M${x-7} 397v8m14-8v8`} stroke="#74817b" strokeWidth="3.5" strokeLinecap="round" pointerEvents="none"/>
               </g>
-              <circle cx={x} cy="238" r="12" fill={active ? "#d7f36a" : "#222a30"} stroke={active ? "#d7f36a" : "#65716d"} strokeWidth="1.5" pointerEvents="none"/>
-              <text x={x} y="242" textAnchor="middle" fill="#10150c" fontSize="10" fontWeight="900" pointerEvents="none">{index+1}</text>
-              <text x={x} y="376" textAnchor="middle" fill="#f2f1e8" fontSize="10" fontWeight="900" pointerEvents="none">{`0${index+1}`}</text>
+              <circle cx={x} cy="306" r="10" fill={active ? palette.neon : "#222a30"} stroke={active ? palette.neon : "#65716d"} strokeWidth="1.2" pointerEvents="none"/>
+              <text x={x} y="309.5" textAnchor="middle" fill="#10150c" fontSize="8.5" fontWeight="900" pointerEvents="none">{slot.physicalNumber}</text>
+              {choice && <text x={x} y="447" textAnchor="middle" fill={active ? palette.neon : "#d5d9d2"} fontSize="8.2" fontWeight="900" pointerEvents="none">{choice.label.length > 19 ? `${choice.label.slice(0, 17)}…` : choice.label}</text>}
             </g>
           );
         })}
-        <text x="340" y="430" textAnchor="middle" fill="#a1a6ae" fontSize="10" fontWeight="800" letterSpacing="2">CHOOSE YOUR PORCELAIN DESTINY</text>
+        <text x="360" y="464" textAnchor="middle" fill="#a1a6ae" fontSize="9" fontWeight="800" letterSpacing="2">{layout.totalFixtures} FIXTURES · {layout.peopleCount} PEOPLE · ONE BAD DECISION</text>
       </svg>
-      <div className="grid grid-cols-4 gap-1 border-t border-[#242a31] px-1 pt-3 sm:gap-3 sm:px-3">{choices.map((choice, index) => <div key={choice.id} className={`min-h-[42px] px-1 text-center text-[9px] font-extrabold leading-tight sm:text-[11px] ${selected === choice.id ? "text-[#d7f36a]" : "text-[#b8bbc2]"}`}><span className="mb-1 block text-[8px] tracking-[.12em] text-[#7b838d]">SPOT 0{index+1}</span>{choice.label}</div>)}</div>
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3 text-[10px] font-bold tracking-[.12em] text-[#a1a6ae]">
-        <span>{selected ? choices.find((choice) => choice.id === selected)?.label : "FOUR BOWLS. ZERO GOOD OPTIONS."}</span>
-        <span className="text-[#c0eb4b]">CHOOSE YOUR PORCELAIN DESTINY</span>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#242a31] px-2 pt-3 sm:px-3">
+        <span className="text-[9px] font-black tracking-[.12em] text-[#8d969f]">{layout.totalFixtures} FIXTURES / {layout.peopleCount} OCCUPANTS</span>
+        <span className="text-[9px] font-black tracking-[.12em] text-[#c0eb4b]">CLICK AN EMPTY URINAL</span>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3 text-[10px] font-bold tracking-[.08em] text-[#a1a6ae]">
+        <span>{selected ? scenario.choices.find((choice) => choice.id === selected)?.label : "THE ROOM CHANGES. YOUR BLADDER DOESN'T."}</span>
+        <span className="text-[#c0eb4b]">NO TWO ROUNDS LOOK ALIKE</span>
       </div>
     </div>
   );
-}
-
-function formatDecisionTime(ms: number): string {
-  return `${(Math.max(0, ms) / 1000).toFixed(1)}s`;
 }
 
 function BladderMeter({ elapsedMs, burst = false }: { elapsedMs: number; burst?: boolean }) {
@@ -202,7 +307,7 @@ function Meter({ label, value, color }: { label: string; value: number; color: s
 
 export default function Home() {
   const [screen, setScreen] = useState<Screen>("home");
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(0);\n  const [roomSeed, setRoomSeed] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
@@ -248,7 +353,7 @@ export default function Home() {
   }, [screen, index, revealed, scenario]);
 
   const startGame = useCallback(() => {
-    setIndex(0); setAnswers([]); setSelected(null); selectedRef.current = null; setRevealed(false); setElapsedMs(0); setDecisionTimeMs(null); setTimedOut(false); setScreen("game");
+    setIndex(0); setRoomSeed(Math.floor(Math.random() * 2_147_483_647)); setAnswers([]); setSelected(null); selectedRef.current = null; setRevealed(false); setElapsedMs(0); setDecisionTimeMs(null); setTimedOut(false); setScreen("game");
   }, []);
 
   const finishGame = useCallback((finalAnswers: Answer[]) => {
@@ -284,7 +389,7 @@ export default function Home() {
     if (index === scenarios.length - 1) {
       finishGame(nextAnswers);
     } else {
-      setIndex((value) => value + 1);
+      setIndex((value) => value + 1); setRoomSeed(Math.floor(Math.random() * 2_147_483_647));
       setSelected(null); selectedRef.current = null; setRevealed(false); setElapsedMs(0); setDecisionTimeMs(null); setTimedOut(false);
     }
   };
@@ -353,7 +458,7 @@ export default function Home() {
                 <p className="mt-4 text-center text-[10px] font-bold tracking-[.12em] text-[#a1a6ae]">NOW CHOOSE YOUR SPOT — CLICK THE PORCELAIN</p>
               </div>
               {!revealed ? <div>
-                <InteractiveRestroom scenario={scenario} selected={selected} onSelect={(choiceId) => { selectedRef.current = choiceId; setSelected(choiceId); }}/>
+                <InteractiveRestroom scenario={scenario} seed={roomSeed + index * 7919} selected={selected} onSelect={(choiceId) => { selectedRef.current = choiceId; setSelected(choiceId); }}/>
                 <div className="mt-4 flex items-center justify-between gap-3">
                   <span className="text-[10px] font-bold tracking-[.14em] text-[#989fa8]">{selected ? "SPOT SELECTED — READY?" : "PICK ONE OF THE FOUR SPOTS"}</span>
                   <button disabled={!selected} onClick={commitChoice} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#d7f36a] px-5 py-3.5 text-xs font-bold text-[#11150d] transition hover:bg-[#c2e957] disabled:cursor-not-allowed disabled:opacity-35">LOCK IT IN <ArrowRight size={15}/></button>
