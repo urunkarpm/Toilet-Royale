@@ -170,13 +170,14 @@ function createRestroomLayout(scenario: Scenario, seed: number) {
     phrase: phrases[Math.floor(random() * phrases.length)],
   }));
   // Room size changes, but each scenario decision is represented exactly once.
-  const totalFixtures = scenario.id === "final-boss" ? 5 : scenario.choices.length + Math.floor(random() * 3);
+  const totalFixtures = scenario.id === "final-boss" ? 5 : scenario.choices.length + 1 + Math.floor(random() * 2);
   const choicePool = shuffled(scenario.choices, random);
   const choiceSlotIndexes = scenario.id === "final-boss" ? [1, 2, 3, 4] : shuffled(Array.from({ length: totalFixtures }, (_, i) => i), random).slice(0, choicePool.length);
   const choiceBySlot = new Map<number, Scenario["choices"][number]>();
   choiceSlotIndexes.forEach((slotIndex, choiceIndex) => choiceBySlot.set(slotIndex, choicePool[choiceIndex]));
   const urinalIndexes = Array.from({ length: totalFixtures }, (_, i) => i).filter((slotIndex) => getRestroomStation(choiceBySlot.get(slotIndex)) === "urinal");
-  const occupiedSlots = new Set(shuffled(urinalIndexes, random).slice(0, Math.min(people.length, urinalIndexes.length)));
+  const playerUrinalIndex = Array.from({ length: totalFixtures }, (_, i) => i).find((slotIndex) => !choiceBySlot.has(slotIndex) && getRestroomStation(choiceBySlot.get(slotIndex)) === "urinal") ?? urinalIndexes[0] ?? 0;
+  const occupiedSlots = new Set(shuffled(urinalIndexes.filter((slotIndex) => slotIndex !== playerUrinalIndex), random).slice(0, Math.min(people.length, Math.max(0, urinalIndexes.length - 1))));
   const slots: RestroomSlot[] = [];
   let personIndex = 0;
   for (let i = 0; i < totalFixtures; i += 1) {
@@ -184,7 +185,7 @@ function createRestroomLayout(scenario: Scenario, seed: number) {
     const choice = choiceBySlot.get(i);
     slots.push({ x, physicalNumber: i + 1, kind: getRestroomStation(choice), person: occupiedSlots.has(i) ? people[personIndex++] : undefined, choice });
   }
-  return { slots, palette, signLines, props, peopleCount, totalFixtures };
+  return { slots, palette, signLines, props, peopleCount, totalFixtures, playerUrinalIndex };
 }
 
 type LivePerson = { slotIndex: number; person: RestroomPerson; leavesAt: number; arriving: boolean };
@@ -192,6 +193,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
   const layout = useMemo(() => createRestroomLayout(scenario, seed), [scenario, seed]);
   const [livePeople, setLivePeople] = useState<LivePerson[]>([]);
   const [walkingTo, setWalkingTo] = useState<number | null>(null);
+  const [peeingAt, setPeeingAt] = useState<number | null>(null);
   const [activeSlot, setActiveSlot] = useState<number | null>(null);
   const peopleRef = useRef<LivePerson[]>([]);
   const reservedSlotRef = useRef<number | null>(null);
@@ -201,7 +203,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
   const waitedMsRef = useRef(0);
   const walkTimerRef = useRef<number | null>(null);
   const arrivalCount = Math.min(3, Math.floor(roundIndex / 3) + (roundIndex > 0 ? 1 : 0));
-  const { slots: baseSlots, palette, signLines, props } = layout;
+  const { slots: baseSlots, palette, signLines, props, playerUrinalIndex } = layout;
   const commitPeople = useCallback((next: LivePerson[]) => { peopleRef.current = next; setLivePeople(next); }, []);
 
   useEffect(() => {
@@ -212,6 +214,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
     walkingToRef.current = null;
     reservedSlotRef.current = null;
     setWalkingTo(null);
+    setPeeingAt(null);
     setActiveSlot(null);
     waitStartedAtRef.current = null;
     waitedMsRef.current = 0;
@@ -231,7 +234,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
     for (let i = 0; i < arrivalCount; i += 1) {
       timers.push(window.setTimeout(() => {
         const occupied = new Set(peopleRef.current.map((person) => person.slotIndex));
-        const available = baseSlots.map((slot, slotIndex) => slotIndex).filter((slotIndex) => baseSlots[slotIndex].kind === "urinal" && !occupied.has(slotIndex) && reservedSlotRef.current !== slotIndex);
+        const available = baseSlots.map((slot, slotIndex) => slotIndex).filter((slotIndex) => baseSlots[slotIndex].kind === "urinal" && slotIndex !== playerUrinalIndex && !occupied.has(slotIndex) && reservedSlotRef.current !== slotIndex);
         if (!available.length) return;
         const slotIndex = available[Math.floor(Math.random() * available.length)];
         const person: RestroomPerson = { name: names[Math.floor(Math.random() * names.length)], shirt: shirts[Math.floor(Math.random() * shirts.length)], pants: "#4d514c", skin: "#b77f5e", hair: "#24211f", accessory: "none", delay: "0s", duration: "3s", phrase: phrases[Math.floor(Math.random() * phrases.length)] };
@@ -247,15 +250,30 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
     if (walkTimerRef.current !== null || peopleRef.current.some((person) => person.slotIndex === slotIndex)) return;
     if (waitStartedAtRef.current !== null) { waitedMsRef.current = Date.now() - waitStartedAtRef.current; waitStartedAtRef.current = null; }
     walkTimerRef.current = window.setTimeout(() => {
-      const choice = baseSlots[slotIndex]?.choice;
-      if (choice) onSelect(choice.id, decisionElapsedRef.current, waitedMsRef.current);
-      reservedSlotRef.current = null;
-      walkingToRef.current = null;
-      walkTimerRef.current = null;
-      setWalkingTo(null);
-      setActiveSlot(null);
+      const chosenSlot = baseSlots[walkingToRef.current ?? slotIndex];
+      // Non-urinal decisions are a social detour. The player still has to reach a real urinal.
+      if (chosenSlot?.kind !== "urinal" && slotIndex !== playerUrinalIndex) {
+        walkTimerRef.current = null;
+        walkingToRef.current = playerUrinalIndex;
+        reservedSlotRef.current = playerUrinalIndex;
+        setActiveSlot(playerUrinalIndex);
+        setWalkingTo(playerUrinalIndex);
+        return;
+      }
+      const choice = chosenSlot?.choice;
+      setPeeingAt(slotIndex);
+      // Hold the scene long enough for the player to visibly relieve themselves before the outcome.
+      walkTimerRef.current = window.setTimeout(() => {
+        if (choice) onSelect(choice.id, decisionElapsedRef.current, waitedMsRef.current);
+        reservedSlotRef.current = null;
+        walkingToRef.current = null;
+        walkTimerRef.current = null;
+        setPeeingAt(null);
+        setWalkingTo(null);
+        setActiveSlot(null);
+      }, 1900);
     }, 1150);
-  }, [baseSlots, onSelect]);
+  }, [baseSlots, onSelect, playerUrinalIndex]);
 
   useEffect(() => { if (walkingTo !== null) beginWalkWhenClear(walkingTo); }, [walkingTo, livePeople, beginWalkWhenClear]);
   useEffect(() => () => { if (walkTimerRef.current !== null) window.clearTimeout(walkTimerRef.current); }, []);
@@ -375,8 +393,22 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
           );
         })}
 
-        {walkingTo === null && <g transform="translate(360 326)" opacity=".96"><ellipse cx="0" cy="40" rx="24" ry="5" fill="#000" opacity=".28"/><g className="restroom-person"><ellipse cx="0" cy="0" rx="16" ry="18" fill="#b77f5e"/><path d="M-17 -3q-2-22 17-22t17 22q-8-8-17-8t-17 8" fill="#24211f"/><path d="M-23 27q-1-10 10-13h26q11 3 10 13l7 104h-60z" fill="#a4c53e"/><path d="M-20 38l-12 45m52-45 12 45" stroke="#b77f5e" strokeWidth="8" strokeLinecap="round"/><path d="M-17 125h34l-3 57h-11l-3-40-3 40h-11z" fill="#4d514c"/><path d="M-16 180h12m8 0h12" stroke="#343a34" strokeWidth="7" strokeLinecap="round"/></g></g>}
-        {walkingTo !== null && <motion.g initial={{ x: 360, y: 520, opacity: 0 }} animate={livePeople.some((person) => person.slotIndex === walkingTo) ? { x: 360, y: 365, opacity: 1 } : { x: slots[walkingTo]?.x ?? 360, y: 326, opacity: 1 }} transition={{ duration: livePeople.some((person) => person.slotIndex === walkingTo) ? 0.2 : 1.05, ease: "easeInOut" }}><ellipse cx="0" cy="40" rx="24" ry="5" fill="#000" opacity=".28"/><g className="restroom-person"><ellipse cx="0" cy="0" rx="16" ry="18" fill="#b77f5e"/><path d="M-17 -3q-2-22 17-22t17 22q-8-8-17-8t-17 8" fill="#24211f"/><path d="M-23 27q-1-10 10-13h26q11 3 10 13l7 104h-60z" fill="#a4c53e"/><path d="M-20 38l-12 45m52-45 12 45" stroke="#b77f5e" strokeWidth="8" strokeLinecap="round"/><path d="M-17 125h34l-3 57h-11l-3-40-3 40h-11z" fill="#4d514c"/><path d="M-16 180h12m8 0h12" stroke="#343a34" strokeWidth="7" strokeLinecap="round"/></g>{livePeople.some((person) => person.slotIndex === walkingTo) && <g transform="translate(0 -34)"><rect x="-38" y="-16" width="76" height="15" rx="7" fill="#fffdf8" stroke="#a96560"/><text x="0" y="-5" textAnchor="middle" fontSize="7" fontWeight="900" fill="#965a55">WAITING...</text></g>}</motion.g>}
+        {walkingTo === null && peeingAt === null && <g transform="translate(360 326)" opacity=".96"><ellipse cx="0" cy="40" rx="24" ry="5" fill="#000" opacity=".28"/><g className="restroom-person"><ellipse cx="0" cy="0" rx="16" ry="18" fill="#b77f5e"/><path d="M-17 -3q-2-22 17-22t17 22q-8-8-17-8t-17 8" fill="#24211f"/><path d="M-23 27q-1-10 10-13h26q11 3 10 13l7 104h-60z" fill="#a4c53e"/><path d="M-20 38l-12 45m52-45 12 45" stroke="#b77f5e" strokeWidth="8" strokeLinecap="round"/><path d="M-17 125h34l-3 57h-11l-3-40-3 40h-11z" fill="#4d514c"/><path d="M-16 180h12m8 0h12" stroke="#343a34" strokeWidth="7" strokeLinecap="round"/></g></g>}
+        {walkingTo !== null && peeingAt === null && <motion.g initial={{ x: 360, y: 520, opacity: 0 }} animate={livePeople.some((person) => person.slotIndex === walkingTo) ? { x: 360, y: 365, opacity: 1 } : { x: slots[walkingTo]?.x ?? 360, y: 184, opacity: 1 }} transition={{ duration: livePeople.some((person) => person.slotIndex === walkingTo) ? 0.2 : 1.05, ease: "easeInOut" }}><ellipse cx="0" cy="40" rx="24" ry="5" fill="#000" opacity=".28"/><g className="restroom-person"><ellipse cx="0" cy="0" rx="16" ry="18" fill="#b77f5e"/><path d="M-17 -3q-2-22 17-22t17 22q-8-8-17-8t-17 8" fill="#24211f"/><path d="M-23 27q-1-10 10-13h26q11 3 10 13l7 104h-60z" fill="#a4c53e"/><path d="M-20 38l-12 45m52-45 12 45" stroke="#b77f5e" strokeWidth="8" strokeLinecap="round"/><path d="M-17 125h34l-3 57h-11l-3-40-3 40h-11z" fill="#4d514c"/><path d="M-16 180h12m8 0h12" stroke="#343a34" strokeWidth="7" strokeLinecap="round"/></g>{livePeople.some((person) => person.slotIndex === walkingTo) && <g transform="translate(0 -34)"><rect x="-38" y="-16" width="76" height="15" rx="7" fill="#fffdf8" stroke="#a96560"/><text x="0" y="-5" textAnchor="middle" fontSize="7" fontWeight="900" fill="#965a55">WAITING...</text></g>}</motion.g>}
+        {peeingAt !== null && <g transform={`translate(${slots[peeingAt]?.x ?? 360} 0)`}>
+          <ellipse cx="0" cy="366" rx="24" ry="5" fill="#000" opacity=".3"/>
+          <g className="restroom-person">
+            <ellipse cx="0" cy="184" rx="16" ry="18" fill="#b77f5e"/>
+            <path d="M-17 181q-2-22 17-22t17 22q-8-8-17-8t-17 8" fill="#24211f"/>
+            <path d="M-23 211q-1-10 10-13h26q11 3 10 13l7 104h-60z" fill="#a4c53e"/>
+            <path d="M-20 222l-12 45m52-45 12 45" stroke="#b77f5e" strokeWidth="8" strokeLinecap="round"/>
+            <path d="M-17 309h34l-3 57h-11l-3-40-3 40h-11z" fill="#4d514c"/>
+          </g>
+          <path className="pee-stream" d="M0 296Q1 322 0 354" fill="none" stroke={palette.water} strokeWidth="5" strokeLinecap="round"/>
+          <path d="M-13 360q13 6 26 0" fill="none" stroke="#83b7b0" strokeWidth="2" strokeDasharray="3 4"/>
+          <rect x="-34" y="105" width="68" height="18" rx="9" fill="#526b48"/>
+          <text x="0" y="117" textAnchor="middle" fill="#fffdf7" fontSize="8" fontWeight="900" letterSpacing=".8">FINALLY.</text>
+        </g>}
 
         {slots.map((slot, slotIndex) => {
           const x = slot.x;
@@ -397,7 +429,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
       </svg>
       <div className="flex items-center justify-between gap-3 border-t border-[#d2c9b8] px-3 py-3">
         <span className="text-[9px] font-black tracking-[.12em] text-[#77796f]">{layout.totalFixtures} SPOTS · {livePeople.length} OCCUPIED</span>
-        <span className="text-[10px] font-extrabold tracking-[.1em] text-[#789b16]">{walkingTo !== null ? (livePeople.some((person) => person.slotIndex === walkingTo) ? "WAITING FOR THE OCCUPANT" : "CLAIMING YOUR SPOT") : `${arrivalCount} WALK-INS EXPECTED · PICK A MARKED FIXTURE`}</span>
+        <span className="text-[10px] font-extrabold tracking-[.1em] text-[#789b16]">{peeingAt !== null ? "RELIEVING YOURSELF · DIGNITY ON HOLD" : walkingTo !== null ? (livePeople.some((person) => person.slotIndex === walkingTo) ? "WAITING FOR THE OCCUPANT" : "CLAIMING YOUR SPOT") : `${arrivalCount} WALK-INS EXPECTED · PICK A MARKED FIXTURE`}</span>
       </div>
     </div>
   );
