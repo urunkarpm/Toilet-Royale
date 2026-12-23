@@ -311,18 +311,18 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
           return (
             <motion.g key={`person-${slot.physicalNumber}`} transform={`translate(${x} 0)`} initial={slot.arriving ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: slot.arriving ? 0.75 : 0.2, ease: "easeOut" }}>
               <ellipse cx="0" cy="366" rx="24" ry="5" fill="#000" opacity=".3"/>
-              <g className="restroom-person" style={{ transformOrigin: "0px 255px", animationDelay: person.delay, animationDuration: person.duration }}>
-                <circle cx="0" cy="177" r="17" fill={person.skin}/>
-                <path d="M-16 172q0-22 18-20q14 2 15 20q-13-8-33 0" fill={person.hair}/>
-                {person.accessory === "cap" && <path d="M-18 164q18-16 36 0v5h-36z" fill={person.shirt}/>}
-                {person.accessory === "glasses" && <g fill="none" stroke="#17191c" strokeWidth="2"><circle cx="-7" cy="178" r="5"/><circle cx="7" cy="178" r="5"/><path d="M-2 178H2"/></g>}
-                <path d="M-21 201q-2-8 8-12h26q10 4 8 12l8 107h-58z" fill={person.shirt}/>
-                <path d="M-20 214l-11 37m42-37 11 37" stroke={person.skin} strokeWidth="8" strokeLinecap="round"/>
-                <path d="M-17 303h34l-4 56h-10l-3-40-3 40h-10z" fill={person.pants}/>
-                {person.accessory === "phone" && <g transform="translate(24 237) rotate(-12)"><rect width="12" height="22" rx="2" fill="#cfc5b4" stroke={palette.neon} strokeWidth="1.2"/><circle cx="6" cy="18" r="1" fill="#fff"/></g>}
-                <path d="M-6 185q6 5 12 0" fill="none" stroke="#5b342b" strokeWidth="1.5" strokeLinecap="round"/>
+              <g className="restroom-person" style={{ animationDelay: person.delay, animationDuration: person.duration }}>
+                {/* Back-facing silhouette: shoulders, hips and feet stay on the fixture centreline. */}
+                <ellipse cx="0" cy="184" rx="16" ry="18" fill={person.skin}/>
+                <path d="M-17 181q-2-22 17-22t17 22q-8-8-17-8t-17 8" fill={person.hair}/>
+                {person.accessory === "cap" && <path d="M-17 166q17-13 34 0v7h-34z" fill={person.shirt}/>}
+                <path d="M-23 211q-1-10 10-13h26q11 3 10 13l7 104h-60z" fill={person.shirt}/>
+                <path d="M-20 222l-12 45m52-45 12 45" stroke={person.skin} strokeWidth="8" strokeLinecap="round"/>
+                <path d="M-17 309h34l-3 57h-11l-3-40-3 40h-11z" fill={person.pants}/>
+                <path d="M-14 218q14 5 28 0" fill="none" stroke="#ffffff" strokeOpacity=".18" strokeWidth="2"/>
               </g>
-              <path className="pee-stream" d="M2 284q10 12 0 34" fill="none" stroke={palette.water} strokeWidth="3.5" strokeLinecap="round" style={{ animationDelay: person.delay }}/>
+              {/* Stream runs down the centreline into the porcelain bowl, not beside it. */}
+              <path className="pee-stream" d="M0 296Q1 322 0 354" fill="none" stroke={palette.water} strokeWidth="4" strokeLinecap="round" style={{ animationDelay: person.delay }}/>
               <rect x="-45" y="140" width="90" height="17" rx="8.5" fill="#53694a" stroke="#899b7a" strokeOpacity=".75"/>
               <text x="0" y="152" textAnchor="middle" fill="#fffdf7" fontSize="7" fontWeight="800" letterSpacing=".35">{person.name}</text>
               <g opacity=".9"><path d="M-41 132q-4-9 6-12h74q10 3 6 12l-4 4h-78z" fill="#fffaf4" stroke={palette.hot} strokeWidth="1"/><text x="0" y="132" textAnchor="middle" fill="#965a55" fontSize="6.2" fontWeight="800">{person.phrase}</text></g>
