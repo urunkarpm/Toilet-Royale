@@ -341,7 +341,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
           return (
             <g key={`fixture-overlay-${slot.physicalNumber}`}>
               <rect x={x - 30} y="410" width="60" height="16" rx="8" fill={occupied ? "#f2e3df" : "#e7ede2"} stroke={occupied ? palette.hot : palette.neon} strokeWidth="1"/>
-              <text x={x} y="421" textAnchor="middle" fill={occupied ? "#965a55" : "#526a47"} fontSize="7" fontWeight="900">{occupied ? "IN USE" : "AVAILABLE"}</text>
+              <text x={x} y="421" textAnchor="middle" fill={occupied ? "#965a55" : "#526a47"} fontSize="7" fontWeight="900">{occupied ? "IN USE" : choice ? "AVAILABLE" : "CLOSED"}</text>
               {choice && <text x={x} y="447" textAnchor="middle" fill={active ? "#526b48" : "#4c5148"} fontSize="8.5" fontWeight="900">{choice.label.length > 16 ? `${choice.label.slice(0, 14)}…` : choice.label}</text>}
               {choice && <rect x={x - 38} y="112" width="76" height="300" fill="transparent" pointerEvents="all" role="button" tabIndex={walkingTo === null ? 0 : -1} focusable={walkingTo === null ? "true" : "false"} aria-label={`${occupied ? "Wait for occupant" : "Choose"} fixture ${slot.physicalNumber}: ${choice.label}`} aria-pressed={active} onClick={() => chooseSlot(slotIndex)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); chooseSlot(slotIndex); } }} style={{ cursor: walkingTo === null ? "pointer" : "default" }}/>}
             </g>
