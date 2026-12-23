@@ -38,7 +38,10 @@ export const archetypes: Archetype[] = [
   { name: "The Chaos Consultant", subtitle: "Nobody knows what you just did.", description: "Your choices defy conventional wisdom. You have not mastered the rules. You may have invented several new problems.", roast: "The incident report has been forwarded to management.", min: 0, max: 29 }
 ];
 
-export function findChoice(scenario: Scenario, choiceId: string | null | undefined): Choice | undefined {\n  if (!choiceId) return undefined;\n  return scenario.choices.find((choice) => choice.id === choiceId);\n}
+export function findChoice(scenario: Scenario, choiceId: string | null | undefined): Choice | undefined {
+  if (!choiceId) return undefined;
+  return scenario.choices.find((choice) => choice.id === choiceId);
+}
 
 function getTempoAdjustment(answer: Answer, choice: Choice | undefined): Stats {
   const adjustment: Stats = { dignity: 0, broCode: 0, survival: 0, confidence: 0 };
