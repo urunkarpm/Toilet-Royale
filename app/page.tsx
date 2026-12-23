@@ -424,7 +424,6 @@ export default function Home() {
   const timing = useMemo(() => calculateTimingStats(answers), [answers]);
   const overall = calculateOverall(stats);
   const archetype = getArchetype(overall);
-  const progress = (index / scenarios.length) * 100;
 
   useEffect(() => {
     try {
