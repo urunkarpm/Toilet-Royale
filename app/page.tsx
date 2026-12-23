@@ -2,7 +2,7 @@
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Baby, BriefcaseBusiness, ChartNoAxesCombined, Clock3, Coffee, Dumbbell, Droplets, Eye, Ghost, Gauge, History, Lightbulb, Megaphone, MessageCircle, Moon, Music2, Plane, RotateCcw, ScanFace, Share2, Sparkles, Timer, Trophy, Users, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, Baby, Briefcase, BarChart3, Clock3, Coffee, Dumbbell, Droplets, Eye, Ghost, Gauge, History, Lightbulb, Megaphone, MessageCircle, Moon, Music2, Plane, RotateCcw, ScanFace, Share2, Sparkles, Timer, Trophy, Users, type LucideIcon } from "lucide-react";
 import { scenarios, type Scenario, type StatKey } from "@/data/scenarios";
 import { calculateOverall, calculateStats, calculateTimingStats, DECISION_WINDOW_MS, getArchetype, statLabels, type Answer, type Stats, type TimingStats } from "@/lib/game";
 
@@ -264,8 +264,8 @@ function formatDecisionTime(ms: number): string {
 type ScenarioCue = { Icon: LucideIcon; eyebrow: string; title: string };
 const scenarioClues: Record<string, [ScenarioCue, ScenarioCue]> = {
   "office-politics": [
-    { Icon: BriefcaseBusiness, eyebrow: "THE BOSS", title: "One urinal away" },
-    { Icon: ChartNoAxesCombined, eyebrow: "TODAY'S AGENDA", title: "Performance review" },
+    { Icon: Briefcase, eyebrow: "THE BOSS", title: "One urinal away" },
+    { Icon: BarChart3, eyebrow: "TODAY'S AGENDA", title: "Performance review" },
   ],
   "mall-urinal": [
     { Icon: Baby, eyebrow: "FRONT ROW", title: "A child is watching" },
@@ -476,7 +476,7 @@ export default function Home() {
   const restart = () => { setScreen("home"); setIndex(0); setAnswers([]); setSelected(null); selectedRef.current = null; setRevealed(false); setElapsedMs(0); setDecisionTimeMs(null); setTimedOut(false); };
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#f4f0e7] text-[#171914]">
+    <main className="relative min-h-screen overflow-x-clip bg-[#f4f0e7] text-[#171914]">
       <div className="grain absolute inset-0 opacity-[.12]"/>
       <div className="relative mx-auto flex min-h-screen w-full max-w-[1240px] flex-col px-5 pb-8 pt-5 sm:px-8 lg:px-12">
         <header className="flex items-center justify-between border-b border-[#d9d2c4] pb-5">
