@@ -82,6 +82,7 @@ type RestroomSlot = {
   physicalNumber: number;
   choice?: Scenario["choices"][number];
   person?: RestroomPerson;
+  arriving?: boolean;
 };
 
 function createRandom(seed: number) {
@@ -160,21 +161,57 @@ function createRestroomLayout(scenario: Scenario, seed: number) {
   const choicePool = shuffled(scenario.choices, random);
   const slots: RestroomSlot[] = [];
   let personIndex = 0;
-  let choiceIndex = 0;
   for (let i = 0; i < totalFixtures; i += 1) {
     const x = totalFixtures === 1 ? 360 : 54 + (612 / (totalFixtures - 1)) * i;
     if (occupiedSlots.has(i)) {
-      slots.push({ x, physicalNumber: i + 1, person: people[personIndex++] });
+      slots.push({ x, physicalNumber: i + 1, person: people[personIndex++], choice: choicePool[i % choicePool.length] });
     } else {
-      slots.push({ x, physicalNumber: i + 1, choice: choicePool[choiceIndex++] });
+      slots.push({ x, physicalNumber: i + 1, choice: choicePool[i % choicePool.length] });
     }
   }
   return { slots, palette, signLines, props, peopleCount, totalFixtures };
 }
 
-const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, selected, onSelect }: { scenario: Scenario; seed: number; selected: string | null; onSelect: (id: string) => void }) {
+type LivePerson = { slotIndex: number; person: RestroomPerson; leavesAt: number; arriving: boolean };
+const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, roundIndex, selected, onSelect }: { scenario: Scenario; seed: number; roundIndex: number; selected: string | null; onSelect: (id: string) => void }) {
   const layout = useMemo(() => createRestroomLayout(scenario, seed), [scenario, seed]);
-  const { slots, palette, signLines, props } = layout;
+  const [livePeople, setLivePeople] = useState<LivePerson[]>([]);
+  const [walkingTo, setWalkingTo] = useState<number | null>(null);
+  const [activeSlot, setActiveSlot] = useState<number | null>(null);
+  const arrivalCount = Math.min(3, Math.floor(roundIndex / 3) + (roundIndex > 0 ? 1 : 0));
+  const { slots: baseSlots, palette, signLines, props } = layout;
+  useEffect(() => {
+    const now = Date.now();
+    setLivePeople(baseSlots.flatMap((slot, slotIndex) => slot.person ? [{ slotIndex, person: slot.person, leavesAt: now + 5000 + Math.random() * 7000, arriving: false }] : []));
+    setWalkingTo(null); setActiveSlot(null);
+    const timers: number[] = [];
+    for (let i = 0; i < arrivalCount; i += 1) {
+      timers.push(window.setTimeout(() => {
+        setLivePeople((current) => {
+          const occupied = new Set(current.map((person) => person.slotIndex));
+          const available = baseSlots.map((_, slotIndex) => slotIndex).filter((slotIndex) => !occupied.has(slotIndex));
+          if (!available.length) return current;
+          const slotIndex = available[Math.floor(Math.random() * available.length)];
+          const names = ["LATE FOR A MEETING", "QUEUE JUMPER", "UNCLE WITH OPINIONS", "NPC WITH PRIORITIES"];
+          const person: RestroomPerson = { name: names[Math.floor(Math.random() * names.length)], shirt: ["#748776", "#b47e70", "#8b9277", "#7d9098"][Math.floor(Math.random() * 4)], pants: "#4d514c", skin: "#b77f5e", hair: "#24211f", accessory: "none", delay: "0s", duration: "3s", phrase: ["JUST ONE SECOND.", "I WAS HERE FIRST.", "NO EYE CONTACT."][Math.floor(Math.random() * 3)] };
+          window.setTimeout(() => setLivePeople((people) => people.map((entry) => entry.slotIndex === slotIndex ? { ...entry, arriving: false } : entry)), 1300);
+          return [...current, { slotIndex, person, leavesAt: Date.now() + 5000 + Math.random() * 7000, arriving: true }];
+        });
+      }, 2200 + i * 4200 + Math.random() * 1800));
+    }
+    const interval = window.setInterval(() => setLivePeople((current) => current.filter((person) => person.leavesAt > Date.now())), 250);
+    return () => { timers.forEach(window.clearTimeout); window.clearInterval(interval); };
+  }, [baseSlots, arrivalCount]);
+  useEffect(() => {
+    if (walkingTo === null || livePeople.some((person) => person.slotIndex === walkingTo)) return;
+    const timer = window.setTimeout(() => {
+      const choice = baseSlots[walkingTo]?.choice;
+      if (choice) onSelect(choice.id);
+      setWalkingTo(null); setActiveSlot(null);
+    }, 1050);
+    return () => window.clearTimeout(timer);
+  }, [walkingTo, livePeople, baseSlots, onSelect]);
+  const slots = baseSlots.map((slot, slotIndex) => ({ ...slot, person: livePeople.find((person) => person.slotIndex === slotIndex)?.person, arriving: livePeople.find((person) => person.slotIndex === slotIndex)?.arriving ?? false }));
 
   return (
     <div className="overflow-hidden rounded-[28px] border border-[#e1d9cb] bg-[#fffdf8] p-2.5 shadow-[0_18px_48px_rgba(67,58,42,.10)] sm:p-3">
@@ -211,7 +248,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
           if (!slot.person) return null;
           const person = slot.person;
           return (
-            <g key={`person-${slot.physicalNumber}`} transform={`translate(${x} 0)`}>
+            <motion.g key={`person-${slot.physicalNumber}`} transform={`translate(${x} 0)`} initial={slot.arriving ? { x: 190, opacity: 0 } : false} animate={{ x: 0, opacity: 1 }} transition={{ duration: slot.arriving ? 1.15 : 0.25, ease: "easeOut" }}>
               <ellipse cx="0" cy="366" rx="24" ry="5" fill="#000" opacity=".3"/>
               <g className="restroom-person" style={{ transformOrigin: "0px 255px", animationDelay: person.delay, animationDuration: person.duration }}>
                 <circle cx="0" cy="177" r="17" fill={person.skin}/>
@@ -228,14 +265,16 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
               <rect x="-45" y="140" width="90" height="17" rx="8.5" fill="#53694a" stroke="#899b7a" strokeOpacity=".75"/>
               <text x="0" y="152" textAnchor="middle" fill="#fffdf7" fontSize="7" fontWeight="800" letterSpacing=".35">{person.name}</text>
               <g opacity=".9"><path d="M-41 132q-4-9 6-12h74q10 3 6 12l-4 4h-78z" fill="#fffaf4" stroke={palette.hot} strokeWidth="1"/><text x="0" y="132" textAnchor="middle" fill="#965a55" fontSize="6.2" fontWeight="800">{person.phrase}</text></g>
-            </g>
+            </motion.g>
           );
         })}
 
-        {slots.map((slot) => {
+        {walkingTo !== null && <motion.g initial={{ x: 690, opacity: 0 }} animate={{ x: slots[walkingTo]?.x ?? 360, opacity: 1 }} transition={{ duration: 1.05, ease: "easeInOut" }}><ellipse cx="0" cy="366" rx="17" ry="4" fill="#000" opacity=".22"/><circle cx="0" cy="326" r="10" fill="#b77f5e"/><path d="M-11 341q11-8 22 0l5 25h-32z" fill="#a4c53e"/><path d="M-6 364l-4 16m16-16 4 16" stroke="#414940" strokeWidth="6" strokeLinecap="round"/>{livePeople.some((person) => person.slotIndex === walkingTo) && <g transform="translate(0 294)"><rect x="-38" y="-16" width="76" height="15" rx="7" fill="#fffdf8" stroke="#a96560"/><text x="0" y="-5" textAnchor="middle" fontSize="7" fontWeight="900" fill="#965a55">WAITING...</text></g>}</motion.g>}
+
+        {slots.map((slot, slotIndex) => {
           const x = slot.x;
           const choice = slot.choice;
-          const active = !!choice && selected === choice.id;
+          const active = !!choice && (selected === choice.id || activeSlot === slotIndex);
           const occupied = !!slot.person;
           return (
             <g key={`fixture-${slot.physicalNumber}`}>
@@ -247,8 +286,8 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
                   d={`M${x-24} 306h48l-4 17q-1 5-6 7v57q0 18-14 18t-14-18v-57q-5-2-6-7z`}
                   fill={active ? "#dff0b2" : "url(#porcelain)"} stroke="#9aa49a" strokeWidth="2"
                   className={choice ? "urinal-target" : ""} role={choice ? "button" : undefined} tabIndex={choice ? 0 : -1} focusable={choice ? "true" : "false"} aria-label={choice ? `Choose spot ${slot.physicalNumber}: ${choice.label}` : `Occupied by ${slot.person?.name}`} aria-pressed={choice ? active : undefined}
-                  onClick={choice ? () => onSelect(choice.id) : undefined}
-                  onKeyDown={choice ? (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelect(choice.id); } } : undefined}
+                  onClick={choice ? () => { if (walkingTo === null) { setActiveSlot(slotIndex); setWalkingTo(slotIndex); } } : undefined}
+                  onKeyDown={choice ? (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); if (walkingTo === null) { setActiveSlot(slotIndex); setWalkingTo(slotIndex); } } } : undefined}
                   style={{ cursor: choice ? "pointer" : "default" }}
                 >
                   {choice && <title>{choice.label}</title>}
@@ -267,7 +306,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
       </svg>
       <div className="flex items-center justify-between gap-3 border-t border-[#d2c9b8] px-3 py-3">
         <span className="text-[9px] font-black tracking-[.12em] text-[#77796f]">{layout.totalFixtures} SPOTS · {layout.peopleCount} OCCUPIED</span>
-        <span className="text-[10px] font-extrabold tracking-[.1em] text-[#789b16]">{selected ? "SPOT CLAIMED" : "TAP AN EMPTY URINAL"}</span>
+        <span className="text-[10px] font-extrabold tracking-[.1em] text-[#789b16]">{walkingTo !== null ? (livePeople.some((person) => person.slotIndex === walkingTo) ? "WAITING FOR THE OCCUPANT" : "CLAIMING YOUR SPOT") : "TAP A URINAL TO CLAIM IT"}</span>
       </div>
     </div>
   );
@@ -549,7 +588,7 @@ export default function Home() {
                 <span className="rounded-full border border-[#d9d2c4] bg-white/80 px-2.5 py-1 text-[9px] font-black tracking-[.14em] text-[#77796f]">{scenario.difficulty}</span>
               </div>
               <div className="mb-3"><ScenarioClues scenarioId={scenario.id}/></div>
-              <InteractiveRestroom key={`${scenario.id}-${roomSeed}`} scenario={scenario} seed={roomSeed + index * 7919} selected={selected} onSelect={handleSpotSelect}/>
+              <InteractiveRestroom key={`${scenario.id}-${roomSeed}`} scenario={scenario} seed={roomSeed + index * 7919} roundIndex={index} selected={selected} onSelect={handleSpotSelect}/>
               <div className="mt-4 flex items-center justify-center gap-2 text-[10px] font-black tracking-[.14em] text-[#526b24]">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-[#a4c53e]"/>
                 {`TAP A VACANT URINAL — THAT'S YOUR ANSWER`}
