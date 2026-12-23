@@ -35,11 +35,15 @@ button:disabled { filter: saturate(.35); }
 .urinal-target:hover { opacity: .94; }
 .urinal-target:focus-visible { outline: none; opacity: .9; }
 .urinal-target:active { transform: scale(.985); }
-.restroom-person { animation: restroom-sway 5s ease-in-out infinite; }
+.restroom-person {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: restroom-sway 5s ease-in-out infinite;
+}
 .pee-stream { stroke-dasharray: 5 5; animation: stream-flow 1.1s linear infinite; }
 @keyframes restroom-sway {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(1.5px) rotate(.45deg); }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(1px); }
 }
 @keyframes stream-flow { to { stroke-dashoffset: -20; } }
 
