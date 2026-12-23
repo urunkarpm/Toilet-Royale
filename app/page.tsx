@@ -270,6 +270,10 @@ function InteractiveRestroom({ scenario, seed, selected, onSelect }: { scenario:
   );
 }
 
+function formatDecisionTime(ms: number): string {
+  return `${(Math.max(0, ms) / 1000).toFixed(1)}s`;
+}
+
 function BladderMeter({ elapsedMs, burst = false }: { elapsedMs: number; burst?: boolean }) {
   const pressure = Math.min(1, Math.max(0, elapsedMs / DECISION_WINDOW_MS));
   const fillY = 88 - pressure * 64;
