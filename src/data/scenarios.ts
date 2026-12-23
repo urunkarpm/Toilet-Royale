@@ -23,7 +23,7 @@ export type Scenario = {
 export const scenarios: Scenario[] = [
   {
     id: "office-politics", category: "OFFICE POLITICS", difficulty: "SPICY", title: "The Management Meeting",
-    setup: "The office restroom is busy. Your manager owns urinal one, Accounts is at three, and the middle is vacant. The only thing worse than a performance review is one with witnesses.",
+    setup: "The office restroom is busy. Your manager and a couple of colleagues are already in the lineup, leaving you to find a socially survivable gap. The only thing worse than a performance review is one with witnesses.",
     twist: "Your manager glances over: 'Got a minute?' Three words that have ended more careers than budget cuts.",
     scene: "office",
     choices: [
@@ -35,7 +35,7 @@ export const scenarios: Scenario[] = [
   },
   {
     id: "mall-urinal", category: "PUBLIC PRESSURE", difficulty: "MILD", title: "The Shopping Mall Standoff",
-    setup: "Saturday afternoon. The mall restroom is packed. Two men are standing at angles that would get a geometry teacher fired. One urinal remains free.",
+    setup: "Saturday afternoon. The mall restroom is packed. Two men are standing at angles that would get a geometry teacher fired. A couple of spots remain open, but none feel particularly safe.",
     twist: "A child has started narrating the room like a wildlife documentary. You are apparently the prey.",
     scene: "mall",
     choices: [
@@ -47,7 +47,7 @@ export const scenarios: Scenario[] = [
   },
   {
     id: "airport", category: "TRAVEL CHAOS", difficulty: "SPICY", title: "Gate 27: Final Boarding",
-    setup: "Every airport cubicle is occupied. One urinal is free beside a man in noise-cancelling headphones and a neck pillow. He looks like he has already left this plane emotionally.",
+    setup: "Every airport cubicle is occupied. At least one urinal is open beside a man in noise-cancelling headphones and a neck pillow. He looks like he has already left this plane emotionally.",
     twist: "Your boarding group is called. Gate 27 is an 11-minute walk. Your bladder has submitted a formal objection.",
     scene: "airport",
     choices: [
