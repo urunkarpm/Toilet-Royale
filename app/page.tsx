@@ -490,7 +490,6 @@ export default function Home() {
     if (roundCompletedRef.current) return;
     const elapsed = bladderRef.current?.getElapsed() ?? 0;
     if (elapsed >= DECISION_WINDOW_MS) { handleTimeout(DECISION_WINDOW_MS); return; }
-    setSelected(choiceId);
     recordRound(choiceId, elapsed, false);
   }, [handleTimeout, recordRound]);
 
@@ -502,7 +501,6 @@ export default function Home() {
       <div className="relative mx-auto flex min-h-screen w-full max-w-[1240px] flex-col px-5 pb-8 pt-5 sm:px-8 lg:px-12">
         <header className="flex items-center justify-between border-b border-[#d9d2c4] pb-5">
           <Logo/>
-          <div className="flex items-center gap-2 text-[10px] font-bold tracking-[.2em] text-[#77796f]"><span className="h-2 w-2 rounded-full bg-[#a4c53e]"/> </div>
         </header>
 
         <AnimatePresence mode="wait">
