@@ -201,6 +201,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
   const decisionElapsedRef = useRef(0);
   const waitStartedAtRef = useRef<number | null>(null);
   const waitedMsRef = useRef(0);
+  const pendingChoiceRef = useRef<Scenario["choices"][number] | null>(null);
   const walkTimerRef = useRef<number | null>(null);
   const arrivalCount = Math.min(3, Math.floor(roundIndex / 3) + (roundIndex > 0 ? 1 : 0));
   const { slots: baseSlots, palette, signLines, props, playerUrinalIndex } = layout;
@@ -218,6 +219,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
     setActiveSlot(null);
     waitStartedAtRef.current = null;
     waitedMsRef.current = 0;
+    pendingChoiceRef.current = null;
 
     const scheduleDeparture = (slotIndex: number, delay: number) => {
       timers.push(window.setTimeout(() => {
@@ -250,7 +252,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
     if (walkTimerRef.current !== null || peopleRef.current.some((person) => person.slotIndex === slotIndex)) return;
     if (waitStartedAtRef.current !== null) { waitedMsRef.current = Date.now() - waitStartedAtRef.current; waitStartedAtRef.current = null; }
     walkTimerRef.current = window.setTimeout(() => {
-      const chosenSlot = baseSlots[walkingToRef.current ?? slotIndex];
+      const chosenSlot = baseSlots[slotIndex];
       // Non-urinal decisions are a social detour. The player still has to reach a real urinal.
       if (chosenSlot?.kind !== "urinal" && slotIndex !== playerUrinalIndex) {
         walkTimerRef.current = null;
@@ -260,11 +262,12 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
         setWalkingTo(playerUrinalIndex);
         return;
       }
-      const choice = chosenSlot?.choice;
+      const choice = pendingChoiceRef.current;
       setPeeingAt(slotIndex);
       // Hold the scene long enough for the player to visibly relieve themselves before the outcome.
       walkTimerRef.current = window.setTimeout(() => {
         if (choice) onSelect(choice.id, decisionElapsedRef.current, waitedMsRef.current);
+        pendingChoiceRef.current = null;
         reservedSlotRef.current = null;
         walkingToRef.current = null;
         walkTimerRef.current = null;
@@ -284,6 +287,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
     if (decisionElapsed === null) return;
     decisionElapsedRef.current = decisionElapsed;
     waitedMsRef.current = 0;
+    pendingChoiceRef.current = baseSlots[slotIndex].choice ?? null;
     reservedSlotRef.current = slotIndex;
     walkingToRef.current = slotIndex;
     waitStartedAtRef.current = peopleRef.current.some((person) => person.slotIndex === slotIndex) ? Date.now() : null;
