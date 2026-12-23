@@ -245,7 +245,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
               <g>
                 <path
                   d={`M${x-24} 306h48l-4 17q-1 5-6 7v57q0 18-14 18t-14-18v-57q-5-2-6-7z`}
-                  fill={active ? "#edf2e8" : "url(#porcelain)"} stroke={active ? "#536b49" : "#9aa49a"} strokeWidth={active ? "4" : "2"}
+                  fill={active ? "#edf2e8" : "url(#porcelain)"} stroke={active ? "#a4c53e" : "#9aa49a"} strokeWidth={active ? "4" : "2"}
                   className={choice ? "urinal-target" : ""} role={choice ? "button" : undefined} tabIndex={choice ? 0 : -1} focusable={choice ? "true" : "false"} aria-label={choice ? `Choose spot ${slot.physicalNumber}: ${choice.label}` : `Occupied by ${slot.person?.name}`} aria-pressed={choice ? active : undefined}
                   onClick={choice ? () => onSelect(choice.id) : undefined}
                   onKeyDown={choice ? (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelect(choice.id); } } : undefined}
@@ -267,7 +267,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
       </svg>
       <div className="flex items-center justify-between gap-3 border-t border-[#d2c9b8] px-3 py-3">
         <span className="text-[9px] font-black tracking-[.12em] text-[#77796f]">{layout.totalFixtures} SPOTS · {layout.peopleCount} OCCUPIED</span>
-        <span className="text-[10px] font-extrabold tracking-[.1em] text-[#536b49]">{selected ? "SPOT CLAIMED" : "TAP AN EMPTY URINAL"}</span>
+        <span className="text-[10px] font-extrabold tracking-[.1em] text-[#789b16]">{selected ? "SPOT CLAIMED" : "TAP AN EMPTY URINAL"}</span>
       </div>
     </div>
   );
@@ -397,7 +397,7 @@ const BladderMeter = memo(forwardRef<BladderTimerHandle, { active: boolean; burs
   }
 ));
 function Logo() {
-  return <div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-[#dfe8d8] text-[#526b48]"><Droplets size={22} strokeWidth={2.6}/></div><div><div className="display text-xl font-bold leading-none">TOILET ROYALE</div><div className="mt-1 text-[9px] font-bold tracking-[.24em] text-[#77796f]">THE LAST PLACE YOU WANT SMALL TALK</div></div></div>;
+  return <div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-[#a4c53e] text-[#26320f]"><Droplets size={22} strokeWidth={2.6}/></div><div><div className="display text-xl font-bold leading-none">TOILET ROYALE</div><div className="mt-1 text-[9px] font-bold tracking-[.24em] text-[#77796f]">THE LAST PLACE YOU WANT SMALL TALK</div></div></div>;
 }
 
 function Meter({ label, value, color }: { label: string; value: number; color: string }) {
@@ -457,9 +457,10 @@ export default function Home() {
     } else {
       setIndex(index + 1);
       setRoomSeed(Math.floor(Math.random() * 2_147_483_647));
-      roundCompletedRef.current = false;
     }
   }, [answers, finishGame, index, scenario.id]);
+
+  useEffect(() => { roundCompletedRef.current = false; }, [index]);
 
   const handleTimeout = useCallback((elapsed: number) => {
     recordRound(null, elapsed, true);
@@ -512,8 +513,8 @@ export default function Home() {
                 {[[ "10", "ROOMS" ], [ "40", "BAD OPTIONS" ], [ "1", "FINAL VERDICT" ]].map(([value, label]) => <div key={label} className="rounded-2xl border border-[#ded7c9] bg-white/75 px-3 py-3"><div className="display text-3xl font-bold text-[#789b16]">{value}</div><div className="mt-1 text-[8px] font-black tracking-[.12em] text-[#77796f]">{label}</div></div>)}
               </div>
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <button onClick={startGame} className="group inline-flex items-center gap-4 rounded-xl bg-[#586f4d] px-6 py-4 text-sm font-bold text-[#fffdf7] shadow-[0_8px_20px_rgba(66,84,57,.18)] transition hover:-translate-y-1 hover:bg-[#465d3c]">START THE ROYALE <ArrowRight size={17} className="transition group-hover:translate-x-1"/></button>
-                <div className="inline-flex items-center gap-2 rounded-xl border border-[#ded7c9] bg-[#fff]/85 px-4 py-4 text-xs font-bold text-[#607451]"><Droplets size={15}/> BLADDER MODE: ALWAYS ON</div>
+                <button onClick={startGame} className="group inline-flex items-center gap-4 rounded-xl bg-[#a4c53e] px-6 py-4 text-sm font-extrabold text-[#202b12] shadow-[0_8px_20px_rgba(66,84,57,.18)] transition hover:-translate-y-1 hover:bg-[#b5dc55]">START THE ROYALE <ArrowRight size={17} className="transition group-hover:translate-x-1"/></button>
+                <div className="inline-flex items-center gap-2 rounded-xl border border-[#ded7c9] bg-[#fff]/85 px-4 py-4 text-xs font-bold text-[#789b16]"><Droplets size={15}/> BLADDER MODE: ALWAYS ON</div>
               </div>
               
             </div>
@@ -557,7 +558,7 @@ export default function Home() {
                 <div className="rounded-xl bg-[#f0ecdf] p-3"><div className="text-[8px] font-black tracking-[.15em] text-[#77796f]">FASTEST</div><div className="display mt-1 text-2xl font-bold text-[#6d9290]">{formatDecisionTime(timing.fastestMs)}</div></div>
                 <div className="rounded-xl bg-[#f0ecdf] p-3"><div className="text-[8px] font-black tracking-[.15em] text-[#77796f]">SLOWEST</div><div className="display mt-1 text-2xl font-bold text-[#ad8955]">{formatDecisionTime(timing.slowestMs)}</div></div>
                 <div className="rounded-xl bg-[#f0ecdf] p-3"><div className="text-[8px] font-black tracking-[.15em] text-[#77796f]">BLADDER BURSTS</div><div className="display mt-1 text-2xl font-bold text-[#a96560]">{timing.bustCount}</div></div>
-              </div><div className="flex flex-col gap-3 border-t border-[#d9d2c4] p-5 sm:flex-row"><button onClick={shareResult} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#586f4d] px-5 py-4 text-sm font-bold text-[#fffdf7] hover:bg-[#465d3c]"><Share2 size={16}/>{copied ? "COPIED TO CLIPBOARD" : "SHARE MY VERDICT"}</button><button onClick={restart} className="flex items-center justify-center gap-2 rounded-xl border border-[#ded7c9] px-5 py-4 text-sm font-bold hover:bg-[#f4f0e7] text-[#171914]"><RotateCcw size={16}/> PLAY AGAIN</button></div>
+              </div><div className="flex flex-col gap-3 border-t border-[#d9d2c4] p-5 sm:flex-row"><button onClick={shareResult} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#a4c53e] px-5 py-4 text-sm font-extrabold text-[#202b12] hover:bg-[#465d3c]"><Share2 size={16}/>{copied ? "COPIED TO CLIPBOARD" : "SHARE MY VERDICT"}</button><button onClick={restart} className="flex items-center justify-center gap-2 rounded-xl border border-[#ded7c9] px-5 py-4 text-sm font-bold hover:bg-[#f4f0e7] text-[#171914]"><RotateCcw size={16}/> PLAY AGAIN</button></div>
             </div>
             {history.length > 0 && <div className="mx-auto mt-8 max-w-[700px]"><div className="mb-3 flex items-center gap-2 text-[10px] font-black tracking-[.2em] text-[#77796f]"><History size={14}/> RECENT VERDICTS</div><div className="space-y-2">{history.slice(0, 3).map((item, i) => <div key={item.date + i} className="flex items-center justify-between rounded-xl border border-[#ded7c9] bg-[#fff]/80 px-4 py-3 text-xs"><span className="font-bold">{item.archetype}</span><span className="tabular-nums text-[#77796f]">{item.score}/100 · {new Date(item.date).toLocaleDateString()}</span></div>)}</div></div>}
           </motion.section>}
