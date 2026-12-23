@@ -307,7 +307,8 @@ function Meter({ label, value, color }: { label: string; value: number; color: s
 
 export default function Home() {
   const [screen, setScreen] = useState<Screen>("home");
-  const [index, setIndex] = useState(0);\n  const [roomSeed, setRoomSeed] = useState(0);
+  const [index, setIndex] = useState(0);
+  const [roomSeed, setRoomSeed] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
