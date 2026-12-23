@@ -36,8 +36,8 @@ function SceneArt({ scene, className = "" }: { scene: Scenario["scene"]; classNa
         </g>;
       })}
       <rect x="512" y="176" width="112" height="91" rx="12" fill={accent} opacity=".9"/>
-      <rect x="528" y="190" width="80" height="62" rx="7" fill="#F8F4EA"/>
-      <path d="M543 222H593" stroke="#C7BBA8" strokeWidth="5" strokeLinecap="round"/>
+      <rect x="528" y="190" width="80" height="62" rx="7" fill="#252c33"/>
+      <path d="M543 222H593" stroke="#71817a" strokeWidth="5" strokeLinecap="round"/>
       <path d="M561 205V239" stroke="#C7BBA8" strokeWidth="5" strokeLinecap="round"/>
       <circle cx="590" cy="145" r="25" fill="#292f36" stroke="#3a414a" strokeWidth="3"/>
       <path d="M580 145H600M590 135V155" stroke="#77796F" strokeWidth="3" strokeLinecap="round"/>
@@ -64,9 +64,14 @@ function InteractiveRestroom({ choices, selected, onSelect }: { choices: Scenari
         <path d="M0 300H680V440H0z" fill="#11161c"/>
         <path d="M0 306H680" stroke="#414852" strokeWidth="4"/>
         {[40,210,380,550].map((x) => <path key={x} d={`M${x} 330l-28 110M${x+90} 330l28 110`} stroke="#2f3740" strokeWidth="2" opacity=".65"/>)}
-        <rect x="24" y="24" width="632" height="42" rx="12" fill="#f8f4eb" opacity=".78"/>
-        <text x="340" y="51" textAnchor="middle" fill="#a1a6ae" fontSize="12" fontWeight="800" letterSpacing="3">THE LINEUP OF POOR DECISIONS</text>
+        <rect x="24" y="24" width="632" height="42" rx="12" fill="#14191f" stroke="#d7f36a" strokeOpacity=".48" strokeWidth="1.5"/><path d="M42 24H638" stroke="#d7f36a" strokeWidth="2" opacity=".75"/>
+        <text x="340" y="51" textAnchor="middle" fill="#d7f36a" fontSize="12" fontWeight="900" letterSpacing="3">THE LINEUP OF POOR DECISIONS</text>
 
+        <g transform="translate(340 119)" opacity=".9">
+          <path d="M-77 -22l154 0 0 43 -154 0z" fill="#101419" stroke="#a52e72" strokeWidth="2" transform="rotate(-2)"/>
+          <text x="0" y="-3" textAnchor="middle" fill="#ff80bd" fontSize="10" fontWeight="900" letterSpacing="1.5">AIM LOW.</text>
+          <text x="0" y="11" textAnchor="middle" fill="#d7f36a" fontSize="10" fontWeight="900" letterSpacing="1.5">DREAM BIG.</text>
+        </g>
         {/* Every occupant is centred on an occupied fixture. Draw people first so the porcelain visibly sits in front of them. */}
         {[
           { index: 0, name: "GUY #1", shirt: "#7c9181", pants: "#454a43", delay: "0s" },
@@ -97,32 +102,32 @@ function InteractiveRestroom({ choices, selected, onSelect }: { choices: Scenari
           const occupied = index === 0 || index === 2;
           return (
             <g key={choice.id}>
-              <rect x={x-39} y="214" width="78" height="17" rx="8.5" fill={occupied ? "#182019" : "#f8f4eb"} stroke={occupied ? "#182019" : "#b9b09f"} strokeWidth="1"/>
-              <text x={x} y="225.5" textAnchor="middle" fill={occupied ? "#ffffff" : "#c0c1bb"} fontSize="7.5" fontWeight="900" letterSpacing=".8">{occupied ? "OCCUPIED" : "VACANT"}</text>
+              <rect x={x-39} y="214" width="78" height="17" rx="8.5" fill={occupied ? "#42182e" : "#172116"} stroke={occupied ? "#b83f79" : "#a9d83e"} strokeWidth="1.2"/>
+              <text x={x} y="225.5" textAnchor="middle" fill={occupied ? "#ffc0dd" : "#d7f36a"} fontSize="7.5" fontWeight="900" letterSpacing=".8">{occupied ? "OCCUPIED" : "VACANT"}</text>
               <ellipse cx={x} cy="365" rx="31" ry="7" fill="#8d877b" opacity=".2"/>
               <g filter={active ? "url(#selected-glow)" : undefined}>
                 <path
                   d={`M${x-30} 244h60l-5 18q-1 5-7 8v53q0 19-18 19t-18-19v-53q-6-3-7-8z`}
-                  fill={active ? "#faffeb" : "url(#porcelain)"} stroke={active ? "#78921e" : "#9da99f"} strokeWidth={active ? "5" : "3"}
+                  fill={active ? "#eff7d0" : "url(#porcelain)"} stroke={active ? "#d7f36a" : "#74817b"} strokeWidth={active ? "5" : "3"}
                   className="urinal-target" role="button" tabIndex={0} focusable="true" aria-label={`Choose spot ${index + 1}: ${choice.label}`} aria-pressed={active}
                   onClick={() => onSelect(choice.id)}
                   onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelect(choice.id); } }}
                 >
                   <title>{choice.label}</title>
                 </path>
-                <path d={`M${x-17} 269h34v48q0 10-17 10t-17-10z`} fill={active ? "#dcebb0" : "#d5e2df"} opacity=".9" pointerEvents="none"/>
-                <path d={`M${x-14} 282h28`} stroke="#a9bcb8" strokeWidth="3" strokeLinecap="round" pointerEvents="none"/>
-                <path d={`M${x-8} 343v9m16-9v9`} stroke="#9da99f" strokeWidth="4" strokeLinecap="round" pointerEvents="none"/>
+                <path d={`M${x-17} 269h34v48q0 10-17 10t-17-10z`} fill={active ? "#344923" : "#c9d5d0"} opacity=".9" pointerEvents="none"/>
+                <path d={`M${x-14} 282h28`} stroke="#788f89" strokeWidth="3" strokeLinecap="round" pointerEvents="none"/>
+                <path d={`M${x-8} 343v9m16-9v9`} stroke="#74817b" strokeWidth="4" strokeLinecap="round" pointerEvents="none"/>
               </g>
-              <circle cx={x} cy="238" r="12" fill={active ? "#d7f36a" : "#e5dfd3"} stroke={active ? "#78921e" : "#c5bcad"} strokeWidth="1.5" pointerEvents="none"/>
-              <text x={x} y="242" textAnchor="middle" fill="#3d4431" fontSize="10" fontWeight="900" pointerEvents="none">{index+1}</text>
+              <circle cx={x} cy="238" r="12" fill={active ? "#d7f36a" : "#222a30"} stroke={active ? "#d7f36a" : "#65716d"} strokeWidth="1.5" pointerEvents="none"/>
+              <text x={x} y="242" textAnchor="middle" fill="#10150c" fontSize="10" fontWeight="900" pointerEvents="none">{index+1}</text>
               <text x={x} y="376" textAnchor="middle" fill="#f2f1e8" fontSize="10" fontWeight="900" pointerEvents="none">{`0${index+1}`}</text>
             </g>
           );
         })}
         <text x="340" y="430" textAnchor="middle" fill="#a1a6ae" fontSize="10" fontWeight="800" letterSpacing="2">CHOOSE YOUR PORCELAIN DESTINY</text>
       </svg>
-      <div className="grid grid-cols-4 gap-1 border-t border-[#242a31] px-1 pt-3 sm:gap-3 sm:px-3">{choices.map((choice, index) => <div key={choice.id} className={`min-h-[42px] px-1 text-center text-[9px] font-extrabold leading-tight sm:text-[11px] ${selected === choice.id ? "text-[#657d1d]" : "text-[#b8bbc2]"}`}><span className="mb-1 block text-[8px] tracking-[.12em] text-[#7b838d]">SPOT 0{index+1}</span>{choice.label}</div>)}</div>
+      <div className="grid grid-cols-4 gap-1 border-t border-[#242a31] px-1 pt-3 sm:gap-3 sm:px-3">{choices.map((choice, index) => <div key={choice.id} className={`min-h-[42px] px-1 text-center text-[9px] font-extrabold leading-tight sm:text-[11px] ${selected === choice.id ? "text-[#d7f36a]" : "text-[#b8bbc2]"}`}><span className="mb-1 block text-[8px] tracking-[.12em] text-[#7b838d]">SPOT 0{index+1}</span>{choice.label}</div>)}</div>
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3 text-[10px] font-bold tracking-[.12em] text-[#a1a6ae]">
         <span>{selected ? choices.find((choice) => choice.id === selected)?.label : "FOUR BOWLS. ZERO GOOD OPTIONS."}</span>
         <span className="text-[#c0eb4b]">CHOOSE YOUR PORCELAIN DESTINY</span>
@@ -237,7 +242,7 @@ export default function Home() {
               <p className="mt-8 max-w-md text-lg leading-relaxed text-[#c0c1bb]">Ten awkward restroom scenarios. Forty questionable decisions. One verdict on your bathroom instincts.</p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <button onClick={startGame} className="group inline-flex items-center gap-4 rounded-xl bg-[#d7f36a] px-6 py-4 text-sm font-bold text-[#11150d] shadow-lg transition hover:-translate-y-1 hover:bg-[#c2e957]">START THE ROYALE <ArrowRight size={17} className="transition group-hover:translate-x-1"/></button>
-                <button onClick={() => { const next = !timerEnabled; setTimerEnabled(next); localStorage.setItem("toilet-royale-timer", String(next)); }} className={`inline-flex items-center gap-2 rounded-xl border px-4 py-4 text-xs font-bold transition ${timerEnabled ? "border-[#a4c53e] bg-[#e9f2ca]" : "border-[#353b44] bg-[#171c22]/85"}`}><Clock3 size={15}/> TIMER {timerEnabled ? "ON" : "OFF"}</button>
+                <button onClick={() => { const next = !timerEnabled; setTimerEnabled(next); localStorage.setItem("toilet-royale-timer", String(next)); }} className={`inline-flex items-center gap-2 rounded-xl border px-4 py-4 text-xs font-bold transition ${timerEnabled ? "border-[#a4c53e] bg-[#26351a] text-[#d7f36a]" : "border-[#353b44] bg-[#171c22]/85"}`}><Clock3 size={15}/> TIMER {timerEnabled ? "ON" : "OFF"}</button>
               </div>
               <div className="mt-10 flex items-center gap-6 border-t border-[#2b3038] pt-6 text-[10px] font-bold tracking-[.16em] text-[#a1a6ae]"><span>10 SCENARIOS</span><span>·</span><span>2–5 MINUTES</span><span>·</span><span>NO SIGN-UP</span></div>
             </div>
@@ -245,9 +250,9 @@ export default function Home() {
               <div className="absolute -right-3 top-4 z-10 rotate-6 rounded-lg bg-[#d7f36a] px-4 py-3 shadow-lg text-[#11150d]"><div className="text-[9px] font-black tracking-[.2em]">DIGNITY LEFT THE BUILDING</div><div className="display text-2xl font-bold">YOU ARE NEXT.</div></div>
               <div className="panel-shadow overflow-hidden rounded-[28px] border border-white/10 bg-[#191e24] p-2">
                 <SceneArt scene="office" className="h-auto w-full rounded-[22px]"/>
-                <div className="flex items-center justify-between px-4 py-4"><div><div className="text-[9px] font-bold tracking-[.2em] text-[#a1a6ae]">THE OFFICE ENCOUNTER</div><div className="display mt-1 text-2xl font-bold">THE ROOM IS FULL. SO IS YOUR REGRET.</div></div><div className="grid h-12 w-12 place-items-center rounded-full bg-[#d7f36a] text-[#11150d]"><Gauge size={22}/></div></div>
+                <div className="flex items-center justify-between px-4 py-4"><div><div className="text-[9px] font-bold tracking-[.2em] text-[#a1a6ae]">RESTROOM CONFESSIONAL</div><div className="display mt-1 text-2xl font-bold">THE ROOM IS FULL. SO IS YOUR REGRET.</div></div><div className="grid h-12 w-12 place-items-center rounded-full bg-[#d7f36a] text-[#11150d]"><Gauge size={22}/></div></div>
               </div>
-              <div className="absolute -bottom-6 -left-5 rounded-xl border border-[#353b44] bg-white px-4 py-3 shadow-xl"><div className="text-[9px] font-bold tracking-[.16em] text-[#a1a6ae]">YOUR FINAL VERDICT</div><div className="display text-lg font-bold">RESTROOM ROYALTY?</div></div>
+              <div className="absolute -bottom-6 -left-5 rounded-xl border border-[#3b424c] bg-[#171c22] px-4 py-3 shadow-xl"><div className="text-[9px] font-bold tracking-[.16em] text-[#a1a6ae]">YOUR FINAL VERDICT</div><div className="display text-lg font-bold">RESTROOM ROYALTY?</div></div>
             </div>
           </motion.section>}
 
@@ -292,7 +297,7 @@ export default function Home() {
           {screen === "result" && <motion.section key="result" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mx-auto w-full max-w-[900px] flex-1 py-10">
             <div className="text-center"><div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-[#d7f36a] text-[#11150d]"><Trophy size={27}/></div><div className="text-[10px] font-black tracking-[.25em] text-[#a1a6ae]">THE ROYALE RESULTS ARE IN</div><h1 className="display mt-3 text-5xl font-bold sm:text-7xl">YOUR DIGNITY.<br/><span className="text-[#c0eb4b]">OUR VERDICT.</span></h1></div>
             <div className="panel-shadow mx-auto mt-9 max-w-[700px] overflow-hidden rounded-[26px] border border-white/10 bg-[#171c22]/90">
-              <div className="bg-[#d7f36a] px-6 py-8 text-center text-[#11150d] sm:px-10"><div className="text-[9px] font-black tracking-[.25em] text-[#d7f36a]">YOUR RESTROOM PERSONA</div><div className="display mt-3 text-4xl font-bold sm:text-5xl">{archetype.name}</div><p className="mt-2 text-sm text-[#11150d]/60">{archetype.subtitle}</p><div className="mt-7 flex items-end justify-center gap-2"><span className="display text-7xl font-bold text-[#d7f36a]">{overall}</span><span className="mb-2 text-sm font-bold text-[#11150d]/50">/ 100</span></div><div className="mt-5 inline-flex rounded-full border border-white/15 px-4 py-2 text-xs italic text-[#11150d]/75">"{archetype.roast}"</div></div>
+              <div className="bg-[#11161c] px-6 py-8 text-center text-[#f2f1e8] sm:px-10"><div className="text-[9px] font-black tracking-[.25em] text-[#d7f36a]">YOUR RESTROOM PERSONA</div><div className="display mt-3 text-4xl font-bold sm:text-5xl">{archetype.name}</div><p className="mt-2 text-sm text-[#a1a6ae]">{archetype.subtitle}</p><div className="mt-7 flex items-end justify-center gap-2"><span className="display text-7xl font-bold text-[#d7f36a]">{overall}</span><span className="mb-2 text-sm font-bold text-[#a1a6ae]">/ 100</span></div><div className="mt-5 inline-flex rounded-full border border-white/15 px-4 py-2 text-xs italic text-[#d9dcd2]">"{archetype.roast}"</div></div>
               <div className="grid gap-8 p-6 sm:grid-cols-[1fr_1fr] sm:p-9"><div><div className="mb-4 text-[10px] font-black tracking-[.2em] text-[#a1a6ae]">YOUR STATS</div><div className="space-y-5"><Meter label="DIGNITY" value={stats.dignity} color="#9dbb37"/><Meter label="BRO CODE" value={stats.broCode} color="#7196a4"/><Meter label="SURVIVAL" value={stats.survival} color="#d49b64"/><Meter label="CONFIDENCE" value={stats.confidence} color="#a18cc5"/></div></div><div className="flex flex-col justify-between"><div><div className="mb-3 text-[10px] font-black tracking-[.2em] text-[#a1a6ae]">THE OFFICIAL ASSESSMENT</div><p className="text-sm leading-7 text-[#c0c1bb]">{archetype.description}</p></div><div className="mt-6 rounded-xl bg-[#20262d] p-4"><div className="text-[9px] font-black tracking-[.18em] text-[#a1a6ae]">YOUR CAMPAIGN</div><div className="display mt-1 text-2xl font-bold">10 / 10</div><div className="text-xs text-[#a1a6ae]">Scenarios survived. Mostly.</div></div></div></div>
               <div className="flex flex-col gap-3 border-t border-[#303740] p-5 sm:flex-row"><button onClick={shareResult} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#d7f36a] px-5 py-4 text-sm font-bold text-[#11150d] hover:bg-[#c2e957]"><Share2 size={16}/>{copied ? "COPIED TO CLIPBOARD" : "SHARE MY VERDICT"}</button><button onClick={restart} className="flex items-center justify-center gap-2 rounded-xl border border-[#353b44] px-5 py-4 text-sm font-bold hover:bg-[#080a0d] text-[#f2f1e8]"><RotateCcw size={16}/> PLAY AGAIN</button></div>
             </div>
