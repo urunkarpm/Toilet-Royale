@@ -2,9 +2,9 @@
 
 import { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Baby, Briefcase, BarChart3, Clock3, Coffee, Dumbbell, Droplets, Eye, Ghost, Gauge, History, Lightbulb, Megaphone, MessageCircle, Moon, Music2, Plane, RotateCcw, ScanFace, Share2, Sparkles, Timer, Trophy, Users, type LucideIcon } from "lucide-react";
-import { scenarios, type Scenario, type StatKey } from "@/data/scenarios";
-import { calculateOverall, calculateStats, calculateTimingStats, DECISION_WINDOW_MS, getArchetype, statLabels, type Answer, type Stats, type TimingStats } from "@/lib/game";
+import { ArrowLeft, ArrowRight, Baby, Briefcase, BarChart3, Clock3, Coffee, Dumbbell, Droplets, Eye, Ghost, Gauge, History, Lightbulb, Megaphone, MessageCircle, Moon, Music2, Plane, RotateCcw, ScanFace, Share2, Timer, Trophy, Users, type LucideIcon } from "lucide-react";
+import { scenarios, type Scenario } from "@/data/scenarios";
+import { calculateOverall, calculateStats, calculateTimingStats, DECISION_WINDOW_MS, getArchetype, type Answer, type Stats, type TimingStats } from "@/lib/game";
 
 type Screen = "home" | "game" | "result";
 type SavedResult = { score: number; archetype: string; date: string; stats: Stats; timing?: TimingStats };
@@ -144,7 +144,7 @@ function createRestroomLayout(scenario: Scenario, seed: number) {
   const hair = ["#24211f", "#463329", "#17191b", "#6d5542", "#292c3f"];
   const accessories: RestroomPerson["accessory"][] = ["glasses", "cap", "phone", "none", "none"];
   const phrases = ["HR KNOWS.", "THIS IS YOUR LEGACY.", "THOUGHTS & PRAYERS.", "THE FLOOR REMEMBERS.", "WE ALL END HERE.", "NO WITNESSES.", "IT'S IN THE REPORT."];
-  const people = namePool.map((name, index) => ({
+  const people = namePool.map((name) => ({
     name,
     shirt: shirts[Math.floor(random() * shirts.length)],
     pants: pants[Math.floor(random() * pants.length)],
@@ -549,7 +549,7 @@ export default function Home() {
           {screen === "result" && <motion.section key="result" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mx-auto w-full max-w-[900px] flex-1 py-10">
             <div className="text-center"><div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-[#dfe8d8] text-[#526b48]"><Trophy size={27}/></div><div className="text-[10px] font-black tracking-[.25em] text-[#77796f]">THE ROYALE RESULTS ARE IN</div><h1 ref={screenHeadingRef} tabIndex={-1} className="display mt-3 text-5xl font-bold sm:text-7xl">YOUR DIGNITY.<br/><span className="text-[#607451]">OUR VERDICT.</span></h1></div>
             <div className="panel-shadow mx-auto mt-9 max-w-[700px] overflow-hidden rounded-[26px] border border-[#d9d2c4] bg-[#fff]/90">
-              <div className="bg-[#465a40] px-6 py-8 text-center text-[#fffdf7] sm:px-10"><div className="text-[9px] font-black tracking-[.25em] text-[#dce8d5]">YOUR RESTROOM PERSONA</div><div className="display mt-3 text-4xl font-bold sm:text-5xl">{archetype.name}</div><div className="mt-7 flex items-end justify-center gap-2"><span className="display text-7xl font-bold text-[#fffdf7]">{overall}</span><span className="mb-2 text-sm font-bold text-white/50">/ 100</span></div><div className="mt-5 inline-flex rounded-full border border-white/15 px-4 py-2 text-xs italic text-white/75">"{archetype.roast}"</div></div>
+              <div className="bg-[#465a40] px-6 py-8 text-center text-[#fffdf7] sm:px-10"><div className="text-[9px] font-black tracking-[.25em] text-[#dce8d5]">YOUR RESTROOM PERSONA</div><div className="display mt-3 text-4xl font-bold sm:text-5xl">{archetype.name}</div><div className="mt-7 flex items-end justify-center gap-2"><span className="display text-7xl font-bold text-[#fffdf7]">{overall}</span><span className="mb-2 text-sm font-bold text-white/50">/ 100</span></div><div className="mt-5 inline-flex rounded-full border border-white/15 px-4 py-2 text-xs italic text-white/75">&quot;{archetype.roast}&quot;</div></div>
               <div className="grid gap-6 p-6 sm:grid-cols-[1fr_auto] sm:p-9"><div><div className="mb-4 text-[10px] font-black tracking-[.2em] text-[#77796f]">YOUR STATS</div><div className="space-y-5"><Meter label="DIGNITY" value={stats.dignity} color="#607451"/><Meter label="BRO CODE" value={stats.broCode} color="#6d9290"/><Meter label="SURVIVAL" value={stats.survival} color="#ad8955"/><Meter label="CONFIDENCE" value={stats.confidence} color="#c08aff"/></div></div><div className="flex min-w-[120px] items-center justify-center rounded-2xl bg-[#f0ecdf] p-5 text-center"><div><div className="text-[9px] font-black tracking-[.18em] text-[#77796f]">SURVIVED</div><div className="display mt-1 text-3xl font-bold">10 / 10</div></div></div></div>
               <div className="grid gap-3 border-t border-[#d9d2c4] p-5 sm:grid-cols-4">
                 <div className="rounded-xl bg-[#f0ecdf] p-3"><div className="text-[8px] font-black tracking-[.15em] text-[#77796f]">AVG. DECISION</div><div className="display mt-1 text-2xl font-bold text-[#607451]">{formatDecisionTime(timing.averageMs)}</div></div>
