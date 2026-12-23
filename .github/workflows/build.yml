@@ -18,6 +18,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Lint
+        run: npm run lint
       - name: TypeScript check
         run: npx tsc --noEmit
       - name: Build application
