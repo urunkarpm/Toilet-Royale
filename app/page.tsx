@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowDown, ArrowLeft, ArrowRight, Award, Check, Clock3, Crown, Droplets, Gauge, History, Info, Medal, RotateCcw, Share2, Shield, Sparkles, Trophy, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Clock3, Droplets, Gauge, History, Info, RotateCcw, Share2, Sparkles, Trophy } from "lucide-react";
 import { scenarios, type Scenario, type StatKey } from "@/data/scenarios";
 import { calculateOverall, calculateStats, emptyStats, getArchetype, getAnswer, statLabels, type Answer, type Stats } from "@/lib/game";
 
@@ -64,7 +64,6 @@ export default function Home() {
   const [timerEnabled, setTimerEnabled] = useState(false);
   const [seconds, setSeconds] = useState(20);
   const [history, setHistory] = useState<SavedResult[]>([]);
-  const [soundOn, setSoundOn] = useState(false);
   const [copied, setCopied] = useState(false);
   const scenario = scenarios[index];
   const currentChoice = scenario.choices.find((choice) => choice.id === selected);
@@ -118,6 +117,7 @@ export default function Home() {
   const nextScenario = () => {
     if (!selected) return;
     const nextAnswers = [...answers.filter((answer) => answer.scenarioId !== scenario.id), { scenarioId: scenario.id, choiceId: selected }];
+    setAnswers(nextAnswers);
     setAnswers(nextAnswers);
     if (index === scenarios.length - 1) {
       finishGame(nextAnswers);
@@ -206,7 +206,7 @@ export default function Home() {
             {history.length > 0 && <div className="mx-auto mt-8 max-w-[700px]"><div className="mb-3 flex items-center gap-2 text-[10px] font-black tracking-[.2em] text-[#77796f]"><History size={14}/> RECENT VERDICTS</div><div className="space-y-2">{history.slice(0, 3).map((item, i) => <div key={item.date + i} className="flex items-center justify-between rounded-xl border border-[#ded7c9] bg-white/45 px-4 py-3 text-xs"><span className="font-bold">{item.archetype}</span><span className="tabular-nums text-[#77796f]">{item.score}/100 · {new Date(item.date).toLocaleDateString()}</span></div>)}</div></div>}
           </motion.section>}
         </AnimatePresence>
-        <footer className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[#d9d2c4] pt-5 text-[9px] font-bold tracking-[.18em] text-[#89897f]"><span>TOILET ROYALE © 2026</span><span>MADE FOR MEN WITH IMPOSSIBLE DECISIONS.</span><button onClick={() => setSoundOn(!soundOn)} className="inline-flex items-center gap-1.5 hover:text-[#171914]">{soundOn ? <Volume2 size={13}/> : <VolumeX size={13}/>} SOUND {soundOn ? "ON" : "OFF"}</button></footer>
+        <footer className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[#d9d2c4] pt-5 text-[9px] font-bold tracking-[.18em] text-[#89897f]"><span>TOILET ROYALE © 2026</span><span>MADE FOR MEN WITH IMPOSSIBLE DECISIONS.</span><span>NO LOGIN. NO DATABASE. JUST BAD DECISIONS.</span></footer>
       </div>
     </main>
   );
