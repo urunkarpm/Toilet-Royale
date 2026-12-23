@@ -445,8 +445,8 @@ export default function Home() {
 
   useEffect(() => {
     if (screen === "home") return;
-    const frame = window.requestAnimationFrame(() => screenHeadingRef.current?.focus());
-    return () => window.cancelAnimationFrame(frame);
+    const focusTimer = window.setTimeout(() => screenHeadingRef.current?.focus(), 450);
+    return () => window.clearTimeout(focusTimer);
   }, [screen]);
 
   const startGame = useCallback(() => {
@@ -559,7 +559,7 @@ export default function Home() {
               </div> : <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border border-[#cbd99b] bg-[#edf4d9] p-5">
                 <div className="flex items-center gap-2 text-[9px] font-black tracking-[.2em] text-[#70851f]"><Sparkles size={13}/> CONSEQUENCE UNLOCKED</div>
                 <div className={`mt-3 inline-flex rounded-full px-3 py-1 text-[9px] font-black tracking-[.16em] ${timedOut ? "bg-[#f3dce7] text-[#ff9bc2]" : "bg-[#e9f2ca] text-[#607451]"}`}>{timedOut ? "BLADDER BURST — TOO SLOW" : "DECISION LOCKED"}</div>
-                <h3 className="display mt-3 text-2xl font-bold">{timedOut && !currentChoice ? "THE BLADDER HAS LEFT THE CHAT." : currentChoice?.outcomeTitle ?? "Your decision is in."}</h3>
+                <h3 className="display mt-3 text-2xl font-bold">{timedOut ? "THE BLADDER HAS LEFT THE CHAT." : currentChoice?.outcomeTitle ?? "Your decision is in."}</h3>
                 
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#ded7c9] bg-[#cfc5b4] px-3 py-3 text-[10px] font-black tracking-[.12em]">
                   <span className="text-[#77796f]">DECISION TIME</span>
