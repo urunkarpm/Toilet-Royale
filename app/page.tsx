@@ -217,7 +217,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
 
   return (
     <div className="overflow-hidden rounded-[28px] border border-[#e1d9cb] bg-[#fffdf8] p-2.5 shadow-[0_18px_48px_rgba(67,58,42,.10)] sm:p-3">
-      <svg viewBox="0 0 720 470" className="block h-auto w-full rounded-[20px]" role="group" aria-label={`Dynamic restroom with ${layout.totalFixtures} fixtures and ${layout.peopleCount} people. Click a vacant fixture to choose your spot.`} xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="0 0 720 470" className="block h-auto w-full rounded-[20px]" role="group" aria-label={`Dynamic restroom with ${layout.totalFixtures} fixtures and ${livePeople.length} people. Click any fixture; occupied ones require waiting.`} xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="restroom-wall" x1="0" y1="0" x2="0" y2="1"><stop stopColor={palette.wall}/><stop offset="1" stopColor={palette.floor}/></linearGradient>
           <linearGradient id="porcelain" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff"/><stop offset="1" stopColor="#c5d4cf"/></linearGradient>
@@ -305,11 +305,11 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
             </g>
           );
         })}
-        <text x="360" y="464" textAnchor="middle" fill="#77796f" fontSize="9" fontWeight="800" letterSpacing="2">{layout.totalFixtures} FIXTURES · {layout.peopleCount} PEOPLE · ONE BAD DECISION</text>
+        <text x="360" y="464" textAnchor="middle" fill="#77796f" fontSize="9" fontWeight="800" letterSpacing="2">{layout.totalFixtures} FIXTURES · {livePeople.length} PEOPLE INSIDE · {arrivalCount} WALK-INS THIS ROUND</text>
       </svg>
       <div className="flex items-center justify-between gap-3 border-t border-[#d2c9b8] px-3 py-3">
-        <span className="text-[9px] font-black tracking-[.12em] text-[#77796f]">{layout.totalFixtures} SPOTS · {layout.peopleCount} OCCUPIED</span>
-        <span className="text-[10px] font-extrabold tracking-[.1em] text-[#789b16]">{walkingTo !== null ? (livePeople.some((person) => person.slotIndex === walkingTo) ? "WAITING FOR THE OCCUPANT" : "CLAIMING YOUR SPOT") : "TAP A URINAL TO CLAIM IT"}</span>
+        <span className="text-[9px] font-black tracking-[.12em] text-[#77796f]">{layout.totalFixtures} SPOTS · {livePeople.length} OCCUPIED</span>
+        <span className="text-[10px] font-extrabold tracking-[.1em] text-[#789b16]">{walkingTo !== null ? (livePeople.some((person) => person.slotIndex === walkingTo) ? "WAITING FOR THE OCCUPANT" : "CLAIMING YOUR SPOT") : `${arrivalCount} WALK-INS EXPECTED · TAP ANY URINAL`}</span>
       </div>
     </div>
   );
