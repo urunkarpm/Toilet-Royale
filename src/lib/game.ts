@@ -210,7 +210,7 @@ export function getHumanVerdict(scenarios: Scenario[], answers: Answer[], stats:
   }
 
   const tells = [
-    fast >= 2 ? "Trusts first instincts" : slow >= 2 ? "Thinks before committing" : "Adapts to the pressure",
+    timing.averageMs > 0 && timing.averageMs <= 4_000 ? "Trusts first instincts" : timing.averageMs >= 16_000 ? "Thinks before committing" : "Adapts to the pressure",
     sociallyAware >= Math.ceil(answered * 0.6) ? "Notices other people" : questionable >= 2 ? "Occasionally ignores the room" : "Keeps social distance",
     escapeArtist >= 2 ? "Has a reliable exit plan" : tactical >= Math.ceil(answered * 0.5) ? "Usually chooses the practical route" : "Enjoys an unnecessary plot twist",
   ];
