@@ -95,7 +95,8 @@ export function calculateStats(scenarios: Scenario[], answers: Answer[]): Stats 
     const tempo = getTempoAdjustment(answer, choice);
 
     (Object.keys(totals) as StatKey[]).forEach((key) => {
-      if (choice) totals[key] += choice.scores[key];
+      // A timeout is an unconfirmed attempt, so it receives no fixture points.
+      if (choice && !answer.timedOut) totals[key] += choice.scores[key];
       totals[key] += tempo[key];
     });
   });
