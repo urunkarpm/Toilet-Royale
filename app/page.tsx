@@ -295,9 +295,9 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
         {/* Urinals sit behind their occupants, making the occupied fixture unambiguous. */}
         {slots.map((slot) => (
           <g key={`urinal-bay-${slot.physicalNumber}`} transform={`translate(${slot.x} 0)`}>
-            <rect x="-37" y="118" width="74" height="253" rx="12" fill={slot.person ? "#eee5dc" : "#f8f5ed"} stroke={selected === slot.choice?.id || activeSlot === slot.physicalNumber - 1 ? palette.neon : "#d1c8b9"} strokeWidth={selected === slot.choice?.id || activeSlot === slot.physicalNumber - 1 ? 2.5 : 1.2}/>
+            <rect x="-37" y="118" width="74" height="253" rx="12" fill={slot.person ? "#eee5dc" : "#f8f5ed"} stroke="#d1c8b9" strokeWidth="1.2"/>
             <path d="M-37 130V360M37 130V360" stroke="#c8c0b3" strokeWidth="2" opacity=".75"/>
-            <path d="M-24 306h48l-4 17q-1 5-6 7v57q0 18-14 18t-14-18v-57q-5-2-6-7z" fill={selected === slot.choice?.id || activeSlot === slot.physicalNumber - 1 ? "#dff0b2" : "url(#porcelain)"} stroke="#93a19a" strokeWidth="2"/>
+            <path d="M-24 306h48l-4 17q-1 5-6 7v57q0 18-14 18t-14-18v-57q-5-2-6-7z" fill={selected === slot.choice?.id || activeSlot === slot.physicalNumber - 1 ? "#dff0b2" : "url(#porcelain)"} stroke={selected === slot.choice?.id || activeSlot === slot.physicalNumber - 1 ? palette.neon : "#93a19a"} strokeWidth={selected === slot.choice?.id || activeSlot === slot.physicalNumber - 1 ? 4 : 2}/>
             <path d="M-14 329h28v49q0 10-14 10t-14-10z" fill={selected === slot.choice?.id || activeSlot === slot.physicalNumber - 1 ? "#cde99a" : "#d6e0dc"} opacity=".95"/>
             <path d="M-11 344H11" stroke="#788f89" strokeWidth="3" strokeLinecap="round"/>
             <ellipse cx="0" cy="423" rx="25" ry="6" fill="#000" opacity=".16"/>
