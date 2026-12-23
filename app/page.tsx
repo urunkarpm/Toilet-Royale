@@ -195,7 +195,6 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
           const slotIndex = available[Math.floor(Math.random() * available.length)];
           const names = ["LATE FOR A MEETING", "QUEUE JUMPER", "UNCLE WITH OPINIONS", "NPC WITH PRIORITIES"];
           const person: RestroomPerson = { name: names[Math.floor(Math.random() * names.length)], shirt: ["#748776", "#b47e70", "#8b9277", "#7d9098"][Math.floor(Math.random() * 4)], pants: "#4d514c", skin: "#b77f5e", hair: "#24211f", accessory: "none", delay: "0s", duration: "3s", phrase: ["JUST ONE SECOND.", "I WAS HERE FIRST.", "NO EYE CONTACT."][Math.floor(Math.random() * 3)] };
-          window.setTimeout(() => setLivePeople((people) => people.map((entry) => entry.slotIndex === slotIndex ? { ...entry, arriving: false } : entry)), 1300);
           return [...current, { slotIndex, person, leavesAt: Date.now() + 5000 + Math.random() * 7000, arriving: true }];
         });
       }, 2200 + i * 4200 + Math.random() * 1800));
@@ -250,7 +249,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
           if (!slot.person) return null;
           const person = slot.person;
           return (
-            <motion.g key={`person-${slot.physicalNumber}`} transform={`translate(${x} 0)`} initial={slot.arriving ? { x: 190, opacity: 0 } : false} animate={{ x: 0, opacity: 1 }} transition={{ duration: slot.arriving ? 1.15 : 0.25, ease: "easeOut" }}>
+            <motion.g key={`person-${slot.physicalNumber}`} transform={`translate(${x} 0)`} initial={slot.arriving ? { x: 720 - x, opacity: 0 } : false} animate={{ x: 0, opacity: 1 }} transition={{ duration: slot.arriving ? 1.15 : 0.25, ease: "easeOut" }}>
               <ellipse cx="0" cy="366" rx="24" ry="5" fill="#000" opacity=".3"/>
               <g className="restroom-person" style={{ transformOrigin: "0px 255px", animationDelay: person.delay, animationDuration: person.duration }}>
                 <circle cx="0" cy="177" r="17" fill={person.skin}/>
