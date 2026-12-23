@@ -248,6 +248,16 @@ function InteractiveRestroom({ scenario, seed, selected, onSelect }: { scenario:
         })}
         <text x="360" y="464" textAnchor="middle" fill="#a1a6ae" fontSize="9" fontWeight="800" letterSpacing="2">{layout.totalFixtures} FIXTURES · {layout.peopleCount} PEOPLE · ONE BAD DECISION</text>
       </svg>
+      <div className="grid grid-cols-2 gap-2 px-2 pt-3 sm:grid-cols-4 sm:px-3">
+        {choices.map((slot) => {
+          const choice = slot.choice!;
+          const active = selected === choice.id;
+          return <button key={choice.id} type="button" onClick={() => onSelect(choice.id)} className={`min-h-[64px] rounded-xl border px-3 py-2 text-left transition ${active ? "border-[#d7f36a] bg-[#26351a]" : "border-[#303740] bg-[#11161c] hover:border-[#65716d]"}`}>
+            <span className={`block text-[8px] font-black tracking-[.15em] ${active ? "text-[#d7f36a]" : "text-[#8d969f]"}`}>SPOT {String(slot.physicalNumber).padStart(2, "0")}</span>
+            <span className="mt-1 block text-[10px] font-bold leading-tight text-[#e2e5dc]">{choice.label}</span>
+          </button>;
+        })}
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#242a31] px-2 pt-3 sm:px-3">
         <span className="text-[9px] font-black tracking-[.12em] text-[#8d969f]">{layout.totalFixtures} FIXTURES / {layout.peopleCount} OCCUPANTS</span>
         <span className="text-[9px] font-black tracking-[.12em] text-[#c0eb4b]">CLICK AN EMPTY URINAL</span>
