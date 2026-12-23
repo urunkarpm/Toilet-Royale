@@ -77,13 +77,26 @@ type RestroomPerson = {
   phrase: string;
 };
 
+type RestroomStation = "urinal" | "cubicle" | "sink" | "exit" | "queue" | "social";
+
 type RestroomSlot = {
   x: number;
   physicalNumber: number;
+  kind: RestroomStation;
   choice?: Scenario["choices"][number];
   person?: RestroomPerson;
   arriving?: boolean;
 };
+
+function getRestroomStation(choice?: Scenario["choices"][number]): RestroomStation {
+  const label = choice?.label.toUpperCase() ?? "";
+  if (/CUBICLE|HIDE/.test(label)) return "cubicle";
+  if (/WASH|MIRROR|INSPECT/.test(label)) return "sink";
+  if (/WAIT|QUEUE|STAY/.test(label)) return "queue";
+  if (/BAIL|EXIT|RELOCATE|DRIVE ON|BACK TO SEAT|RUN BACK|VANISH|OTHER|RETURN|OUTSIDE|DENIAL/.test(label)) return "exit";
+  if (/TALK|GREET|PLAY NICE|NOD|FAKE CALL|NETWORK|ASK WHY|TEXT FRIEND|SAY HI|FAKE PLANS|FRIEND/.test(label)) return "social";
+  return "urinal";
+}
 
 function createRandom(seed: number) {
   let state = seed >>> 0;
@@ -162,12 +175,14 @@ function createRestroomLayout(scenario: Scenario, seed: number) {
   const choiceSlotIndexes = scenario.id === "final-boss" ? [1, 2, 3, 4] : shuffled(Array.from({ length: totalFixtures }, (_, i) => i), random).slice(0, choicePool.length);
   const choiceBySlot = new Map<number, Scenario["choices"][number]>();
   choiceSlotIndexes.forEach((slotIndex, choiceIndex) => choiceBySlot.set(slotIndex, choicePool[choiceIndex]));
-  const occupiedSlots = new Set(scenario.id === "final-boss" ? [0, 1, 2, 3] : shuffled(Array.from({ length: totalFixtures }, (_, i) => i), random).slice(0, people.length));
+  const urinalIndexes = Array.from({ length: totalFixtures }, (_, i) => i).filter((slotIndex) => getRestroomStation(choiceBySlot.get(slotIndex)) === "urinal");
+  const occupiedSlots = new Set(shuffled(urinalIndexes, random).slice(0, Math.min(people.length, urinalIndexes.length)));
   const slots: RestroomSlot[] = [];
   let personIndex = 0;
   for (let i = 0; i < totalFixtures; i += 1) {
     const x = totalFixtures === 1 ? 360 : 84 + (552 / (totalFixtures - 1)) * i;
-    slots.push({ x, physicalNumber: i + 1, person: occupiedSlots.has(i) ? people[personIndex++] : undefined, choice: choiceBySlot.get(i) });
+    const choice = choiceBySlot.get(i);
+    slots.push({ x, physicalNumber: i + 1, kind: getRestroomStation(choice), person: occupiedSlots.has(i) ? people[personIndex++] : undefined, choice });
   }
   return { slots, palette, signLines, props, peopleCount, totalFixtures };
 }
@@ -216,7 +231,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
     for (let i = 0; i < arrivalCount; i += 1) {
       timers.push(window.setTimeout(() => {
         const occupied = new Set(peopleRef.current.map((person) => person.slotIndex));
-        const available = baseSlots.map((_, slotIndex) => slotIndex).filter((slotIndex) => !occupied.has(slotIndex) && reservedSlotRef.current !== slotIndex);
+        const available = baseSlots.map((slot, slotIndex) => slotIndex).filter((slotIndex) => baseSlots[slotIndex].kind === "urinal" && !occupied.has(slotIndex) && reservedSlotRef.current !== slotIndex);
         if (!available.length) return;
         const slotIndex = available[Math.floor(Math.random() * available.length)];
         const person: RestroomPerson = { name: names[Math.floor(Math.random() * names.length)], shirt: shirts[Math.floor(Math.random() * shirts.length)], pants: "#4d514c", skin: "#b77f5e", hair: "#24211f", accessory: "none", delay: "0s", duration: "3s", phrase: phrases[Math.floor(Math.random() * phrases.length)] };
@@ -297,9 +312,39 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
           <g key={`urinal-bay-${slot.physicalNumber}`} transform={`translate(${slot.x} 0)`}>
             <rect x="-37" y="118" width="74" height="253" rx="12" fill={slot.person ? "#eee5dc" : "#f8f5ed"} stroke="#d1c8b9" strokeWidth="1.2"/>
             <path d="M-37 130V360M37 130V360" stroke="#c8c0b3" strokeWidth="2" opacity=".75"/>
-            <path d="M-24 306h48l-4 17q-1 5-6 7v57q0 18-14 18t-14-18v-57q-5-2-6-7z" fill={selected === slot.choice?.id || activeSlot === slot.physicalNumber - 1 ? "#dff0b2" : "url(#porcelain)"} stroke={selected === slot.choice?.id || activeSlot === slot.physicalNumber - 1 ? palette.neon : "#93a19a"} strokeWidth={selected === slot.choice?.id || activeSlot === slot.physicalNumber - 1 ? 4 : 2}/>
-            <path d="M-14 329h28v49q0 10-14 10t-14-10z" fill={selected === slot.choice?.id || activeSlot === slot.physicalNumber - 1 ? "#cde99a" : "#d6e0dc"} opacity=".95"/>
-            <path d="M-11 344H11" stroke="#788f89" strokeWidth="3" strokeLinecap="round"/>
+            {slot.kind === "urinal" && <g>
+              <path d="M-24 306h48l-4 17q-1 5-6 7v57q0 18-14 18t-14-18v-57q-5-2-6-7z" fill={selected === slot.choice?.id || activeSlot === slot.physicalNumber - 1 ? "#dff0b2" : "url(#porcelain)"} stroke={selected === slot.choice?.id || activeSlot === slot.physicalNumber - 1 ? palette.neon : "#93a19a"} strokeWidth={selected === slot.choice?.id || activeSlot === slot.physicalNumber - 1 ? 4 : 2}/>
+              <path d="M-14 329h28v49q0 10-14 10t-14-10z" fill={selected === slot.choice?.id || activeSlot === slot.physicalNumber - 1 ? "#cde99a" : "#d6e0dc"} opacity=".95"/>
+              <path d="M-11 344H11" stroke="#788f89" strokeWidth="3" strokeLinecap="round"/>
+            </g>}
+            {slot.kind === "cubicle" && <g>
+              <rect x="-27" y="228" width="54" height="175" rx="5" fill="#d8c6aa" stroke="#8e806d" strokeWidth="3"/>
+              <rect x="-19" y="238" width="38" height="155" rx="3" fill="#eee4d3" stroke="#b5a58d" strokeWidth="2"/>
+              <circle cx="12" cy="318" r="3.5" fill="#8a785f"/>
+              <path d="M-24 403H24" stroke="#8e806d" strokeWidth="4"/>
+            </g>}
+            {slot.kind === "sink" && <g>
+              <path d="M-29 326H29L24 355Q22 366 10 366H-10Q-22 366-24 355Z" fill="#d7e3de" stroke="#788f89" strokeWidth="3"/>
+              <path d="M-10 326V310Q-10 296 0 296Q10 296 10 310V318" fill="none" stroke="#788f89" strokeWidth="5" strokeLinecap="round"/>
+              <path d="M0 321V337" stroke="#79b9c0" strokeWidth="3" strokeDasharray="3 4"/>
+            </g>}
+            {slot.kind === "exit" && <g>
+              <rect x="-26" y="225" width="52" height="178" rx="5" fill="#b9c5b1" stroke="#687d61" strokeWidth="3"/>
+              <rect x="-18" y="235" width="36" height="158" rx="3" fill="#e7eee2" stroke="#8b9d83" strokeWidth="2"/>
+              <circle cx="11" cy="315" r="3.5" fill="#687d61"/>
+              <path d="M-10 290H9M2 283l7 7-7 7" stroke="#789b45" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+            </g>}
+            {slot.kind === "queue" && <g>
+              {[ -17, 0, 17 ].map((x) => <g key={x} transform={`translate(${x} 0)`}><circle cx="0" cy="293" r="9" fill="#b77f5e"/><path d="M-10 307Q0 299 10 307L13 345H-13Z" fill="#83958a" stroke="#64796e" strokeWidth="1.5"/></g>)}
+              <path d="M-29 352Q0 363 29 352" fill="none" stroke="#a96560" strokeWidth="3" strokeDasharray="4 4"/>
+              <rect x="-26" y="370" width="52" height="18" rx="9" fill="#f4e7d0" stroke="#b58e5d"/>
+              <text x="0" y="382" textAnchor="middle" fill="#85663e" fontSize="8" fontWeight="900">QUEUE</text>
+            </g>}
+            {slot.kind === "social" && <g>
+              <path d="M-30 265Q-30 247-12 247H13Q30 247 30 265V300Q30 317 13 317H-7L-20 330V317Q-30 313-30 300Z" fill="#f7f0df" stroke="#a88d68" strokeWidth="3"/>
+              {[-11,0,11].map((x) => <circle key={x} cx={x} cy="282" r="3.5" fill="#8b806d"/>)}
+              <path d="M-22 344H22M-15 354H15" stroke="#8a9a81" strokeWidth="4" strokeLinecap="round"/>
+            </g>}
             <ellipse cx="0" cy="423" rx="25" ry="6" fill="#000" opacity=".16"/>
           </g>
         ))}
