@@ -2,63 +2,58 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: dark; }
+:root { color-scheme: light; }
 * { box-sizing: border-box; }
 html { scroll-behavior: auto; }
 body {
   margin: 0;
-  background: #080a0d;
-  color: #f2f1e8;
+  background: #f4f0e7;
+  color: #171914;
   font-family: var(--font-body), Arial, sans-serif;
+  background-image:
+    radial-gradient(ellipse at 12% 5%, rgba(215, 243, 106, .12), transparent 34rem),
+    radial-gradient(ellipse at 90% 26%, rgba(183, 164, 255, .08), transparent 30rem),
+    linear-gradient(180deg, #f8f5ed 0%, #f4f0e7 58%, #eee8dc 100%);
+  background-attachment: scroll;
 }
 button { font: inherit; }
-::selection { background: #d7f36a; color: #10130b; }
+button:not(:disabled) { cursor: pointer; }
+button:disabled { filter: saturate(.35); }
+::selection { background: #d7f36a; color: #171914; }
+
+/* Keep the scene crisp: the old full-screen turbulence texture was expensive. */
 .grain { display: none; pointer-events: none; }
 .display { font-family: var(--font-display), Arial, sans-serif; letter-spacing: -.065em; }
-.panel-shadow { box-shadow: 0 28px 90px rgba(0, 0, 0, .48), 0 0 40px rgba(215, 243, 106, .035); }
+.panel-shadow { box-shadow: 0 22px 70px rgba(28, 31, 23, .11); }
 .choice-button { transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease; }
 .choice-button:hover { transform: translateY(-2px); }
 .choice-button:active { transform: translateY(0) scale(.99); }
-.choice-button:focus-visible, button:focus-visible { outline: 3px solid #a7c63e; outline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-}
+.choice-button:focus-visible, button:focus-visible { outline: 3px solid #8ca72d; outline-offset: 3px; }
 
 /* Restroom scene interaction and ambient animation */
-.urinal-target { transform-box: fill-box; transform-origin: center; transition: filter .18s ease, opacity .18s ease; }
-.urinal-target:hover { filter: drop-shadow(0 5px 5px rgba(215, 243, 106, .24)); }
-.urinal-target:focus-visible { filter: drop-shadow(0 0 5px rgba(215, 243, 106, .95)); }
+.urinal-target { transform-box: fill-box; transform-origin: center; transition: opacity .18s ease; }
+.urinal-target:hover { opacity: .88; }
+.urinal-target:focus-visible { outline: none; opacity: .9; }
 .urinal-target:active { transform: scale(.985); }
-.restroom-person { animation: restroom-sway 2.8s ease-in-out infinite; }
+.restroom-person { animation: restroom-sway 5s ease-in-out infinite; }
 .pee-stream { stroke-dasharray: 5 5; animation: stream-flow 1.1s linear infinite; }
 @keyframes restroom-sway {
   0%, 100% { transform: translateY(0) rotate(0deg); }
   50% { transform: translateY(1.5px) rotate(.45deg); }
 }
 @keyframes stream-flow { to { stroke-dashoffset: -20; } }
-@keyframes stream-glint {
-  0%, 100% { opacity: .55; }
-  50% { opacity: 1; }
+
+@media (max-width: 640px) {
+  .restroom-person { animation-duration: 6s; }
+  .pee-stream { animation-duration: 1.5s; }
 }
 @media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
   .restroom-person, .pee-stream { animation: none !important; }
   .urinal-target { transition: none !important; }
 }
-
-
-/* Neon grime: restroom lighting, deep surfaces and lively focus states. */
-body {
-  background-image:
-    radial-gradient(ellipse at 18% 8%, rgba(166, 41, 108, .11), transparent 35rem),
-    radial-gradient(ellipse at 82% 28%, rgba(85, 120, 37, .10), transparent 32rem),
-    linear-gradient(180deg, #0b0d10 0%, #080a0d 55%, #0d1014 100%);
-  background-attachment: scroll;
-}
-.grain { opacity: .26; mix-blend-mode: soft-light; }
-.urinal-target:hover {
-  filter: drop-shadow(0 0 9px rgba(215, 243, 106, .55));
-}
-.restroom-person { animation-duration: 5s; }
-
-button:not(:disabled) { cursor: pointer; }
-button:disabled { filter: saturate(.35); }
