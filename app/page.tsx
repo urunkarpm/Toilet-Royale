@@ -117,7 +117,7 @@ function createRestroomLayout(scenario: Scenario, seed: number) {
     "petrol-pump": { names: ["HIGHWAY UNCLE", "NIGHT-SHIFT LEGEND"], minimum: 0 },
     cafe: { names: ["DATE'S FRIEND", "MIRROR GUY"], minimum: 1 },
     concert: { names: ["FRONT-ROW FAN", "THE ROADIE", "MERCH QUEUE LEGEND"], minimum: 1 },
-    "final-boss": { names: ["YOUR NEIGHBOUR", "GYM TRAINER", "THE LEG-DAY GUY"], minimum: 2 },
+    "final-boss": { names: ["YOUR NEIGHBOUR", "GYM TRAINER", "THE LEG-DAY GUY", "THE FITNESS INFLUENCER"], minimum: 4 },
   };
   const palette = {
     wall: "#e9e5dc",
@@ -137,7 +137,7 @@ function createRestroomLayout(scenario: Scenario, seed: number) {
   ][Math.floor(random() * 6)];
   const props = ["mirror", "sink", "vent", "wet-floor", "pipe"][Math.floor(random() * 5)];
   const castConfig = cast[scenario.id] ?? { names: ["MYSTERY GUY", "REGULAR GUY"], minimum: 1 };
-  const peopleCount = castConfig.minimum + Math.floor(random() * (castConfig.names.length - castConfig.minimum + 1));
+  const peopleCount = scenario.id === "final-boss" ? 4 : castConfig.minimum + Math.floor(random() * (castConfig.names.length - castConfig.minimum + 1));
   const namePool = shuffled(castConfig.names, random).slice(0, peopleCount);
   const shirts = ["#748776", "#b47e70", "#8b9277", "#7d9098", "#9d7880", "#ad9566"];
   const pants = ["#4d514c", "#5c5148", "#4d5860", "#62594f", "#4a5146"];
@@ -157,12 +157,12 @@ function createRestroomLayout(scenario: Scenario, seed: number) {
     phrase: phrases[Math.floor(random() * phrases.length)],
   }));
   // Room size changes, but each scenario decision is represented exactly once.
-  const totalFixtures = scenario.choices.length + Math.floor(random() * 3);
+  const totalFixtures = scenario.id === "final-boss" ? 5 : scenario.choices.length + Math.floor(random() * 3);
   const choicePool = shuffled(scenario.choices, random);
-  const choiceSlotIndexes = shuffled(Array.from({ length: totalFixtures }, (_, i) => i), random).slice(0, choicePool.length);
+  const choiceSlotIndexes = scenario.id === "final-boss" ? [1, 2, 3, 4] : shuffled(Array.from({ length: totalFixtures }, (_, i) => i), random).slice(0, choicePool.length);
   const choiceBySlot = new Map<number, Scenario["choices"][number]>();
   choiceSlotIndexes.forEach((slotIndex, choiceIndex) => choiceBySlot.set(slotIndex, choicePool[choiceIndex]));
-  const occupiedSlots = new Set(shuffled(Array.from({ length: totalFixtures }, (_, i) => i), random).slice(0, people.length));
+  const occupiedSlots = new Set(scenario.id === "final-boss" ? [0, 1, 2, 3] : shuffled(Array.from({ length: totalFixtures }, (_, i) => i), random).slice(0, people.length));
   const slots: RestroomSlot[] = [];
   let personIndex = 0;
   for (let i = 0; i < totalFixtures; i += 1) {
