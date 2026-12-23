@@ -421,9 +421,9 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
           const occupied = !!slot.person;
           return (
             <g key={`fixture-overlay-${slot.physicalNumber}`}>
-              <rect x={x - 30} y="410" width="60" height="16" rx="8" fill={occupied ? "#f8e5e1" : choice ? "#e7efdc" : "#e4e5e7"} stroke={occupied ? "#b96b62" : choice ? "#789b45" : "#737b86"} strokeWidth="1.2"/>
-              {!choice && <path d={`M${x - 23} 414l8 8m0-8-8 8m20-8 8 8m0-8-8 8m20-8 8 8m0-8-8 8`} stroke="#858d98" strokeWidth="1" opacity=".7"/>}
-              <text x={x} y="421" textAnchor="middle" fill={occupied ? "#934b45" : choice ? "#526a38" : "#505965"} fontSize="7" fontWeight="900">{occupied ? "IN USE" : choice ? "AVAILABLE" : "CLOSED"}</text>
+              <rect x={x - 30} y="410" width="60" height="16" rx="8" fill={occupied ? "#f8e5e1" : choice || slotIndex === playerUrinalIndex ? "#e7efdc" : "#e4e5e7"} stroke={occupied ? "#b96b62" : choice || slotIndex === playerUrinalIndex ? "#789b45" : "#737b86"} strokeWidth="1.2"/>
+              {!choice && slotIndex !== playerUrinalIndex && <path d={`M${x - 23} 414l8 8m0-8-8 8m20-8 8 8m0-8-8 8m20-8 8 8m0-8-8 8`} stroke="#858d98" strokeWidth="1" opacity=".7"/>}
+              <text x={x} y="421" textAnchor="middle" fill={occupied ? "#934b45" : choice || slotIndex === playerUrinalIndex ? "#526a38" : "#505965"} fontSize="7" fontWeight="900">{occupied ? "IN USE" : choice ? "AVAILABLE" : slotIndex === playerUrinalIndex ? "YOUR SPOT" : "CLOSED"}</text>
               {choice && <text x={x} y="447" textAnchor="middle" fill={active ? "#526b48" : "#4c5148"} fontSize="8.5" fontWeight="900">{choice.label.length > 16 ? `${choice.label.slice(0, 14)}…` : choice.label}</text>}
               {choice && <rect x={x - 38} y="112" width="76" height="300" fill="transparent" pointerEvents="all" role="button" tabIndex={walkingTo === null ? 0 : -1} focusable={walkingTo === null ? "true" : "false"} aria-label={`${occupied ? "Wait for occupant" : "Choose"} fixture ${slot.physicalNumber}: ${choice.label}`} aria-pressed={active} onClick={() => chooseSlot(slotIndex)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); chooseSlot(slotIndex); } }} style={{ cursor: walkingTo === null ? "pointer" : "default" }}/>}
             </g>
