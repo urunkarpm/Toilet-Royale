@@ -35,7 +35,7 @@ export const scenarios: Scenario[] = [
   },
   {
     id: "mall-urinal", category: "PUBLIC PRESSURE", difficulty: "MILD", title: "The Shopping Mall Standoff",
-    setup: "Saturday afternoon. The mall restroom is packed. Two men are standing at angles that would get a geometry teacher fired. A couple of spots remain open, but none feel particularly safe.",
+    setup: "Saturday afternoon. The mall restroom is packed. Two men are standing at angles that would get a geometry teacher fired. The lineup has no obviously good opening, and none of the available spots feel particularly safe.",
     twist: "A child has started narrating the room like a wildlife documentary. You are apparently the prey.",
     scene: "mall",
     choices: [
