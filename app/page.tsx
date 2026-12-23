@@ -287,7 +287,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
                 <path
                   d={`M${x-24} 306h48l-4 17q-1 5-6 7v57q0 18-14 18t-14-18v-57q-5-2-6-7z`}
                   fill={active ? "#dff0b2" : "url(#porcelain)"} stroke="#9aa49a" strokeWidth="2"
-                  className={choice ? "urinal-target" : ""} role={choice ? "button" : undefined} tabIndex={choice ? 0 : -1} focusable={choice ? "true" : "false"} aria-label={choice ? `Choose spot ${slot.physicalNumber}: ${choice.label}` : `Occupied by ${slot.person?.name}`} aria-pressed={choice ? active : undefined}
+                  className={choice ? "urinal-target" : ""} role={choice ? "button" : undefined} tabIndex={choice ? 0 : -1} focusable={choice ? "true" : "false"} aria-label={choice ? `${occupied ? "Wait for occupant at" : "Choose"} spot ${slot.physicalNumber}: ${choice.label}` : `Occupied by ${slot.person?.name}`} aria-pressed={choice ? active : undefined}
                   onClick={choice ? () => { if (walkingTo === null) { waitStartedAtRef.current = livePeople.some((person) => person.slotIndex === slotIndex) ? Date.now() : null; setActiveSlot(slotIndex); setWalkingTo(slotIndex); } } : undefined}
                   onKeyDown={choice ? (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); if (walkingTo === null) { waitStartedAtRef.current = livePeople.some((person) => person.slotIndex === slotIndex) ? Date.now() : null; setActiveSlot(slotIndex); setWalkingTo(slotIndex); } } } : undefined}
                   style={{ cursor: choice ? "pointer" : "default" }}
