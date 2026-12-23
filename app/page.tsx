@@ -173,11 +173,12 @@ function createRestroomLayout(scenario: Scenario, seed: number) {
 }
 
 type LivePerson = { slotIndex: number; person: RestroomPerson; leavesAt: number; arriving: boolean };
-const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, roundIndex, selected, onSelect }: { scenario: Scenario; seed: number; roundIndex: number; selected: string | null; onSelect: (id: string) => void }) {
+const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, roundIndex, selected, onSelect }: { scenario: Scenario; seed: number; roundIndex: number; selected: string | null; onSelect: (id: string, waitedMs?: number) => void }) {
   const layout = useMemo(() => createRestroomLayout(scenario, seed), [scenario, seed]);
   const [livePeople, setLivePeople] = useState<LivePerson[]>([]);
   const [walkingTo, setWalkingTo] = useState<number | null>(null);
   const [activeSlot, setActiveSlot] = useState<number | null>(null);
+  const waitStartedAtRef = useRef<number | null>(null);
   const arrivalCount = Math.min(3, Math.floor(roundIndex / 3) + (roundIndex > 0 ? 1 : 0));
   const { slots: baseSlots, palette, signLines, props } = layout;
   useEffect(() => {
@@ -206,7 +207,8 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
     if (walkingTo === null || livePeople.some((person) => person.slotIndex === walkingTo)) return;
     const timer = window.setTimeout(() => {
       const choice = baseSlots[walkingTo]?.choice;
-      if (choice) onSelect(choice.id);
+      if (choice) onSelect(choice.id, waitStartedAtRef.current === null ? 0 : Date.now() - waitStartedAtRef.current);
+      waitStartedAtRef.current = null;
       setWalkingTo(null); setActiveSlot(null);
     }, 1050);
     return () => window.clearTimeout(timer);
@@ -269,6 +271,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
           );
         })}
 
+        {walkingTo === null && <g transform="translate(360 0)" opacity=".9"><ellipse cx="0" cy="366" rx="17" ry="4" fill="#000" opacity=".2"/><circle cx="0" cy="326" r="10" fill="#b77f5e"/><path d="M-11 341q11-8 22 0l5 25h-32z" fill="#a4c53e"/><path d="M-6 364l-4 16m16-16 4 16" stroke="#414940" strokeWidth="6" strokeLinecap="round"/></g>}
         {walkingTo !== null && <motion.g initial={{ x: 690, opacity: 0 }} animate={{ x: slots[walkingTo]?.x ?? 360, opacity: 1 }} transition={{ duration: 1.05, ease: "easeInOut" }}><ellipse cx="0" cy="366" rx="17" ry="4" fill="#000" opacity=".22"/><circle cx="0" cy="326" r="10" fill="#b77f5e"/><path d="M-11 341q11-8 22 0l5 25h-32z" fill="#a4c53e"/><path d="M-6 364l-4 16m16-16 4 16" stroke="#414940" strokeWidth="6" strokeLinecap="round"/>{livePeople.some((person) => person.slotIndex === walkingTo) && <g transform="translate(0 294)"><rect x="-38" y="-16" width="76" height="15" rx="7" fill="#fffdf8" stroke="#a96560"/><text x="0" y="-5" textAnchor="middle" fontSize="7" fontWeight="900" fill="#965a55">WAITING...</text></g>}</motion.g>}
 
         {slots.map((slot, slotIndex) => {
@@ -286,8 +289,8 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
                   d={`M${x-24} 306h48l-4 17q-1 5-6 7v57q0 18-14 18t-14-18v-57q-5-2-6-7z`}
                   fill={active ? "#dff0b2" : "url(#porcelain)"} stroke="#9aa49a" strokeWidth="2"
                   className={choice ? "urinal-target" : ""} role={choice ? "button" : undefined} tabIndex={choice ? 0 : -1} focusable={choice ? "true" : "false"} aria-label={choice ? `Choose spot ${slot.physicalNumber}: ${choice.label}` : `Occupied by ${slot.person?.name}`} aria-pressed={choice ? active : undefined}
-                  onClick={choice ? () => { if (walkingTo === null) { setActiveSlot(slotIndex); setWalkingTo(slotIndex); } } : undefined}
-                  onKeyDown={choice ? (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); if (walkingTo === null) { setActiveSlot(slotIndex); setWalkingTo(slotIndex); } } } : undefined}
+                  onClick={choice ? () => { if (walkingTo === null) { waitStartedAtRef.current = livePeople.some((person) => person.slotIndex === slotIndex) ? Date.now() : null; setActiveSlot(slotIndex); setWalkingTo(slotIndex); } } : undefined}
+                  onKeyDown={choice ? (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); if (walkingTo === null) { waitStartedAtRef.current = livePeople.some((person) => person.slotIndex === slotIndex) ? Date.now() : null; setActiveSlot(slotIndex); setWalkingTo(slotIndex); } } } : undefined}
                   style={{ cursor: choice ? "pointer" : "default" }}
                 >
                   {choice && <title>{choice.label}</title>}
@@ -495,10 +498,10 @@ export default function Home() {
     setScreen("result");
   }, []);
 
-  const recordRound = useCallback((choiceId: string | null, elapsed: number, didTimeout: boolean) => {
+  const recordRound = useCallback((choiceId: string | null, elapsed: number, didTimeout: boolean, waitedMs = 0) => {
     if (roundCompletedRef.current) return;
     roundCompletedRef.current = true;
-    const answer: Answer = { scenarioId: scenario.id, choiceId, decisionTimeMs: elapsed, timedOut: didTimeout };
+    const answer: Answer = { scenarioId: scenario.id, choiceId, decisionTimeMs: elapsed, timedOut: didTimeout, waitedForOccupant: waitedMs > 0, waitedMs };
     const nextAnswers = [...answers.filter((item) => item.scenarioId !== scenario.id), answer];
     setAnswers(nextAnswers);
     setSelected(null);
@@ -536,11 +539,11 @@ export default function Home() {
     } catch { /* User cancelled the native share sheet. */ }
   };
 
-  const handleSpotSelect = useCallback((choiceId: string) => {
+  const handleSpotSelect = useCallback((choiceId: string, waitedMs = 0) => {
     if (roundCompletedRef.current) return;
     const elapsed = bladderRef.current?.getElapsed() ?? 0;
     if (elapsed >= DECISION_WINDOW_MS) { handleTimeout(DECISION_WINDOW_MS); return; }
-    recordRound(choiceId, elapsed, false);
+    recordRound(choiceId, elapsed, false, waitedMs);
   }, [handleTimeout, recordRound]);
 
   const restart = () => { setScreen("home"); setIndex(0); setAnswers([]); setSelected(null); roundCompletedRef.current = false; };
