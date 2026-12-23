@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Check, Droplets, Gauge, History, Info, RotateCcw, Share2, Sparkles, Trophy } from "lucide-react";
 import { scenarios, type Scenario, type StatKey } from "@/data/scenarios";
@@ -153,7 +153,7 @@ function createRestroomLayout(scenario: Scenario, seed: number) {
   return { slots, palette, signLines, props, peopleCount, totalFixtures };
 }
 
-function InteractiveRestroom({ scenario, seed, selected, onSelect }: { scenario: Scenario; seed: number; selected: string | null; onSelect: (id: string) => void }) {
+const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, selected, onSelect }: { scenario: Scenario; seed: number; selected: string | null; onSelect: (id: string) => void }) {
   const layout = useMemo(() => createRestroomLayout(scenario, seed), [scenario, seed]);
   const { slots, palette, signLines, props } = layout;
   const choices = slots.filter((slot) => slot.choice);
@@ -268,7 +268,7 @@ function InteractiveRestroom({ scenario, seed, selected, onSelect }: { scenario:
       </div>
     </div>
   );
-}
+});
 
 function formatDecisionTime(ms: number): string {
   return `${(Math.max(0, ms) / 1000).toFixed(1)}s`;
@@ -363,7 +363,7 @@ export default function Home() {
         return;
       }
       setElapsedMs(elapsed);
-    }, 100);
+    }, 250);
     return () => window.clearInterval(intervalId);
   }, [screen, index, revealed, scenario]);
 
@@ -416,6 +416,8 @@ export default function Home() {
       else if (navigator.clipboard) { await navigator.clipboard.writeText(text); setCopied(true); window.setTimeout(() => setCopied(false), 2200); }
     } catch { /* User cancelled the native share sheet. */ }
   };
+
+  const handleSpotSelect = useCallback((choiceId: string) => { selectedRef.current = choiceId; setSelected(choiceId); }, []);
 
   const restart = () => { setScreen("home"); setIndex(0); setAnswers([]); setSelected(null); selectedRef.current = null; setRevealed(false); setElapsedMs(0); setDecisionTimeMs(null); setTimedOut(false); };
 
@@ -473,7 +475,7 @@ export default function Home() {
                 <p className="mt-4 text-center text-[10px] font-bold tracking-[.12em] text-[#a1a6ae]">NOW CHOOSE YOUR SPOT — CLICK THE PORCELAIN</p>
               </div>
               {!revealed ? <div>
-                <InteractiveRestroom scenario={scenario} seed={roomSeed + index * 7919} selected={selected} onSelect={(choiceId) => { selectedRef.current = choiceId; setSelected(choiceId); }}/>
+                <InteractiveRestroom scenario={scenario} seed={roomSeed + index * 7919} selected={selected} onSelect={handleSpotSelect}/>
                 <div className="mt-4 flex items-center justify-between gap-3">
                   <span className="text-[10px] font-bold tracking-[.14em] text-[#989fa8]">{selected ? "SPOT SELECTED — READY?" : "PICK ONE OF THE FOUR SPOTS"}</span>
                   <button disabled={!selected} onClick={commitChoice} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#d7f36a] px-5 py-3.5 text-xs font-bold text-[#11150d] transition hover:bg-[#c2e957] disabled:cursor-not-allowed disabled:opacity-35">LOCK IT IN <ArrowRight size={15}/></button>
