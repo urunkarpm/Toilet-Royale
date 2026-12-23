@@ -94,8 +94,11 @@ function InteractiveRestroom({ choices, selected, onSelect }: { choices: Scenari
         {choices.map((choice, index) => {
           const x = positions[index];
           const active = selected === choice.id;
+          const occupied = index === 0 || index === 2;
           return (
             <g key={choice.id}>
+              <rect x={x-39} y="214" width="78" height="17" rx="8.5" fill={occupied ? "#39443b" : "#f8f4eb"} stroke={occupied ? "#39443b" : "#b9b09f"} strokeWidth="1"/>
+              <text x={x} y="225.5" textAnchor="middle" fill={occupied ? "#ffffff" : "#62645b"} fontSize="7.5" fontWeight="900" letterSpacing=".8">{occupied ? "OCCUPIED" : "VACANT"}</text>
               <ellipse cx={x} cy="365" rx="31" ry="7" fill="#8d877b" opacity=".2"/>
               <g filter={active ? "url(#selected-glow)" : undefined}>
                 <path
