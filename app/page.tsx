@@ -363,7 +363,7 @@ export default function Home() {
         return;
       }
       setElapsedMs(elapsed);
-    }, 250);
+    }, 500);
     return () => window.clearInterval(intervalId);
   }, [screen, index, revealed, scenario]);
 
