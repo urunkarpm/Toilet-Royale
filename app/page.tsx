@@ -156,18 +156,18 @@ function createRestroomLayout(scenario: Scenario, seed: number) {
     duration: `${(2.3 + random() * 1.8).toFixed(2)}s`,
     phrase: phrases[Math.floor(random() * phrases.length)],
   }));
-  const totalFixtures = scenario.choices.length + people.length;
-  const occupiedSlots = new Set(shuffled(Array.from({ length: totalFixtures }, (_, i) => i), random).slice(0, people.length));
+  // Room size changes, but each scenario decision is represented exactly once.
+  const totalFixtures = scenario.choices.length + Math.floor(random() * 3);
   const choicePool = shuffled(scenario.choices, random);
+  const choiceSlotIndexes = shuffled(Array.from({ length: totalFixtures }, (_, i) => i), random).slice(0, choicePool.length);
+  const choiceBySlot = new Map<number, Scenario["choices"][number]>();
+  choiceSlotIndexes.forEach((slotIndex, choiceIndex) => choiceBySlot.set(slotIndex, choicePool[choiceIndex]));
+  const occupiedSlots = new Set(shuffled(Array.from({ length: totalFixtures }, (_, i) => i), random).slice(0, people.length));
   const slots: RestroomSlot[] = [];
   let personIndex = 0;
   for (let i = 0; i < totalFixtures; i += 1) {
-    const x = totalFixtures === 1 ? 360 : 54 + (612 / (totalFixtures - 1)) * i;
-    if (occupiedSlots.has(i)) {
-      slots.push({ x, physicalNumber: i + 1, person: people[personIndex++], choice: choicePool[i % choicePool.length] });
-    } else {
-      slots.push({ x, physicalNumber: i + 1, choice: choicePool[i % choicePool.length] });
-    }
+    const x = totalFixtures === 1 ? 360 : 84 + (552 / (totalFixtures - 1)) * i;
+    slots.push({ x, physicalNumber: i + 1, person: occupiedSlots.has(i) ? people[personIndex++] : undefined, choice: choiceBySlot.get(i) });
   }
   return { slots, palette, signLines, props, peopleCount, totalFixtures };
 }
