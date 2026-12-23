@@ -11,7 +11,7 @@ body {
   color: #171914;
   font-family: var(--font-body), Arial, sans-serif;
   background-image:
-    radial-gradient(ellipse at 12% 5%, rgba(112, 132, 94, .075), transparent 34rem),
+    radial-gradient(ellipse at 12% 5%, rgba(164, 197, 62, .14), transparent 34rem),
     radial-gradient(ellipse at 90% 26%, rgba(181, 137, 103, .055), transparent 30rem),
     linear-gradient(180deg, #faf8f2 0%, #f4f1e9 58%, #eee9df 100%);
   background-attachment: scroll;
@@ -19,7 +19,7 @@ body {
 button { font: inherit; }
 button:not(:disabled) { cursor: pointer; }
 button:disabled { filter: saturate(.35); }
-::selection { background: #dce7d6; color: #354330; }
+::selection { background: #c8e879; color: #26320f; }
 
 /* Keep the scene crisp: the old full-screen turbulence texture was expensive. */
 .grain { display: none; pointer-events: none; }
@@ -28,7 +28,7 @@ button:disabled { filter: saturate(.35); }
 .choice-button { transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease; }
 .choice-button:hover { transform: translateY(-2px); }
 .choice-button:active { transform: translateY(0) scale(.99); }
-.choice-button:focus-visible, button:focus-visible { outline: 3px solid #607451; outline-offset: 3px; }
+.choice-button:focus-visible, button:focus-visible { outline: 3px solid #a4c53e; outline-offset: 3px; }
 
 /* Restroom scene interaction and ambient animation */
 .urinal-target { transform-box: fill-box; transform-origin: center; transition: opacity .18s ease; }
@@ -64,8 +64,8 @@ button:disabled { filter: saturate(.35); }
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(244, 241, 233, .94);
-  border-bottom: 1px solid #ded8cc;
+  background: rgba(249, 250, 241, .95);
+  border-bottom: 1px solid #d4dfad;
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
 }
