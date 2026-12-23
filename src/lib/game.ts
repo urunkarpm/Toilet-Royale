@@ -8,6 +8,8 @@ export type Answer = {
   choiceId: string | null;
   decisionTimeMs?: number;
   timedOut?: boolean;
+  waitedForOccupant?: boolean;
+  waitedMs?: number;
 };
 
 export type TimingStats = {
@@ -57,7 +59,7 @@ function getTempoAdjustment(answer: Answer, choice: Choice | undefined): Stats {
 
   if (answer.decisionTimeMs == null) return adjustment;
 
-  const elapsed = Math.max(0, Math.min(DECISION_WINDOW_MS, answer.decisionTimeMs));
+  const elapsed = Math.max(0, Math.min(DECISION_WINDOW_MS, answer.decisionTimeMs - (answer.waitedMs ?? 0)));
   const tacticalQuality = choice ? choice.scores.dignity + choice.scores.survival : 0;
 
   if (elapsed <= 4_000) {
@@ -82,6 +84,13 @@ function getTempoAdjustment(answer: Answer, choice: Choice | undefined): Stats {
     const panicPenalty = tacticalQuality >= 6 ? 1 : 2;
     adjustment.confidence = -panicPenalty;
     adjustment.survival = -panicPenalty;
+  }
+
+  if (answer.waitedForOccupant) {
+    // Respecting an occupied fixture is social awareness, not indecision.
+    adjustment.broCode += 1;
+    if ((answer.waitedMs ?? 0) <= 8_000) adjustment.dignity += 1;
+    else adjustment.confidence -= 1;
   }
 
   return adjustment;
