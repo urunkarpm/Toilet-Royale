@@ -19,7 +19,7 @@ function SceneArt({ scene, className = "" }: { scene: Scenario["scene"]; classNa
       <path d="M0 90H680" stroke="#d4ccbe" strokeWidth="3"/>
       {[35, 205, 375, 545].map((x) => <path key={x} d={`M${x} 0V275`} stroke="#d8d1c5" strokeWidth="2"/>)}
       <rect x="42" y="30" width="180" height="12" rx="6" fill="#d4ccbe"/>
-      <rect x="470" y="28" width="160" height="14" rx="7" fill="#d1c8b8"/>
+      <rect x="470" y="28" width="160" height="14" rx="7" fill="#d4ccbe"/>
       <rect x="250" y="36" width="178" height="96" rx="10" fill="#f9f6ef" stroke="#b8afa1" strokeWidth="2"/>
       <rect x="263" y="49" width="152" height="70" rx="5" fill="#e2e9e3"/>
       <text x="339" y="79" textAnchor="middle" fill="#607451" fontSize="11" fontWeight="900" letterSpacing="2">NO SMALL</text>
@@ -184,7 +184,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
           <text x="0" y="12" textAnchor="middle" fill="#607451" fontSize="9.5" fontWeight="800" letterSpacing="1">{signLines[1]}</text>
         </g>
 
-        {props === "mirror" && <g transform="translate(48 112)"><rect width="92" height="60" rx="6" fill="#ded6c7" stroke={palette.neon} strokeOpacity=".5" strokeWidth="2"/><rect x="8" y="8" width="76" height="44" rx="4" fill="#d5e0da"/><path d="M8 39Q36 22 84 39" fill="none" stroke="#9ee1df" strokeWidth="2" opacity=".5"/></g>}
+        {props === "mirror" && <g transform="translate(48 112)"><rect width="92" height="60" rx="6" fill="#ded6c7" stroke={palette.neon} strokeOpacity=".5" strokeWidth="2"/><rect x="8" y="8" width="76" height="44" rx="4" fill="#e2e9e3"/><path d="M8 39Q36 22 84 39" fill="none" stroke="#9ee1df" strokeWidth="2" opacity=".5"/></g>}
         {props === "sink" && <g transform="translate(565 108)"><path d="M0 16h100v17q0 15-15 15H15Q0 48 0 33z" fill="#d3ded8" stroke="#65746e" strokeWidth="3"/><path d="M35 0q15-13 30 0v13H35z" fill="none" stroke={palette.neon} strokeWidth="4"/><path d="M50 18v15" stroke="#76dce3" strokeWidth="3" strokeDasharray="3 4"/></g>}
         {props === "vent" && <g transform="translate(567 110)"><rect width="92" height="58" rx="7" fill="#e3dccf" stroke={palette.hot} strokeWidth="2"/>{[12,27,42].map((y) => <path key={y} d={`M12 ${y}H80`} stroke="#79868a" strokeWidth="5" strokeLinecap="round"/>)}</g>}
         {props === "wet-floor" && <g transform="translate(586 300)"><path d="M0 0l35 0 22 54H-22z" fill="#e6b94c" stroke="#171a1d" strokeWidth="3"/><text x="17" y="26" textAnchor="middle" fill="#171a1d" fontSize="8" fontWeight="900">WET</text><text x="17" y="36" textAnchor="middle" fill="#171a1d" fontSize="7" fontWeight="900">FLOOR</text></g>}
@@ -331,11 +331,11 @@ function ScenarioClues({ scenarioId }: { scenarioId: string }) {
 function BladderMeter({ elapsedMs, burst = false }: { elapsedMs: number; burst?: boolean }) {
   const pressure = Math.min(1, Math.max(0, elapsedMs / DECISION_WINDOW_MS));
   const fillY = 88 - pressure * 64;
-  const fillColor = burst || pressure >= 0.86 ? "#ff4e91" : pressure >= 0.62 ? "#ffad55" : pressure >= 0.34 ? "#d7f36a" : "#64d8cb";
+  const fillColor = burst || pressure >= 0.86 ? "#b56b63" : pressure >= 0.62 ? "#c18e5a" : pressure >= 0.34 ? "#95a66e" : "#6d9290";
   const status = burst ? "BURST" : pressure >= 0.96 ? "CRITICAL" : pressure >= 0.82 ? "PANIC" : pressure >= 0.62 ? "URGENT" : pressure >= 0.34 ? "TENSE" : "CALM";
   return (
-    <div className={`flex w-full min-w-[190px] items-center gap-3 rounded-2xl border px-3 py-2.5 sm:w-auto ${burst || pressure >= 0.82 ? "border-[#9d355f] bg-[#f4e2e9]" : "border-[#c9c0b1] bg-[#ded6c7]"}`} aria-label={`Bladder pressure ${Math.round(pressure * 100)} percent: ${status}`}>
-      <motion.svg viewBox="0 0 100 100" className="h-12 w-12 shrink-0" animate={burst ? { scale: [1, 1.28, 0.82, 1.08], rotate: [0, -14, 12, -8, 0] } : pressure >= 0.72 ? { scale: [1, 1.06, 1], rotate: [0, -2, 2, 0] } : { scale: 1, rotate: 0 }} transition={burst ? { duration: 0.65, repeat: 2, ease: "easeOut" } : pressure >= 0.72 ? { duration: pressure >= 0.9 ? 0.55 : 1.15, repeat: Infinity, ease: "easeInOut" } : { duration: 0.2 }}>
+    <div className={`flex w-[148px] min-w-0 items-center gap-2 rounded-2xl border px-2.5 py-2 sm:w-[194px] sm:gap-3 sm:px-3 sm:py-2.5 ${burst || pressure >= 0.82 ? "border-[#d7b8b1] bg-[#f3e7e2]" : "border-[#d8d0c4] bg-[#fffdf8]"}`} aria-label={`Bladder pressure ${Math.round(pressure * 100)} percent: ${status}`}>
+      <motion.svg viewBox="0 0 100 100" className="h-9 w-9 shrink-0 sm:h-11 sm:w-11" animate={burst ? { scale: [1, 1.28, 0.82, 1.08], rotate: [0, -14, 12, -8, 0] } : pressure >= 0.72 ? { scale: [1, 1.06, 1], rotate: [0, -2, 2, 0] } : { scale: 1, rotate: 0 }} transition={burst ? { duration: 0.65, repeat: 2, ease: "easeOut" } : pressure >= 0.72 ? { duration: pressure >= 0.9 ? 0.55 : 1.15, repeat: Infinity, ease: "easeInOut" } : { duration: 0.2 }}>
         <defs>
           <clipPath id="bladder-fill-clip">
             <path d="M37 15 C28 6 13 15 14 35 C15 59 28 82 50 88 C72 82 85 59 86 35 C87 15 72 6 63 15 C56 23 44 23 37 15Z"/>
@@ -348,16 +348,16 @@ function BladderMeter({ elapsedMs, burst = false }: { elapsedMs: number; burst?:
           <motion.path d={`M12 ${fillY + 3} Q30 ${fillY - 2} 50 ${fillY + 3} T88 ${fillY + 3}`} fill="none" stroke="#f4ffe1" strokeWidth="2.2" opacity={pressure > 0.08 ? 0.85 : 0}/>
           {pressure > 0.58 && <g fill="#f6ffe8" opacity=".7"><circle cx="31" cy="60" r="2"/><circle cx="69" cy="48" r="1.7"/><circle cx="55" cy="71" r="1.5"/></g>}
         </g>
-        {burst && <g stroke="#ff80bd" strokeWidth="4" strokeLinecap="round" fill="none"><path d="M12 24L3 16M9 47L1 47M18 72L10 80M88 22L97 14M91 47L99 47M82 72L90 80"/><path d="M50 91v7M29 7l-3-5M71 7l3-5"/></g>}
+        {burst && <g stroke="#b56b63" strokeWidth="4" strokeLinecap="round" fill="none"><path d="M12 24L3 16M9 47L1 47M18 72L10 80M88 22L97 14M91 47L99 47M82 72L90 80"/><path d="M50 91v7M29 7l-3-5M71 7l3-5"/></g>}
         <path d="M37 15 C28 6 13 15 14 35 C15 59 28 82 50 88 C72 82 85 59 86 35 C87 15 72 6 63 15 C56 23 44 23 37 15Z" fill="none" stroke="#657d1d" strokeWidth="3"/>
       </motion.svg>
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[8px] font-black tracking-[.18em] text-[#77796f]">PRESSURE</span>
-          <span className="text-[10px] font-black tabular-nums" style={{ color: fillColor }}>{Math.round(pressure * 100)}%</span>
+          <span className="text-[7px] font-black tracking-[.1em] text-[#77796f] sm:text-[8px] sm:tracking-[.16em]">PRESSURE</span>
+          <span className="text-[9px] font-black tabular-nums sm:text-[10px]" style={{ color: fillColor }}>{Math.round(pressure * 100)}%</span>
         </div>
-        <div className="mt-1 text-[10px] font-black tracking-[.08em]" style={{ color: fillColor }}>{status}</div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#d9d2c4]">
+        <div className="mt-1 text-[8px] font-black tracking-[.05em] sm:text-[10px] sm:tracking-[.08em]" style={{ color: fillColor }}>{status}</div>
+        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#e4dfd5] sm:mt-2">
           <motion.div className="h-full rounded-full" animate={{ width: `${pressure * 100}%`, backgroundColor: fillColor }} transition={{ duration: 0.2 }} />
         </div>
       </div>
@@ -499,7 +499,7 @@ export default function Home() {
               
             </div>
             <div className="relative mx-auto w-full max-w-[570px]">
-              <div className="absolute -right-3 top-4 z-10 rotate-6 rounded-lg bg-[#d7f36a] px-4 py-3 shadow-lg text-[#171914]"><div className="text-[9px] font-black tracking-[.2em]">DIGNITY LEFT THE BUILDING</div><div className="display text-2xl font-bold">YOU ARE NEXT.</div></div>
+              <div className="absolute -right-3 top-4 z-10 rotate-6 rounded-lg bg-[#e4ebde] px-4 py-3 shadow-[0_10px_24px_rgba(59,77,50,.14)] text-[#465a40] border border-[#cfd9c8]"><div className="text-[9px] font-black tracking-[.2em]">DIGNITY LEFT THE BUILDING</div><div className="display text-2xl font-bold">YOU ARE NEXT.</div></div>
               <div className="panel-shadow overflow-hidden rounded-[28px] border border-[#d9d2c4] bg-[#e8e1d3] p-2">
                 <SceneArt scene="office" className="h-auto w-full rounded-[22px]"/>
                 <div className="flex items-center justify-between px-4 py-4"><div><div className="text-[9px] font-bold tracking-[.2em] text-[#77796f]">RESTROOM CONFESSIONAL</div><div className="display mt-1 text-2xl font-bold">THE ROOM IS FULL. SO IS YOUR REGRET.</div></div><div className="grid h-12 w-12 place-items-center rounded-full bg-[#dfe8d8] text-[#526b48]"><Gauge size={22}/></div></div>
@@ -509,8 +509,8 @@ export default function Home() {
           </motion.section>}
 
           {screen === "game" && <motion.section key="game" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} className="mx-auto w-full max-w-[980px] flex-1 py-8">
-            <div className="mb-7 flex flex-wrap items-center justify-between gap-3"><button onClick={restart} className="inline-flex items-center gap-2 text-xs font-bold text-[#77796f] hover:text-[#171914]"><ArrowLeft size={15}/> QUIT ROUND</button><div className="text-[10px] font-black tracking-[.2em] text-[#77796f]">SCENARIO <span className="text-[#171914]">{String(index + 1).padStart(2, "0")}</span> / 10</div><BladderMeter elapsedMs={elapsedMs} burst={timedOut}/></div>
-            <div className="mb-8 h-1.5 overflow-hidden rounded-full bg-[#e3ddcf]"><motion.div className="h-full rounded-full bg-[#d7f36a] shadow-none" animate={{ width: `${((index + (revealed ? 1 : 0)) / scenarios.length) * 100}%` }} transition={{ duration: .45 }}/></div>
+            <div className="sticky top-0 z-40 -mx-5 mb-5 border-b border-[#ded8cc] bg-[#f4f0e7]/95 px-5 py-3 backdrop-blur-xl sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12"><div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 sm:gap-4"><button onClick={restart} aria-label="Quit round" className="inline-flex items-center gap-1.5 rounded-xl px-2 py-2 text-[10px] font-extrabold tracking-[.08em] text-[#77796f] transition hover:bg-white/70 hover:text-[#465a40] sm:gap-2 sm:px-3 sm:text-xs"><ArrowLeft size={15}/> <span>QUIT</span></button><div className="min-w-0 text-center"><div className="text-[8px] font-black tracking-[.16em] text-[#8a897e] sm:text-[9px] sm:tracking-[.2em]">ROUND</div><div className="display text-xl font-bold leading-none text-[#465a40] sm:text-2xl">{String(index + 1).padStart(2, "0")}<span className="mx-1 text-sm font-medium text-[#b0a99d]">/</span><span className="text-sm font-semibold text-[#8a897e]">10</span></div></div><BladderMeter elapsedMs={elapsedMs} burst={timedOut}/></div></div>
+            <div className="mb-8 h-1.5 overflow-hidden rounded-full bg-[#e3ddcf]"><motion.div className="h-full rounded-full bg-[#607451] shadow-none" animate={{ width: `${((index + (revealed ? 1 : 0)) / scenarios.length) * 100}%` }} transition={{ duration: .45 }}/></div>
             <div className="mx-auto max-w-[900px]">
               <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
                 <div>
@@ -534,9 +534,9 @@ export default function Home() {
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#ded7c9] bg-[#cfc5b4] px-3 py-3 text-[10px] font-black tracking-[.12em]">
                   <span className="text-[#77796f]">DECISION TIME</span>
                   <span className="text-[#607451]">{formatDecisionTime(decisionTimeMs ?? elapsedMs)}</span>
-                  <span className={timedOut ? "text-[#ff80bd]" : "text-[#77796f]"}>{timedOut ? "PANIC / NO TIME LEFT" : decisionTimeMs != null && decisionTimeMs <= 9_000 ? "QUICK REFLEXES" : decisionTimeMs != null && decisionTimeMs <= 16_000 ? "MEASURED CALL" : "LAST-SECOND CALL"}</span>
+                  <span className={timedOut ? "text-[#a96560]" : "text-[#77796f]"}>{timedOut ? "PANIC / NO TIME LEFT" : decisionTimeMs != null && decisionTimeMs <= 9_000 ? "QUICK REFLEXES" : decisionTimeMs != null && decisionTimeMs <= 16_000 ? "MEASURED CALL" : "LAST-SECOND CALL"}</span>
                 </div>
-                {currentChoice && <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">{(Object.keys(statLabels) as StatKey[]).map((key) => <div key={key} className="rounded-lg bg-[#fff]/90 p-2.5"><div className="text-[9px] font-bold text-[#77796f]">{statLabels[key]}</div><div className={`mt-1 text-sm font-black ${currentChoice.scores[key] >= 0 ? "text-[#607451]" : "text-[#ff8b83]"}`}>{currentChoice.scores[key] > 0 ? "+" : ""}{currentChoice.scores[key]}</div></div>)}</div>}
+                {currentChoice && <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">{(Object.keys(statLabels) as StatKey[]).map((key) => <div key={key} className="rounded-lg bg-[#fff]/90 p-2.5"><div className="text-[9px] font-bold text-[#77796f]">{statLabels[key]}</div><div className={`mt-1 text-sm font-black ${currentChoice.scores[key] >= 0 ? "text-[#607451]" : "text-[#a96560]"}`}>{currentChoice.scores[key] > 0 ? "+" : ""}{currentChoice.scores[key]}</div></div>)}</div>}
                 <button onClick={nextScenario} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#586f4d] px-5 py-4 text-sm font-bold text-[#fffdf7] hover:bg-[#465d3c]">{index === 9 ? "REVEAL MY VERDICT" : "NEXT SCENARIO"} <ArrowRight size={16}/></button>
               </motion.div>}
             </div>
@@ -545,13 +545,13 @@ export default function Home() {
           {screen === "result" && <motion.section key="result" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mx-auto w-full max-w-[900px] flex-1 py-10">
             <div className="text-center"><div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-[#dfe8d8] text-[#526b48]"><Trophy size={27}/></div><div className="text-[10px] font-black tracking-[.25em] text-[#77796f]">THE ROYALE RESULTS ARE IN</div><h1 className="display mt-3 text-5xl font-bold sm:text-7xl">YOUR DIGNITY.<br/><span className="text-[#607451]">OUR VERDICT.</span></h1></div>
             <div className="panel-shadow mx-auto mt-9 max-w-[700px] overflow-hidden rounded-[26px] border border-[#d9d2c4] bg-[#fff]/90">
-              <div className="bg-[#171914] px-6 py-8 text-center text-white sm:px-10"><div className="text-[9px] font-black tracking-[.25em] text-[#607451]">YOUR RESTROOM PERSONA</div><div className="display mt-3 text-4xl font-bold sm:text-5xl">{archetype.name}</div><div className="mt-7 flex items-end justify-center gap-2"><span className="display text-7xl font-bold text-[#607451]">{overall}</span><span className="mb-2 text-sm font-bold text-white/50">/ 100</span></div><div className="mt-5 inline-flex rounded-full border border-white/15 px-4 py-2 text-xs italic text-white/75">"{archetype.roast}"</div></div>
-              <div className="grid gap-6 p-6 sm:grid-cols-[1fr_auto] sm:p-9"><div><div className="mb-4 text-[10px] font-black tracking-[.2em] text-[#77796f]">YOUR STATS</div><div className="space-y-5"><Meter label="DIGNITY" value={stats.dignity} color="#d7f36a"/><Meter label="BRO CODE" value={stats.broCode} color="#54d4df"/><Meter label="SURVIVAL" value={stats.survival} color="#ffad73"/><Meter label="CONFIDENCE" value={stats.confidence} color="#c08aff"/></div></div><div className="flex min-w-[120px] items-center justify-center rounded-2xl bg-[#f0ecdf] p-5 text-center"><div><div className="text-[9px] font-black tracking-[.18em] text-[#77796f]">SURVIVED</div><div className="display mt-1 text-3xl font-bold">10 / 10</div></div></div></div>
+              <div className="bg-[#465a40] px-6 py-8 text-center text-[#fffdf7] sm:px-10"><div className="text-[9px] font-black tracking-[.25em] text-[#dce8d5]">YOUR RESTROOM PERSONA</div><div className="display mt-3 text-4xl font-bold sm:text-5xl">{archetype.name}</div><div className="mt-7 flex items-end justify-center gap-2"><span className="display text-7xl font-bold text-[#fffdf7]">{overall}</span><span className="mb-2 text-sm font-bold text-white/50">/ 100</span></div><div className="mt-5 inline-flex rounded-full border border-white/15 px-4 py-2 text-xs italic text-white/75">"{archetype.roast}"</div></div>
+              <div className="grid gap-6 p-6 sm:grid-cols-[1fr_auto] sm:p-9"><div><div className="mb-4 text-[10px] font-black tracking-[.2em] text-[#77796f]">YOUR STATS</div><div className="space-y-5"><Meter label="DIGNITY" value={stats.dignity} color="#607451"/><Meter label="BRO CODE" value={stats.broCode} color="#6d9290"/><Meter label="SURVIVAL" value={stats.survival} color="#ad8955"/><Meter label="CONFIDENCE" value={stats.confidence} color="#c08aff"/></div></div><div className="flex min-w-[120px] items-center justify-center rounded-2xl bg-[#f0ecdf] p-5 text-center"><div><div className="text-[9px] font-black tracking-[.18em] text-[#77796f]">SURVIVED</div><div className="display mt-1 text-3xl font-bold">10 / 10</div></div></div></div>
               <div className="grid gap-3 border-t border-[#d9d2c4] p-5 sm:grid-cols-4">
                 <div className="rounded-xl bg-[#f0ecdf] p-3"><div className="text-[8px] font-black tracking-[.15em] text-[#77796f]">AVG. DECISION</div><div className="display mt-1 text-2xl font-bold text-[#607451]">{formatDecisionTime(timing.averageMs)}</div></div>
-                <div className="rounded-xl bg-[#f0ecdf] p-3"><div className="text-[8px] font-black tracking-[.15em] text-[#77796f]">FASTEST</div><div className="display mt-1 text-2xl font-bold text-[#54d4df]">{formatDecisionTime(timing.fastestMs)}</div></div>
-                <div className="rounded-xl bg-[#f0ecdf] p-3"><div className="text-[8px] font-black tracking-[.15em] text-[#77796f]">SLOWEST</div><div className="display mt-1 text-2xl font-bold text-[#ffad73]">{formatDecisionTime(timing.slowestMs)}</div></div>
-                <div className="rounded-xl bg-[#f0ecdf] p-3"><div className="text-[8px] font-black tracking-[.15em] text-[#77796f]">BLADDER BURSTS</div><div className="display mt-1 text-2xl font-bold text-[#ff80bd]">{timing.bustCount}</div></div>
+                <div className="rounded-xl bg-[#f0ecdf] p-3"><div className="text-[8px] font-black tracking-[.15em] text-[#77796f]">FASTEST</div><div className="display mt-1 text-2xl font-bold text-[#6d9290]">{formatDecisionTime(timing.fastestMs)}</div></div>
+                <div className="rounded-xl bg-[#f0ecdf] p-3"><div className="text-[8px] font-black tracking-[.15em] text-[#77796f]">SLOWEST</div><div className="display mt-1 text-2xl font-bold text-[#ad8955]">{formatDecisionTime(timing.slowestMs)}</div></div>
+                <div className="rounded-xl bg-[#f0ecdf] p-3"><div className="text-[8px] font-black tracking-[.15em] text-[#77796f]">BLADDER BURSTS</div><div className="display mt-1 text-2xl font-bold text-[#a96560]">{timing.bustCount}</div></div>
               </div><div className="flex flex-col gap-3 border-t border-[#d9d2c4] p-5 sm:flex-row"><button onClick={shareResult} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#586f4d] px-5 py-4 text-sm font-bold text-[#fffdf7] hover:bg-[#465d3c]"><Share2 size={16}/>{copied ? "COPIED TO CLIPBOARD" : "SHARE MY VERDICT"}</button><button onClick={restart} className="flex items-center justify-center gap-2 rounded-xl border border-[#ded7c9] px-5 py-4 text-sm font-bold hover:bg-[#f4f0e7] text-[#171914]"><RotateCcw size={16}/> PLAY AGAIN</button></div>
             </div>
             {history.length > 0 && <div className="mx-auto mt-8 max-w-[700px]"><div className="mb-3 flex items-center gap-2 text-[10px] font-black tracking-[.2em] text-[#77796f]"><History size={14}/> RECENT VERDICTS</div><div className="space-y-2">{history.slice(0, 3).map((item, i) => <div key={item.date + i} className="flex items-center justify-between rounded-xl border border-[#ded7c9] bg-[#fff]/80 px-4 py-3 text-xs"><span className="font-bold">{item.archetype}</span><span className="tabular-nums text-[#77796f]">{item.score}/100 · {new Date(item.date).toLocaleDateString()}</span></div>)}</div></div>}
