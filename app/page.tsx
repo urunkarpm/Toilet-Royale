@@ -102,10 +102,10 @@ function createRestroomLayout(scenario: Scenario, seed: number) {
     "final-boss": { names: ["YOUR NEIGHBOUR", "GYM TRAINER", "THE LEG-DAY GUY"], minimum: 2 },
   };
   const palette = [
-    { wall: "#e3ddcf", floor: "#cfc5b4", grid: "#d1c8b8", neon: "#d7f36a", hot: "#ff80bd", water: "#62d9df" },
-    { wall: "#e8e1ee", floor: "#e8e1ee", grid: "#d4c8e2", neon: "#c7a3ff", hot: "#ff79a8", water: "#73dbed" },
-    { wall: "#d5e0da", floor: "#d7e8e5", grid: "#c4d9d7", neon: "#64e6cb", hot: "#ffc078", water: "#8de7f0" },
-    { wall: "#e9d9ca", floor: "#e3d6c8", grid: "#e0cfbe", neon: "#ffcb62", hot: "#ff83a8", water: "#72d9dc" },
+    { wall: "#e3ddcf", floor: "#cfc5b4", grid: "#d1c8b8", neon: "#71851f", hot: "#ad4f78", water: "#347f88" },
+    { wall: "#e8e1ee", floor: "#dcd2e4", grid: "#d4c8e2", neon: "#8762a8", hot: "#b45d84", water: "#3d8c9b" },
+    { wall: "#d5e0da", floor: "#d7e8e5", grid: "#c4d9d7", neon: "#287c70", hot: "#ad7442", water: "#3c8e9d" },
+    { wall: "#e9d9ca", floor: "#e3d6c8", grid: "#e0cfbe", neon: "#9a701d", hot: "#b55d74", water: "#3b8990" },
   ][Math.floor(random() * 4)];
   const signLines = [
     ["YOUR DIGNITY", "DIED IN HERE."],
@@ -223,7 +223,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
           return (
             <g key={`fixture-${slot.physicalNumber}`}>
               <rect x={x-32} y="284" width="64" height="16" rx="8" fill={occupied ? "#f3dce7" : "#edf4d9"} stroke={occupied ? palette.hot : palette.neon} strokeWidth="1.1"/>
-              <text x={x} y="295" textAnchor="middle" fill={occupied ? "#ffc0dd" : palette.neon} fontSize="6.7" fontWeight="900" letterSpacing=".4">{occupied ? "OCCUPIED" : "YOUR SPOT"}</text>
+              <text x={x} y="295" textAnchor="middle" fill={occupied ? "#9d355f" : "#657d1d"} fontSize="6.7" fontWeight="900" letterSpacing=".4">{occupied ? "OCCUPIED" : "YOUR SPOT"}</text>
               <ellipse cx={x} cy="423" rx="25" ry="6" fill="#000" opacity=".24"/>
               <g filter={active ? "url(#selected-glow)" : undefined}>
                 <path
