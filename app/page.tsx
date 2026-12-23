@@ -264,7 +264,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
   });
   return (
     <div className="overflow-hidden rounded-[28px] border border-[#e1d9cb] bg-[#fffdf8] p-2.5 shadow-[0_18px_48px_rgba(67,58,42,.10)] sm:p-3">
-      <svg viewBox="0 0 720 520" className="block h-auto w-full rounded-[20px]" role="group" aria-label={`Dynamic restroom with ${layout.totalFixtures} fixtures and ${livePeople.length} people. Click any fixture; occupied ones require waiting.`} xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="0 0 720 530" className="block h-auto w-full rounded-[20px]" role="group" aria-label={`Dynamic restroom with ${layout.totalFixtures} fixtures and ${livePeople.length} people. Click any fixture; occupied ones require waiting.`} xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="restroom-wall" x1="0" y1="0" x2="0" y2="1"><stop stopColor={palette.wall}/><stop offset="1" stopColor={palette.floor}/></linearGradient>
           <linearGradient id="porcelain" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff"/><stop offset="1" stopColor="#c5d4cf"/></linearGradient>
@@ -273,7 +273,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
         <path d="M0 0H720V82H0z" fill="#f7f4ed" opacity=".58"/>
         {Array.from({ length: 8 }, (_, i) => <path key={i} d={`M${i * 104 - 18} 0V370`} stroke={palette.grid} strokeWidth="2" opacity=".72"/>)}
         {Array.from({ length: 4 }, (_, i) => <path key={i} d={`M0 ${92 + i * 68}H720`} stroke={palette.grid} strokeWidth="1.5" opacity=".44"/>)}
-        <path d="M0 380H720V520H0z" fill={palette.floor}/>
+        <path d="M0 380H720V530H0z" fill={palette.floor}/>
         <path d="M0 386H720" stroke={palette.grid} strokeWidth="4"/>
         {Array.from({ length: 5 }, (_, i) => <path key={i} d={`M${48 + i * 145} 400l-24 110m94-110 24 110`} stroke={palette.grid} strokeWidth="2" opacity=".58"/>)}
         <rect x="24" y="18" width="672" height="43" rx="12" fill="#5b7050" stroke="#718466" strokeWidth="1.2"/>
@@ -309,7 +309,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
           if (!slot.person) return null;
           const person = slot.person;
           return (
-            <motion.g key={`person-${slot.physicalNumber}`} transform={`translate(${x} 0)`} initial={slot.arriving ? { y: 20, opacity: 0 } : false} animate={{ y: 0, opacity: 1 }} transition={{ duration: slot.arriving ? 0.75 : 0.2, ease: "easeOut" }}>
+            <motion.g key={`person-${slot.physicalNumber}`} transform={`translate(${x} 0)`} initial={slot.arriving ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: slot.arriving ? 0.75 : 0.2, ease: "easeOut" }}>
               <ellipse cx="0" cy="366" rx="24" ry="5" fill="#000" opacity=".3"/>
               <g className="restroom-person" style={{ transformOrigin: "0px 255px", animationDelay: person.delay, animationDuration: person.duration }}>
                 <circle cx="0" cy="177" r="17" fill={person.skin}/>
@@ -330,8 +330,8 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
           );
         })}
 
-        {walkingTo === null && <g transform="translate(360 0)" opacity=".92"><ellipse cx="0" cy="505" rx="15" ry="4" fill="#000" opacity=".2"/><circle cx="0" cy="466" r="9" fill="#b77f5e"/><path d="M-10 479q10-7 20 0l4 20h-28z" fill="#a4c53e"/><path d="M-5 499l-4 12m14-12 4 12" stroke="#414940" strokeWidth="5" strokeLinecap="round"/></g>}
-        {walkingTo !== null && <motion.g initial={{ x: 360, y: 470, opacity: 0 }} animate={{ x: slots[walkingTo]?.x ?? 360, y: 326, opacity: 1 }} transition={{ duration: 1.05, ease: "easeInOut" }}><ellipse cx="0" cy="40" rx="15" ry="4" fill="#000" opacity=".22"/><circle cx="0" cy="0" r="9" fill="#b77f5e"/><path d="M-10 13q10-7 20 0l4 22h-28z" fill="#a4c53e"/><path d="M-5 35l-4 12m14-12 4 12" stroke="#414940" strokeWidth="5" strokeLinecap="round"/>{livePeople.some((person) => person.slotIndex === walkingTo) && <g transform="translate(0 -34)"><rect x="-38" y="-16" width="76" height="15" rx="7" fill="#fffdf8" stroke="#a96560"/><text x="0" y="-5" textAnchor="middle" fontSize="7" fontWeight="900" fill="#965a55">WAITING...</text></g>}</motion.g>}
+        {walkingTo === null && <g transform="translate(360 0)" opacity=".92"><ellipse cx="0" cy="490" rx="15" ry="4" fill="#000" opacity=".2"/><circle cx="0" cy="451" r="9" fill="#b77f5e"/><path d="M-10 464q10-7 20 0l4 20h-28z" fill="#a4c53e"/><path d="M-5 484l-4 12m14-12 4 12" stroke="#414940" strokeWidth="5" strokeLinecap="round"/></g>}
+        {walkingTo !== null && <motion.g initial={{ x: 360, y: 455, opacity: 0 }} animate={{ x: slots[walkingTo]?.x ?? 360, y: 326, opacity: 1 }} transition={{ duration: 1.05, ease: "easeInOut" }}><ellipse cx="0" cy="40" rx="15" ry="4" fill="#000" opacity=".22"/><circle cx="0" cy="0" r="9" fill="#b77f5e"/><path d="M-10 13q10-7 20 0l4 22h-28z" fill="#a4c53e"/><path d="M-5 35l-4 12m14-12 4 12" stroke="#414940" strokeWidth="5" strokeLinecap="round"/>{livePeople.some((person) => person.slotIndex === walkingTo) && <g transform="translate(0 -34)"><rect x="-38" y="-16" width="76" height="15" rx="7" fill="#fffdf8" stroke="#a96560"/><text x="0" y="-5" textAnchor="middle" fontSize="7" fontWeight="900" fill="#965a55">WAITING...</text></g>}</motion.g>}
 
         {slots.map((slot, slotIndex) => {
           const x = slot.x;
@@ -347,7 +347,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
             </g>
           );
         })}
-        <text x="360" y="504" textAnchor="middle" fill="#77796f" fontSize="9" fontWeight="800" letterSpacing="2">{layout.totalFixtures} FIXTURES · {livePeople.length} PEOPLE INSIDE · {arrivalCount} WALK-INS THIS ROUND</text>
+        <text x="360" y="516" textAnchor="middle" fill="#77796f" fontSize="9" fontWeight="800" letterSpacing="2">{layout.totalFixtures} FIXTURES · {livePeople.length} PEOPLE INSIDE · {arrivalCount} WALK-INS THIS ROUND</text>
       </svg>
       <div className="flex items-center justify-between gap-3 border-t border-[#d2c9b8] px-3 py-3">
         <span className="text-[9px] font-black tracking-[.12em] text-[#77796f]">{layout.totalFixtures} SPOTS · {livePeople.length} OCCUPIED</span>
