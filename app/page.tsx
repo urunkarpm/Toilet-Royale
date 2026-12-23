@@ -248,23 +248,9 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
         })}
         <text x="360" y="464" textAnchor="middle" fill="#77796f" fontSize="9" fontWeight="800" letterSpacing="2">{layout.totalFixtures} FIXTURES · {layout.peopleCount} PEOPLE · ONE BAD DECISION</text>
       </svg>
-      <div className="grid grid-cols-2 gap-x-4 gap-y-2 px-2 pt-3 sm:grid-cols-4 sm:px-3">
-        {choices.map((slot) => {
-          const choice = slot.choice!;
-          const active = selected === choice.id;
-          return <div key={choice.id} className="min-w-0 border-l-2 pl-2" style={{ borderColor: active ? "#d7f36a" : "#b9ae9d" }}>
-            <span className={`block text-[8px] font-black tracking-[.15em] ${active ? "text-[#d7f36a]" : "text-[#77796f]"}`}>SPOT {String(slot.physicalNumber).padStart(2, "0")}</span>
-            <span className="mt-1 block text-[10px] font-bold leading-tight text-[#41443b]">{choice.label}</span>
-          </div>;
-        })}
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#d2c9b8] px-2 pt-3 sm:px-3">
-        <span className="text-[9px] font-black tracking-[.12em] text-[#77796f]">{layout.totalFixtures} FIXTURES / {layout.peopleCount} OCCUPANTS</span>
-        <span className="text-[9px] font-black tracking-[.12em] text-[#8ca72d]">CLICK AN EMPTY URINAL</span>
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3 text-[10px] font-bold tracking-[.08em] text-[#77796f]">
-        <span>{selected ? scenario.choices.find((choice) => choice.id === selected)?.label : "THE ROOM CHANGES. YOUR BLADDER DOESN'T."}</span>
-        <span className="text-[#8ca72d]">NO TWO ROUNDS LOOK ALIKE</span>
+      <div className="flex items-center justify-between gap-3 border-t border-[#d2c9b8] px-3 py-3">
+        <span className="text-[9px] font-black tracking-[.12em] text-[#77796f]">{layout.totalFixtures} SPOTS · {layout.peopleCount} OCCUPIED</span>
+        <span className="text-[9px] font-black tracking-[.12em] text-[#657d1d]">{selected ? "SPOT CLAIMED" : "TAP AN EMPTY URINAL"}</span>
       </div>
     </div>
   );
@@ -272,6 +258,32 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
 
 function formatDecisionTime(ms: number): string {
   return `${(Math.max(0, ms) / 1000).toFixed(1)}s`;
+}
+
+const scenarioClues: Record<string, [string, string]> = {
+  "office-politics": ["💼  BOSS INSIDE", "📉  REVIEW DAY"],
+  "mall-urinal": ["🧒  KID WATCHING", "🎙️  LIVE COMMENTARY"],
+  airport: ["✈️  GATE 27", "⏱️  11 MIN WALK"],
+  wedding: ["👨‍👩‍👧‍👦  BOTH FAMILIES", "👀  DAD SPOTTED YOU"],
+  stadium: ["🏟️  HALF-TIME", "⏳  4 MIN LEFT"],
+  nightclub: ["👻  EX SPOTTED", "💬  WANTS TO TALK"],
+  "petrol-pump": ["🌙  2 AM STOP", "💡  ONE LIGHT LEFT"],
+  cafe: ["☕  FIRST DATE", "🫣  FRIEND KNOWS"],
+  concert: ["🎸  ENCORE NOW", "🚶  QUEUE FROM HELL"],
+  "final-boss": ["🏋️  TRAINER HERE", "🦵  LEG DAY TOMORROW"],
+};
+
+function ScenarioClues({ scenarioId }: { scenarioId: string }) {
+  const clues = scenarioClues[scenarioId] ?? ["🚻  PUBLIC RESTROOM", "💀  BAD OPTIONS"];
+  return (
+    <div className="flex flex-wrap gap-2" aria-label="Scenario visual cues">
+      {clues.map((clue) => (
+        <span key={clue} className="inline-flex items-center rounded-xl border border-[#ded7c9] bg-white/80 px-3 py-2 text-[10px] font-black tracking-[.08em] text-[#41443b] shadow-sm">
+          {clue}
+        </span>
+      ))}
+    </div>
+  );
 }
 
 function BladderMeter({ elapsedMs, burst = false }: { elapsedMs: number; burst?: boolean }) {
@@ -299,7 +311,7 @@ function BladderMeter({ elapsedMs, burst = false }: { elapsedMs: number; burst?:
       </motion.svg>
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[8px] font-black tracking-[.18em] text-[#77796f]">BLADDER PRESSURE</span>
+          <span className="text-[8px] font-black tracking-[.18em] text-[#77796f]">PRESSURE</span>
           <span className="text-[10px] font-black tabular-nums" style={{ color: fillColor }}>{Math.round(pressure * 100)}%</span>
         </div>
         <div className="mt-1 text-[10px] font-black tracking-[.08em]" style={{ color: fillColor }}>{status}</div>
@@ -435,12 +447,14 @@ export default function Home() {
             <div className="max-w-[620px]">
               <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#ded7c9] bg-[#fff]/85 px-3 py-2 text-[10px] font-bold tracking-[.18em]"><Sparkles size={13}/> A QUESTIONABLE TEST OF CHARACTER</div>
               <h1 className="display text-[clamp(4rem,10vw,8.5rem)] font-bold leading-[.82]">CHOOSE<br/><span className="text-[#8ca72d]">YOUR</span><br/>SPOT.</h1>
-              <p className="mt-8 max-w-md text-lg leading-relaxed text-[#62645b]">Ten public-restroom nightmares. Forty bad options. One tiny room where your dignity goes to die.</p>
+              <div className="mt-7 grid max-w-md grid-cols-3 gap-3">
+                {[[ "10", "ROOMS" ], [ "40", "BAD OPTIONS" ], [ "1", "FINAL VERDICT" ]].map(([value, label]) => <div key={label} className="rounded-2xl border border-[#ded7c9] bg-white/75 px-3 py-3"><div className="display text-3xl font-bold text-[#8ca72d]">{value}</div><div className="mt-1 text-[8px] font-black tracking-[.12em] text-[#77796f]">{label}</div></div>)}
+              </div>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <button onClick={startGame} className="group inline-flex items-center gap-4 rounded-xl bg-[#d7f36a] px-6 py-4 text-sm font-bold text-[#171914] shadow-lg transition hover:-translate-y-1 hover:bg-[#c2e957]">START THE ROYALE <ArrowRight size={17} className="transition group-hover:translate-x-1"/></button>
                 <div className="inline-flex items-center gap-2 rounded-xl border border-[#ded7c9] bg-[#fff]/85 px-4 py-4 text-xs font-bold text-[#d7f36a]"><Droplets size={15}/> BLADDER MODE: ALWAYS ON</div>
               </div>
-              <div className="mt-10 flex items-center gap-6 border-t border-[#d9d2c4] pt-6 text-[10px] font-bold tracking-[.16em] text-[#77796f]"><span>10 SCENARIOS</span><span>·</span><span>2–5 MINUTES</span><span>·</span><span>NO SIGN-UP</span></div>
+              
             </div>
             <div className="relative mx-auto w-full max-w-[570px]">
               <div className="absolute -right-3 top-4 z-10 rotate-6 rounded-lg bg-[#d7f36a] px-4 py-3 shadow-lg text-[#171914]"><div className="text-[9px] font-black tracking-[.2em]">DIGNITY LEFT THE BUILDING</div><div className="display text-2xl font-bold">YOU ARE NEXT.</div></div>
@@ -456,24 +470,14 @@ export default function Home() {
             <div className="mb-7 flex flex-wrap items-center justify-between gap-3"><button onClick={restart} className="inline-flex items-center gap-2 text-xs font-bold text-[#77796f] hover:text-[#171914]"><ArrowLeft size={15}/> QUIT ROUND</button><div className="text-[10px] font-black tracking-[.2em] text-[#77796f]">SCENARIO <span className="text-[#171914]">{String(index + 1).padStart(2, "0")}</span> / 10</div><BladderMeter elapsedMs={elapsedMs} burst={timedOut}/></div>
             <div className="mb-8 h-1.5 overflow-hidden rounded-full bg-[#e3ddcf]"><motion.div className="h-full rounded-full bg-[#d7f36a] shadow-[0_0_14px_rgba(215,243,106,.6)]" animate={{ width: `${((index + (revealed ? 1 : 0)) / scenarios.length) * 100}%` }} transition={{ duration: .45 }}/></div>
             <div className="mx-auto max-w-[900px]">
-              <div className="mb-5">
-                <div className="mb-3 flex flex-wrap items-center gap-2">
-                  <span className="text-[10px] font-black tracking-[.2em] text-[#8ca72d]">ROUND {String(index + 1).padStart(2, "0")} / {scenario.category}</span>
-                  <span className="rounded-full border border-[#d9d2c4] bg-[#fff]/85 px-2.5 py-1 text-[9px] font-black tracking-[.14em] text-[#77796f]">{scenario.difficulty}</span>
+              <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <div className="mb-1 text-[9px] font-black tracking-[.2em] text-[#8ca72d]">ROUND {String(index + 1).padStart(2, "0")} / {scenario.category}</div>
+                  <h2 className="display text-2xl font-bold leading-none sm:text-3xl">{scenario.title}</h2>
                 </div>
-                <h2 className="display text-3xl font-bold leading-[.98] sm:text-4xl">{scenario.title}</h2>
-                <div className="mt-4 grid gap-3 sm:grid-cols-[1.2fr_.8fr]">
-                  <div className="rounded-2xl border border-[#ded7c9] bg-[#fff]/90 p-4 sm:p-5">
-                    <div className="mb-2 flex items-center gap-2 text-[9px] font-black tracking-[.2em] text-[#77796f]"><Info size={13}/> THE SITUATION</div>
-                    <p className="text-sm leading-6 text-[#41443b]">{scenario.setup}</p>
-                  </div>
-                  <div className="rounded-2xl border border-[#cbd99b] bg-[#edf4d9] p-4 sm:p-5">
-                    <div className="mb-2 flex items-center gap-2 text-[9px] font-black tracking-[.2em] text-[#70851f]"><Sparkles size={13}/> THE TWIST</div>
-                    <p className="text-sm font-semibold leading-6 text-[#414b2b]">{scenario.twist}</p>
-                  </div>
-                </div>
-                <p className="mt-4 text-center text-[10px] font-bold tracking-[.12em] text-[#77796f]">NOW CHOOSE YOUR SPOT — CLICK THE PORCELAIN</p>
+                <span className="rounded-full border border-[#d9d2c4] bg-white/80 px-2.5 py-1 text-[9px] font-black tracking-[.14em] text-[#77796f]">{scenario.difficulty}</span>
               </div>
+              <div className="mb-3"><ScenarioClues scenarioId={scenario.id}/></div>
               {!revealed ? <div>
                 <InteractiveRestroom scenario={scenario} seed={roomSeed + index * 7919} selected={selected} onSelect={handleSpotSelect}/>
                 <div className="mt-4 flex items-center justify-between gap-3">
@@ -484,7 +488,7 @@ export default function Home() {
                 <div className="flex items-center gap-2 text-[9px] font-black tracking-[.2em] text-[#70851f]"><Sparkles size={13}/> CONSEQUENCE UNLOCKED</div>
                 <div className={`mt-3 inline-flex rounded-full px-3 py-1 text-[9px] font-black tracking-[.16em] ${timedOut ? "bg-[#f3dce7] text-[#ff9bc2]" : "bg-[#e9f2ca] text-[#d7f36a]"}`}>{timedOut ? "BLADDER BURST — TOO SLOW" : "DECISION LOCKED"}</div>
                 <h3 className="display mt-3 text-2xl font-bold">{timedOut && !currentChoice ? "THE BLADDER HAS LEFT THE CHAT." : currentChoice?.outcomeTitle ?? "Your decision is in."}</h3>
-                <p className="mt-2 text-sm leading-6 text-[#62645b]">{timedOut && !currentChoice ? "You stared into the porcelain abyss for too long. No spot was chosen, so the bladder took the final decision. You lose points for hesitation." : currentChoice?.outcome ?? "The bladder burst before you could pick a spot. The restroom will remember this."}</p>
+                
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#ded7c9] bg-[#cfc5b4] px-3 py-3 text-[10px] font-black tracking-[.12em]">
                   <span className="text-[#77796f]">DECISION TIME</span>
                   <span className="text-[#d7f36a]">{formatDecisionTime(decisionTimeMs ?? elapsedMs)}</span>
