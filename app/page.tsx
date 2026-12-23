@@ -118,7 +118,6 @@ export default function Home() {
     if (!selected) return;
     const nextAnswers = [...answers.filter((answer) => answer.scenarioId !== scenario.id), { scenarioId: scenario.id, choiceId: selected }];
     setAnswers(nextAnswers);
-    setAnswers(nextAnswers);
     if (index === scenarios.length - 1) {
       finishGame(nextAnswers);
     } else {
