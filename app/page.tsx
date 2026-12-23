@@ -156,7 +156,6 @@ function createRestroomLayout(scenario: Scenario, seed: number) {
 const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, selected, onSelect }: { scenario: Scenario; seed: number; selected: string | null; onSelect: (id: string) => void }) {
   const layout = useMemo(() => createRestroomLayout(scenario, seed), [scenario, seed]);
   const { slots, palette, signLines, props } = layout;
-  const choices = slots.filter((slot) => slot.choice);
 
   return (
     <div className="overflow-hidden rounded-[26px] border border-[#d9d2c4] bg-[#e8e1d3] p-2 shadow-card sm:p-3">
@@ -277,11 +276,13 @@ function ScenarioClues({ scenarioId }: { scenarioId: string }) {
   const clues = scenarioClues[scenarioId] ?? ["🚻  PUBLIC RESTROOM", "💀  BAD OPTIONS"];
   return (
     <div className="flex flex-wrap gap-2" aria-label="Scenario visual cues">
-      {clues.map((clue) => (
-        <span key={clue} className="inline-flex items-center rounded-xl border border-[#ded7c9] bg-white/80 px-3 py-2 text-[10px] font-black tracking-[.08em] text-[#41443b] shadow-sm">
-          {clue}
-        </span>
-      ))}
+      {clues.map((clue) => {
+        const [symbol, ...words] = clue.split("  ");
+        return <div key={clue} className="flex min-w-[142px] flex-1 items-center gap-2.5 rounded-2xl border border-[#ded7c9] bg-white/80 px-3 py-2.5 shadow-sm">
+          <span className="text-2xl leading-none" aria-hidden="true">{symbol}</span>
+          <span className="text-[9px] font-black leading-tight tracking-[.1em] text-[#41443b]">{words.join(" ")}</span>
+        </div>;
+      })}
     </div>
   );
 }
@@ -481,7 +482,7 @@ export default function Home() {
               {!revealed ? <div>
                 <InteractiveRestroom scenario={scenario} seed={roomSeed + index * 7919} selected={selected} onSelect={handleSpotSelect}/>
                 <div className="mt-4 flex items-center justify-between gap-3">
-                  <span className="text-[10px] font-bold tracking-[.14em] text-[#999487]">{selected ? "SPOT SELECTED — READY?" : "PICK ONE OF THE FOUR SPOTS"}</span>
+                  <span className="text-[10px] font-bold tracking-[.14em] text-[#999487]">{selected ? "SPOT SELECTED — READY?" : "CHOOSE A VACANT SPOT"}</span>
                   <button disabled={!selected} onClick={commitChoice} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#d7f36a] px-5 py-3.5 text-xs font-bold text-[#171914] transition hover:bg-[#c2e957] disabled:cursor-not-allowed disabled:opacity-35">LOCK IT IN <ArrowRight size={15}/></button>
                 </div>
               </div> : <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border border-[#cbd99b] bg-[#edf4d9] p-5">
