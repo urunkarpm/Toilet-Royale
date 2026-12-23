@@ -4,7 +4,7 @@ import { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useMemo,
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Baby, Briefcase, BarChart3, Clock3, Coffee, Dumbbell, Droplets, Eye, Ghost, Gauge, History, Lightbulb, Megaphone, MessageCircle, Moon, Music2, Plane, RotateCcw, ScanFace, Share2, Timer, Trophy, Users, type LucideIcon } from "lucide-react";
 import { scenarios, type Scenario } from "@/data/scenarios";
-import { calculateOverall, calculateStats, calculateTimingStats, DECISION_WINDOW_MS, getArchetype, type Answer, type Stats, type TimingStats } from "@/lib/game";
+import { calculateOverall, calculateStats, calculateTimingStats, DECISION_WINDOW_MS, getArchetype, getHumanVerdict, type Answer, type Stats, type TimingStats } from "@/lib/game";
 
 type Screen = "home" | "game" | "result";
 type SavedResult = { score: number; archetype: string; date: string; stats: Stats; timing?: TimingStats };
@@ -419,6 +419,7 @@ export default function Home() {
   const timing = useMemo(() => calculateTimingStats(answers), [answers]);
   const overall = calculateOverall(stats);
   const archetype = getArchetype(overall);
+  const humanVerdict = useMemo(() => getHumanVerdict(scenarios, answers, stats, timing), [answers, stats, timing]);
 
   useEffect(() => {
     try {
@@ -436,7 +437,7 @@ export default function Home() {
     const finalStats = calculateStats(scenarios, finalAnswers);
     const score = calculateOverall(finalStats);
     const finalTiming = calculateTimingStats(finalAnswers);
-    const result = { score, archetype: getArchetype(score).name, date: new Date().toISOString(), stats: finalStats, timing: finalTiming };
+    const result = { score, archetype: getHumanVerdict(scenarios, finalAnswers, finalStats, finalTiming).name, date: new Date().toISOString(), stats: finalStats, timing: finalTiming };
     setHistory((old) => {
       const next = [result, ...old].slice(0, 8);
       try { localStorage.setItem("toilet-royale-history", JSON.stringify(next)); } catch { /* Storage is optional. */ }
@@ -479,7 +480,7 @@ export default function Home() {
 
 
   const shareResult = async () => {
-    const text = `I scored ${overall}/100 in Toilet Royale and got "${archetype.name}". Average decision: ${formatDecisionTime(timing.averageMs)}. Bladder bursts: ${timing.bustCount}. ${archetype.roast} Play: ${window.location.origin}`;
+    const text = `I scored ${overall}/100 in Toilet Royale and got "${humanVerdict.name}". ${humanVerdict.signature} Average decision: ${formatDecisionTime(timing.averageMs)}. Bladder bursts: ${timing.bustCount}. ${humanVerdict.roast} Play: ${window.location.origin}`;
     try {
       if (navigator.share) await navigator.share({ title: "My Toilet Royale verdict", text });
       else if (navigator.clipboard) { await navigator.clipboard.writeText(text); setCopied(true); window.setTimeout(() => setCopied(false), 2200); }
@@ -549,8 +550,8 @@ export default function Home() {
           {screen === "result" && <motion.section key="result" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mx-auto w-full max-w-[900px] flex-1 py-10">
             <div className="text-center"><div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-[#dfe8d8] text-[#526b48]"><Trophy size={27}/></div><div className="text-[10px] font-black tracking-[.25em] text-[#77796f]">THE ROYALE RESULTS ARE IN</div><h1 ref={screenHeadingRef} tabIndex={-1} className="display mt-3 text-5xl font-bold sm:text-7xl">YOUR DIGNITY.<br/><span className="text-[#607451]">OUR VERDICT.</span></h1></div>
             <div className="panel-shadow mx-auto mt-9 max-w-[700px] overflow-hidden rounded-[26px] border border-[#d9d2c4] bg-[#fff]/90">
-              <div className="bg-[#465a40] px-6 py-8 text-center text-[#fffdf7] sm:px-10"><div className="text-[9px] font-black tracking-[.25em] text-[#dce8d5]">YOUR RESTROOM PERSONA</div><div className="display mt-3 text-4xl font-bold sm:text-5xl">{archetype.name}</div><div className="mt-7 flex items-end justify-center gap-2"><span className="display text-7xl font-bold text-[#fffdf7]">{overall}</span><span className="mb-2 text-sm font-bold text-white/50">/ 100</span></div><div className="mt-5 inline-flex rounded-full border border-white/15 px-4 py-2 text-xs italic text-white/75">&quot;{archetype.roast}&quot;</div></div>
-              <div className="grid gap-6 p-6 sm:grid-cols-[1fr_auto] sm:p-9"><div><div className="mb-4 text-[10px] font-black tracking-[.2em] text-[#77796f]">YOUR STATS</div><div className="space-y-5"><Meter label="DIGNITY" value={stats.dignity} color="#607451"/><Meter label="BRO CODE" value={stats.broCode} color="#6d9290"/><Meter label="SURVIVAL" value={stats.survival} color="#ad8955"/><Meter label="CONFIDENCE" value={stats.confidence} color="#c08aff"/></div></div><div className="flex min-w-[120px] items-center justify-center rounded-2xl bg-[#f0ecdf] p-5 text-center"><div><div className="text-[9px] font-black tracking-[.18em] text-[#77796f]">SURVIVED</div><div className="display mt-1 text-3xl font-bold">10 / 10</div></div></div></div>
+              <div className="bg-[#465a40] px-6 py-8 text-center text-[#fffdf7] sm:px-10"><div className="text-[9px] font-black tracking-[.25em] text-[#dce8d5]">YOUR RESTROOM PERSONA</div><div className="display mt-3 text-4xl font-bold sm:text-5xl">{humanVerdict.name}</div><div className="mt-7 flex items-end justify-center gap-2"><span className="display text-7xl font-bold text-[#fffdf7]">{overall}</span><span className="mb-2 text-sm font-bold text-white/50">/ 100</span></div><div className="mt-5 inline-flex rounded-full border border-white/15 px-4 py-2 text-xs italic text-white/75">&quot;{humanVerdict.roast}&quot;</div></div>
+              <div className="border-t border-[#d9d2c4] bg-[#f8f5ed] px-6 py-6 sm:px-9"><div className="text-[9px] font-black tracking-[.22em] text-[#789b16]">THE HUMAN READ</div><p className="display mt-2 text-2xl font-bold leading-tight text-[#263320]">{humanVerdict.signature}</p><p className="mt-3 max-w-2xl text-sm leading-6 text-[#5f6258]">{humanVerdict.read}</p><div className="mt-5 flex flex-wrap gap-2">{humanVerdict.tells.map((tell) => <span key={tell} className="rounded-full border border-[#d9d2c4] bg-white px-3 py-1.5 text-[10px] font-bold text-[#526b48]">{tell}</span>)}</div></div><div className="grid gap-6 p-6 sm:grid-cols-[1fr_auto] sm:p-9"><div><div className="mb-4 text-[10px] font-black tracking-[.2em] text-[#77796f]">YOUR STATS</div><div className="space-y-5"><Meter label="DIGNITY" value={stats.dignity} color="#607451"/><Meter label="BRO CODE" value={stats.broCode} color="#6d9290"/><Meter label="SURVIVAL" value={stats.survival} color="#ad8955"/><Meter label="CONFIDENCE" value={stats.confidence} color="#c08aff"/></div></div><div className="flex min-w-[120px] items-center justify-center rounded-2xl bg-[#f0ecdf] p-5 text-center"><div><div className="text-[9px] font-black tracking-[.18em] text-[#77796f]">SURVIVED</div><div className="display mt-1 text-3xl font-bold">10 / 10</div></div></div></div>
               <div className="grid gap-3 border-t border-[#d9d2c4] p-5 sm:grid-cols-4">
                 <div className="rounded-xl bg-[#f0ecdf] p-3"><div className="text-[8px] font-black tracking-[.15em] text-[#77796f]">AVG. DECISION</div><div className="display mt-1 text-2xl font-bold text-[#607451]">{formatDecisionTime(timing.averageMs)}</div></div>
                 <div className="rounded-xl bg-[#f0ecdf] p-3"><div className="text-[8px] font-black tracking-[.15em] text-[#77796f]">FASTEST</div><div className="display mt-1 text-2xl font-bold text-[#6d9290]">{formatDecisionTime(timing.fastestMs)}</div></div>
