@@ -505,6 +505,8 @@ export default function Home() {
   const [roomSeed, setRoomSeed] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
+  const [decisionLocked, setDecisionLocked] = useState(false);
+  const decisionLockedRef = useRef(false);
   const bladderRef = useRef<BladderTimerHandle>(null);
   const screenHeadingRef = useRef<HTMLHeadingElement>(null);
   const [history, setHistory] = useState<SavedResult[]>([]);
@@ -543,6 +545,8 @@ export default function Home() {
   const recordRound = useCallback((choiceId: string | null, elapsed: number, didTimeout: boolean, waitedMs = 0) => {
     if (roundCompletedRef.current) return;
     roundCompletedRef.current = true;
+    decisionLockedRef.current = false;
+    setDecisionLocked(false);
     const answer: Answer = { scenarioId: scenario.id, choiceId, decisionTimeMs: elapsed, timedOut: didTimeout, waitedForOccupant: waitedMs > 0, waitedMs };
     const nextAnswers = [...answers.filter((item) => item.scenarioId !== scenario.id), answer];
     setAnswers(nextAnswers);
@@ -555,7 +559,7 @@ export default function Home() {
     }
   }, [answers, finishGame, index, scenario.id]);
 
-  useEffect(() => { roundCompletedRef.current = false; }, [index]);
+  useEffect(() => { roundCompletedRef.current = false; decisionLockedRef.current = false; setDecisionLocked(false); }, [index]);
 
   const handleTimeout = useCallback((elapsed: number) => {
     recordRound(null, elapsed, true);
@@ -568,7 +572,7 @@ export default function Home() {
   }, [screen]);
 
   const startGame = useCallback(() => {
-    setIndex(0); setRoomSeed(Math.floor(Math.random() * 2_147_483_647)); setAnswers([]); setSelected(null); roundCompletedRef.current = false; setScreen("game");
+    setIndex(0); setRoomSeed(Math.floor(Math.random() * 2_147_483_647)); setAnswers([]); setSelected(null); decisionLockedRef.current = false; setDecisionLocked(false); roundCompletedRef.current = false; setScreen("game");
   }, []);
 
 
@@ -581,14 +585,21 @@ export default function Home() {
     } catch { /* User cancelled the native share sheet. */ }
   };
 
-  const handleSpotSelect = useCallback((choiceId: string, waitedMs = 0) => {
-    if (roundCompletedRef.current) return;
+  const handleLockDecision = useCallback((): number | null => {
+    if (roundCompletedRef.current || decisionLockedRef.current) return null;
     const elapsed = bladderRef.current?.getElapsed() ?? 0;
-    if (elapsed >= DECISION_WINDOW_MS) { handleTimeout(DECISION_WINDOW_MS); return; }
-    recordRound(choiceId, elapsed, false, waitedMs);
-  }, [handleTimeout, recordRound]);
+    if (elapsed >= DECISION_WINDOW_MS) { handleTimeout(DECISION_WINDOW_MS); return null; }
+    decisionLockedRef.current = true;
+    setDecisionLocked(true);
+    return elapsed;
+  }, [handleTimeout]);
 
-  const restart = () => { setScreen("home"); setIndex(0); setAnswers([]); setSelected(null); roundCompletedRef.current = false; };
+  const handleSpotSelect = useCallback((choiceId: string, decisionElapsed: number, waitedMs = 0) => {
+    if (roundCompletedRef.current) return;
+    recordRound(choiceId, decisionElapsed, false, waitedMs);
+  }, [recordRound]);
+
+  const restart = () => { setScreen("home"); setIndex(0); setAnswers([]); setSelected(null); decisionLockedRef.current = false; setDecisionLocked(false); roundCompletedRef.current = false; };
 
   return (
     <main className="relative min-h-screen overflow-x-clip bg-[#f4f0e7] text-[#171914]">
@@ -622,7 +633,7 @@ export default function Home() {
           </motion.section>}
 
           {screen === "game" && <motion.section key="game" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} className="mx-auto w-full max-w-[980px] flex-1 py-8">
-            <div className="game-hud sticky top-0 z-40 -mx-5 mb-5 px-5 py-3 sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12"><div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 sm:gap-4"><button onClick={restart} aria-label="Quit round" className="inline-flex items-center gap-1.5 rounded-xl px-2 py-2 text-[10px] font-extrabold tracking-[.08em] text-[#77796f] transition hover:bg-white/70 hover:text-[#465a40] sm:gap-2 sm:px-3 sm:text-xs"><ArrowLeft size={15}/> <span>QUIT</span></button><div className="min-w-0 text-center"><div className="text-[8px] font-black tracking-[.16em] text-[#8a897e] sm:text-[9px] sm:tracking-[.2em]">ROUND</div><div className="display text-xl font-bold leading-none text-[#465a40] sm:text-2xl">{String(index + 1).padStart(2, "0")}<span className="mx-1 text-sm font-medium text-[#b0a99d]">/</span><span className="text-sm font-semibold text-[#8a897e]">10</span></div></div><BladderMeter key={index} ref={bladderRef} active={screen === "game"} onTimeout={handleTimeout} burst={false}/></div></div>
+            <div className="game-hud sticky top-0 z-40 -mx-5 mb-5 px-5 py-3 sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12"><div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 sm:gap-4"><button onClick={restart} aria-label="Quit round" className="inline-flex items-center gap-1.5 rounded-xl px-2 py-2 text-[10px] font-extrabold tracking-[.08em] text-[#77796f] transition hover:bg-white/70 hover:text-[#465a40] sm:gap-2 sm:px-3 sm:text-xs"><ArrowLeft size={15}/> <span>QUIT</span></button><div className="min-w-0 text-center"><div className="text-[8px] font-black tracking-[.16em] text-[#8a897e] sm:text-[9px] sm:tracking-[.2em]">ROUND</div><div className="display text-xl font-bold leading-none text-[#465a40] sm:text-2xl">{String(index + 1).padStart(2, "0")}<span className="mx-1 text-sm font-medium text-[#b0a99d]">/</span><span className="text-sm font-semibold text-[#8a897e]">10</span></div></div><BladderMeter key={index} ref={bladderRef} active={screen === "game" && !decisionLocked} onTimeout={handleTimeout} burst={false}/></div></div>
             <div className="mb-8 h-1.5 overflow-hidden rounded-full bg-[#e3ddcf]"><motion.div className="h-full rounded-full bg-[#a4c53e] shadow-none" animate={{ width: `${(index / scenarios.length) * 100}%` }} transition={{ duration: .45 }}/></div>
             <div className="mx-auto max-w-[900px]">
               <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
@@ -633,10 +644,10 @@ export default function Home() {
                 <span className="rounded-full border border-[#d9d2c4] bg-white/80 px-2.5 py-1 text-[9px] font-black tracking-[.14em] text-[#77796f]">{scenario.difficulty}</span>
               </div>
               <div className="mb-3"><ScenarioClues scenarioId={scenario.id}/></div>
-              <InteractiveRestroom key={`${scenario.id}-${roomSeed}`} scenario={scenario} seed={roomSeed + index * 7919} roundIndex={index} selected={selected} onSelect={handleSpotSelect}/>
+              <InteractiveRestroom key={`${scenario.id}-${roomSeed}`} scenario={scenario} seed={roomSeed + index * 7919} roundIndex={index} selected={selected} onSelect={handleSpotSelect} onLockDecision={handleLockDecision}/>
               <div className="mt-4 flex items-center justify-center gap-2 text-[10px] font-black tracking-[.14em] text-[#526b24]">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-[#a4c53e]"/>
-                {`TAP A VACANT URINAL — THAT'S YOUR ANSWER`}
+                {`PICK A SPOT. OCCUPIED? WAIT YOUR TURN.`}
               </div>
             </div>
           </motion.section>}
