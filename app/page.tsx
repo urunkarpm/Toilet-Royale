@@ -2,7 +2,7 @@
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Droplets, Gauge, History, RotateCcw, Share2, Sparkles, Trophy } from "lucide-react";
+import { ArrowLeft, ArrowRight, Baby, BriefcaseBusiness, ChartNoAxesCombined, Clock3, Coffee, Dumbbell, Droplets, Eye, Ghost, Gauge, History, Lightbulb, Megaphone, MessageCircle, Moon, Music2, Plane, RotateCcw, ScanFace, Share2, Sparkles, Timer, Trophy, Users, type LucideIcon } from "lucide-react";
 import { scenarios, type Scenario, type StatKey } from "@/data/scenarios";
 import { calculateOverall, calculateStats, calculateTimingStats, DECISION_WINDOW_MS, getArchetype, statLabels, type Answer, type Stats, type TimingStats } from "@/lib/game";
 
@@ -10,21 +10,21 @@ type Screen = "home" | "game" | "result";
 type SavedResult = { score: number; archetype: string; date: string; stats: Stats; timing?: TimingStats };
 
 function SceneArt({ scene, className = "" }: { scene: Scenario["scene"]; className?: string }) {
-  const accent = scene === "office" || scene === "cafe" ? "#D7F36A" : scene === "club" || scene === "concert" ? "#B7A4FF" : "#F4B77D";
+  const accent = scene === "office" || scene === "cafe" ? "#6d8060" : scene === "club" || scene === "concert" ? "#a86d68" : "#b38a59";
   const people = scene === "wedding" ? ["#E5A05D", "#7894A4", "#B8A0CE"] : scene === "office" ? ["#738B76", "#D6A078"] : ["#7894A4", "#D6A078", "#8E9A75"];
   return (
     <svg className={className} viewBox="0 0 680 360" role="img" aria-label="Illustrated restroom scene" xmlns="http://www.w3.org/2000/svg">
-      <rect width="680" height="360" rx="24" fill="#e8e1d3"/>
-      <path d="M0 275H680V360H0z" fill="#d2c9b8"/>
-      <path d="M0 90H680" stroke="#c9c0b1" strokeWidth="3"/>
-      {[35, 205, 375, 545].map((x) => <path key={x} d={`M${x} 0V275`} stroke="#d8d0c2" strokeWidth="2"/>)}
-      <rect x="42" y="30" width="180" height="12" rx="6" fill="#d1c8b8"/>
+      <rect width="680" height="360" rx="24" fill="#eee9df"/>
+      <path d="M0 275H680V360H0z" fill="#dcd5c8"/>
+      <path d="M0 90H680" stroke="#d4ccbe" strokeWidth="3"/>
+      {[35, 205, 375, 545].map((x) => <path key={x} d={`M${x} 0V275`} stroke="#d8d1c5" strokeWidth="2"/>)}
+      <rect x="42" y="30" width="180" height="12" rx="6" fill="#d4ccbe"/>
       <rect x="470" y="28" width="160" height="14" rx="7" fill="#d1c8b8"/>
-      <rect x="250" y="36" width="178" height="96" rx="10" fill="#e3dccf" stroke="#d7f36a" strokeWidth="2"/>
-      <rect x="263" y="49" width="152" height="70" rx="5" fill="#d5e0da"/>
-      <text x="339" y="79" textAnchor="middle" fill="#d7f36a" fontSize="11" fontWeight="900" letterSpacing="2">NO SMALL</text>
-      <text x="339" y="99" textAnchor="middle" fill="#ff80bd" fontSize="15" fontWeight="900" letterSpacing="2">TALK.</text>
-      <rect x="270" y="143" width="138" height="9" rx="4" fill="#b6aa98"/>
+      <rect x="250" y="36" width="178" height="96" rx="10" fill="#f9f6ef" stroke="#b8afa1" strokeWidth="2"/>
+      <rect x="263" y="49" width="152" height="70" rx="5" fill="#e2e9e3"/>
+      <text x="339" y="79" textAnchor="middle" fill="#607451" fontSize="11" fontWeight="900" letterSpacing="2">NO SMALL</text>
+      <text x="339" y="99" textAnchor="middle" fill="#a96560" fontSize="15" fontWeight="900" letterSpacing="2">TALK.</text>
+      <rect x="270" y="143" width="138" height="9" rx="4" fill="#c9c0b2"/>
       {people.map((color, i) => {
         const x = 120 + i * 180;
         return <g key={i} transform={`translate(${x} 0)`}>
@@ -37,7 +37,7 @@ function SceneArt({ scene, className = "" }: { scene: Scenario["scene"]; classNa
         </g>;
       })}
       <rect x="512" y="176" width="112" height="91" rx="12" fill={accent} opacity=".9"/>
-      <rect x="528" y="190" width="80" height="62" rx="7" fill="#e3ddcf"/>
+      <rect x="528" y="190" width="80" height="62" rx="7" fill="#f9f6ef"/>
       <path d="M543 222H593" stroke="#71817a" strokeWidth="5" strokeLinecap="round"/>
       <path d="M561 205V239" stroke="#C7BBA8" strokeWidth="5" strokeLinecap="round"/>
       <circle cx="590" cy="145" r="25" fill="#f7f3ea" stroke="#c9c0b1" strokeWidth="3"/>
@@ -101,12 +101,14 @@ function createRestroomLayout(scenario: Scenario, seed: number) {
     concert: { names: ["FRONT-ROW FAN", "THE ROADIE", "MERCH QUEUE LEGEND"], minimum: 1 },
     "final-boss": { names: ["YOUR NEIGHBOUR", "GYM TRAINER", "THE LEG-DAY GUY"], minimum: 2 },
   };
-  const palette = [
-    { wall: "#e3ddcf", floor: "#cfc5b4", grid: "#d1c8b8", neon: "#71851f", hot: "#ad4f78", water: "#347f88" },
-    { wall: "#e8e1ee", floor: "#dcd2e4", grid: "#d4c8e2", neon: "#8762a8", hot: "#b45d84", water: "#3d8c9b" },
-    { wall: "#d5e0da", floor: "#d7e8e5", grid: "#c4d9d7", neon: "#287c70", hot: "#ad7442", water: "#3c8e9d" },
-    { wall: "#e9d9ca", floor: "#e3d6c8", grid: "#e0cfbe", neon: "#9a701d", hot: "#b55d74", water: "#3b8990" },
-  ][Math.floor(random() * 4)];
+  const palette = {
+    wall: "#e9e5dc",
+    floor: "#d9d2c5",
+    grid: "#d1cabd",
+    neon: "#607451",
+    hot: "#a96560",
+    water: "#6d9290",
+  };
   const signLines = [
     ["YOUR DIGNITY", "DIED IN HERE."],
     ["NO WITNESSES.", "NO PROMISES."],
@@ -119,8 +121,8 @@ function createRestroomLayout(scenario: Scenario, seed: number) {
   const castConfig = cast[scenario.id] ?? { names: ["MYSTERY GUY", "REGULAR GUY"], minimum: 1 };
   const peopleCount = castConfig.minimum + Math.floor(random() * (castConfig.names.length - castConfig.minimum + 1));
   const namePool = shuffled(castConfig.names, random).slice(0, peopleCount);
-  const shirts = ["#7c9181", "#b68b70", "#7e83a9", "#bd9b54", "#568d95", "#a66f83", "#768cbd"];
-  const pants = ["#d8dbe2", "#4b4c55", "#d4ded3", "#554338", "#dcd9e6"];
+  const shirts = ["#748776", "#b47e70", "#8b9277", "#7d9098", "#9d7880", "#ad9566"];
+  const pants = ["#4d514c", "#5c5148", "#4d5860", "#62594f", "#4a5146"];
   const skins = ["#b77f5e", "#d29a72", "#98694f", "#e0ad84", "#a87459"];
   const hair = ["#24211f", "#463329", "#17191b", "#6d5542", "#292c3f"];
   const accessories: RestroomPerson["accessory"][] = ["glasses", "cap", "phone", "none", "none"];
@@ -158,7 +160,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
   const { slots, palette, signLines, props } = layout;
 
   return (
-    <div className="overflow-hidden rounded-[26px] border border-[#d9d2c4] bg-[#e8e1d3] p-2 shadow-card sm:p-3">
+    <div className="overflow-hidden rounded-[28px] border border-[#e1d9cb] bg-[#fffdf8] p-2.5 shadow-[0_18px_48px_rgba(67,58,42,.10)] sm:p-3">
       <svg viewBox="0 0 720 470" className="block h-auto w-full rounded-[20px]" role="group" aria-label={`Dynamic restroom with ${layout.totalFixtures} fixtures and ${layout.peopleCount} people. Click a vacant fixture to choose your spot.`} xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="restroom-wall" x1="0" y1="0" x2="0" y2="1"><stop stopColor={palette.wall}/><stop offset="1" stopColor={palette.floor}/></linearGradient>
@@ -166,20 +168,20 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
           <filter id="selected-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
         </defs>
         <rect width="720" height="470" rx="22" fill="url(#restroom-wall)"/>
-        <path d="M0 0H720V82H0z" fill="#cfc5b4" opacity=".56"/>
+        <path d="M0 0H720V82H0z" fill="#f7f4ed" opacity=".58"/>
         {Array.from({ length: 8 }, (_, i) => <path key={i} d={`M${i * 104 - 18} 0V370`} stroke={palette.grid} strokeWidth="2" opacity=".72"/>)}
         {Array.from({ length: 4 }, (_, i) => <path key={i} d={`M0 ${92 + i * 68}H720`} stroke={palette.grid} strokeWidth="1.5" opacity=".44"/>)}
         <path d="M0 370H720V470H0z" fill={palette.floor}/>
         <path d="M0 376H720" stroke={palette.grid} strokeWidth="4"/>
         {Array.from({ length: 5 }, (_, i) => <path key={i} d={`M${48 + i * 145} 390l-24 80m94-80 24 80`} stroke={palette.grid} strokeWidth="2" opacity=".58"/>)}
-        <rect x="24" y="18" width="672" height="43" rx="12" fill="#39443b" stroke={palette.neon} strokeOpacity=".62" strokeWidth="1.5"/>
-        <path d="M42 18H678" stroke={palette.neon} strokeWidth="2" opacity=".85"/>
-        <text x="360" y="45" textAnchor="middle" fill={palette.neon} fontSize="12" fontWeight="900" letterSpacing="3">THE LINEUP OF POOR DECISIONS</text>
+        <rect x="24" y="18" width="672" height="43" rx="12" fill="#5b7050" stroke="#718466" strokeWidth="1.2"/>
+        <path d="M42 18H678" stroke="#a8b79d" strokeWidth="1.5" opacity=".7"/>
+        <text x="360" y="45" textAnchor="middle" fill="#fffdf7" fontSize="11" fontWeight="800" letterSpacing="2">THE LINEUP OF POOR DECISIONS</text>
 
         <g transform="translate(360 112)" opacity=".96">
-          <path d="M-88 -22l176 0 0 45 -176 0z" fill="#39443b" stroke={palette.hot} strokeWidth="2" transform="rotate(-2)"/>
-          <text x="0" y="-3" textAnchor="middle" fill={palette.hot} fontSize="10" fontWeight="900" letterSpacing="1.5">{signLines[0]}</text>
-          <text x="0" y="12" textAnchor="middle" fill={palette.neon} fontSize="10" fontWeight="900" letterSpacing="1.4">{signLines[1]}</text>
+          <path d="M-88 -22l176 0 0 45 -176 0z" fill="#fbf8f1" stroke={palette.hot} strokeWidth="1.5" transform="rotate(-2)"/>
+          <text x="0" y="-3" textAnchor="middle" fill="#9a5f59" fontSize="9.5" fontWeight="800" letterSpacing="1">{signLines[0]}</text>
+          <text x="0" y="12" textAnchor="middle" fill="#607451" fontSize="9.5" fontWeight="800" letterSpacing="1">{signLines[1]}</text>
         </g>
 
         {props === "mirror" && <g transform="translate(48 112)"><rect width="92" height="60" rx="6" fill="#ded6c7" stroke={palette.neon} strokeOpacity=".5" strokeWidth="2"/><rect x="8" y="8" width="76" height="44" rx="4" fill="#d5e0da"/><path d="M8 39Q36 22 84 39" fill="none" stroke="#9ee1df" strokeWidth="2" opacity=".5"/></g>}
@@ -207,9 +209,9 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
                 <path d="M-6 185q6 5 12 0" fill="none" stroke="#5b342b" strokeWidth="1.5" strokeLinecap="round"/>
               </g>
               <path className="pee-stream" d="M0 272q-7 10 0 24" fill="none" stroke={palette.water} strokeWidth="3.5" strokeLinecap="round" style={{ animationDelay: person.delay }}/>
-              <rect x="-45" y="140" width="90" height="17" rx="8.5" fill="#39443b" stroke={palette.neon} strokeOpacity=".6"/>
-              <text x="0" y="152" textAnchor="middle" fill="#fff" fontSize="6.6" fontWeight="900" letterSpacing=".35">{person.name}</text>
-              <g opacity=".9"><path d="M-41 132q-4-9 6-12h74q10 3 6 12l-4 4h-78z" fill="#39443b" stroke={palette.hot} strokeWidth="1"/><text x="0" y="132" textAnchor="middle" fill={palette.hot} fontSize="5.7" fontWeight="900">{person.phrase}</text></g>
+              <rect x="-45" y="140" width="90" height="17" rx="8.5" fill="#53694a" stroke="#899b7a" strokeOpacity=".75"/>
+              <text x="0" y="152" textAnchor="middle" fill="#fffdf7" fontSize="7" fontWeight="800" letterSpacing=".35">{person.name}</text>
+              <g opacity=".9"><path d="M-41 132q-4-9 6-12h74q10 3 6 12l-4 4h-78z" fill="#fffaf4" stroke={palette.hot} strokeWidth="1"/><text x="0" y="132" textAnchor="middle" fill="#965a55" fontSize="6.2" fontWeight="800">{person.phrase}</text></g>
             </g>
           );
         })}
@@ -221,13 +223,13 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
           const occupied = !!slot.person;
           return (
             <g key={`fixture-${slot.physicalNumber}`}>
-              <rect x={x-32} y="284" width="64" height="16" rx="8" fill={occupied ? "#f3dce7" : "#edf4d9"} stroke={occupied ? palette.hot : palette.neon} strokeWidth="1.1"/>
-              <text x={x} y="295" textAnchor="middle" fill={occupied ? "#9d355f" : "#657d1d"} fontSize="6.7" fontWeight="900" letterSpacing=".4">{occupied ? "OCCUPIED" : "YOUR SPOT"}</text>
+              <rect x={x-32} y="284" width="64" height="16" rx="8" fill={occupied ? "#f2e3df" : "#e7ede2"} stroke={occupied ? palette.hot : palette.neon} strokeWidth="1.1"/>
+              <text x={x} y="295" textAnchor="middle" fill={occupied ? "#965a55" : "#526a47"} fontSize="7.2" fontWeight="800" letterSpacing=".4">{occupied ? "OCCUPIED" : "YOUR SPOT"}</text>
               <ellipse cx={x} cy="423" rx="25" ry="6" fill="#000" opacity=".24"/>
-              <g filter={active ? "url(#selected-glow)" : undefined}>
+              <g>
                 <path
                   d={`M${x-24} 306h48l-4 17q-1 5-6 7v57q0 18-14 18t-14-18v-57q-5-2-6-7z`}
-                  fill={active ? "#eff7d0" : "url(#porcelain)"} stroke={active ? palette.neon : "#74817b"} strokeWidth={active ? "4.5" : "2.5"}
+                  fill={active ? "#edf2e8" : "url(#porcelain)"} stroke={active ? "#536b49" : "#9aa49a"} strokeWidth={active ? "4" : "2"}
                   className={choice ? "urinal-target" : ""} role={choice ? "button" : undefined} tabIndex={choice ? 0 : -1} focusable={choice ? "true" : "false"} aria-label={choice ? `Choose spot ${slot.physicalNumber}: ${choice.label}` : `Occupied by ${slot.person?.name}`} aria-pressed={choice ? active : undefined}
                   onClick={choice ? () => onSelect(choice.id) : undefined}
                   onKeyDown={choice ? (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelect(choice.id); } } : undefined}
@@ -235,13 +237,13 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
                 >
                   {choice && <title>{choice.label}</title>}
                 </path>
-                <path d={`M${x-14} 329h28v49q0 10-14 10t-14-10z`} fill={active ? "#dcebb0" : "#c9d5d0"} opacity=".92" pointerEvents="none"/>
+                <path d={`M${x-14} 329h28v49q0 10-14 10t-14-10z`} fill={active ? "#dce8d5" : "#d6e0dc"} opacity=".92" pointerEvents="none"/>
                 <path d={`M${x-11} 344h22`} stroke="#788f89" strokeWidth="3" strokeLinecap="round" pointerEvents="none"/>
                 <path d={`M${x-7} 397v8m14-8v8`} stroke="#74817b" strokeWidth="3.5" strokeLinecap="round" pointerEvents="none"/>
               </g>
               <circle cx={x} cy="306" r="10" fill={active ? palette.neon : "#d2c9b8"} stroke={active ? palette.neon : "#65716d"} strokeWidth="1.2" pointerEvents="none"/>
               <text x={x} y="309.5" textAnchor="middle" fill="#10150c" fontSize="8.5" fontWeight="900" pointerEvents="none">{slot.physicalNumber}</text>
-              {choice && <text x={x} y="447" textAnchor="middle" fill={active ? palette.neon : "#55584f"} fontSize="8.2" fontWeight="900" pointerEvents="none">{choice.label.length > 19 ? `${choice.label.slice(0, 17)}…` : choice.label}</text>}
+              {choice && <text x={x} y="447" textAnchor="middle" fill={active ? "#526b48" : "#4c5148"} fontSize="9" fontWeight="800" pointerEvents="none">{choice.label.length > 19 ? `${choice.label.slice(0, 17)}…` : choice.label}</text>}
             </g>
           );
         })}
@@ -249,7 +251,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
       </svg>
       <div className="flex items-center justify-between gap-3 border-t border-[#d2c9b8] px-3 py-3">
         <span className="text-[9px] font-black tracking-[.12em] text-[#77796f]">{layout.totalFixtures} SPOTS · {layout.peopleCount} OCCUPIED</span>
-        <span className="text-[9px] font-black tracking-[.12em] text-[#657d1d]">{selected ? "SPOT CLAIMED" : "TAP AN EMPTY URINAL"}</span>
+        <span className="text-[10px] font-extrabold tracking-[.1em] text-[#536b49]">{selected ? "SPOT CLAIMED" : "TAP AN EMPTY URINAL"}</span>
       </div>
     </div>
   );
@@ -259,30 +261,69 @@ function formatDecisionTime(ms: number): string {
   return `${(Math.max(0, ms) / 1000).toFixed(1)}s`;
 }
 
-const scenarioClues: Record<string, [string, string]> = {
-  "office-politics": ["💼  BOSS INSIDE", "📉  REVIEW DAY"],
-  "mall-urinal": ["🧒  KID WATCHING", "🎙️  LIVE COMMENTARY"],
-  airport: ["✈️  GATE 27", "⏱️  11 MIN WALK"],
-  wedding: ["👨‍👩‍👧‍👦  BOTH FAMILIES", "👀  DAD SPOTTED YOU"],
-  stadium: ["🏟️  HALF-TIME", "⏳  4 MIN LEFT"],
-  nightclub: ["👻  EX SPOTTED", "💬  WANTS TO TALK"],
-  "petrol-pump": ["🌙  2 AM STOP", "💡  ONE LIGHT LEFT"],
-  cafe: ["☕  FIRST DATE", "🫣  FRIEND KNOWS"],
-  concert: ["🎸  ENCORE NOW", "🚶  QUEUE FROM HELL"],
-  "final-boss": ["🏋️  TRAINER HERE", "🦵  LEG DAY TOMORROW"],
+type ScenarioCue = { Icon: LucideIcon; eyebrow: string; title: string };
+const scenarioClues: Record<string, [ScenarioCue, ScenarioCue]> = {
+  "office-politics": [
+    { Icon: BriefcaseBusiness, eyebrow: "THE BOSS", title: "One urinal away" },
+    { Icon: ChartNoAxesCombined, eyebrow: "TODAY'S AGENDA", title: "Performance review" },
+  ],
+  "mall-urinal": [
+    { Icon: Baby, eyebrow: "FRONT ROW", title: "A child is watching" },
+    { Icon: Megaphone, eyebrow: "LIVE AUDIO", title: "Play-by-play commentary" },
+  ],
+  airport: [
+    { Icon: Plane, eyebrow: "GATE 27", title: "Boarding called" },
+    { Icon: Clock3, eyebrow: "COUNTDOWN", title: "11 minutes away" },
+  ],
+  wedding: [
+    { Icon: Users, eyebrow: "BOTH FAMILIES", title: "Everyone knows you" },
+    { Icon: Eye, eyebrow: "EYE CONTACT", title: "Bride's dad spotted you" },
+  ],
+  stadium: [
+    { Icon: Trophy, eyebrow: "HALF-TIME", title: "Crowd rush" },
+    { Icon: Timer, eyebrow: "KICK-OFF", title: "4 minutes left" },
+  ],
+  nightclub: [
+    { Icon: Ghost, eyebrow: "UNFINISHED BUSINESS", title: "Your ex is here" },
+    { Icon: MessageCircle, eyebrow: "OPENING LINE", title: "Wants to catch up" },
+  ],
+  "petrol-pump": [
+    { Icon: Moon, eyebrow: "02:00 AM", title: "Highway pit stop" },
+    { Icon: Lightbulb, eyebrow: "FACILITIES", title: "One light still works" },
+  ],
+  cafe: [
+    { Icon: Coffee, eyebrow: "FIRST DATE", title: "You left the table" },
+    { Icon: ScanFace, eyebrow: "RECOGNISED", title: "Their friend knows you" },
+  ],
+  concert: [
+    { Icon: Music2, eyebrow: "ENCORE", title: "Your favourite song" },
+    { Icon: Timer, eyebrow: "THE QUEUE", title: "Nobody is moving" },
+  ],
+  "final-boss": [
+    { Icon: Dumbbell, eyebrow: "GYM TRAINER", title: "Leg day tomorrow" },
+    { Icon: Users, eyebrow: "NEIGHBOUR", title: "Witness to everything" },
+  ],
 };
 
 function ScenarioClues({ scenarioId }: { scenarioId: string }) {
-  const clues = scenarioClues[scenarioId] ?? ["🚻  PUBLIC RESTROOM", "💀  BAD OPTIONS"];
+  const clues = scenarioClues[scenarioId] ?? [
+    { Icon: Droplets, eyebrow: "PUBLIC RESTROOM", title: "Choose your spot" },
+    { Icon: Eye, eyebrow: "SOCIAL PRESSURE", title: "Everyone is watching" },
+  ];
+
   return (
-    <div className="flex flex-wrap gap-2" aria-label="Scenario visual cues">
-      {clues.map((clue) => {
-        const [symbol, ...words] = clue.split("  ");
-        return <div key={clue} className="flex min-w-[142px] flex-1 items-center gap-2.5 rounded-2xl border border-[#ded7c9] bg-white/80 px-3 py-2.5 shadow-sm">
-          <span className="text-2xl leading-none" aria-hidden="true">{symbol}</span>
-          <span className="text-[9px] font-black leading-tight tracking-[.1em] text-[#41443b]">{words.join(" ")}</span>
-        </div>;
-      })}
+    <div className="grid grid-cols-2 gap-2.5 sm:gap-3" aria-label="Scenario visual cues">
+      {clues.map(({ Icon, eyebrow, title }) => (
+        <div key={eyebrow} className="flex min-h-[76px] items-center gap-3 rounded-2xl border border-[#e5ded1] bg-[#fffdf8] px-3 py-3 shadow-[0_4px_14px_rgba(67,58,42,.045)] sm:gap-3.5 sm:px-4">
+          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-[#edf0e8] text-[#5b7050] sm:h-12 sm:w-12">
+            <Icon size={22} strokeWidth={1.8}/>
+          </div>
+          <div className="min-w-0">
+            <div className="text-[8px] font-extrabold tracking-[.16em] text-[#8a897e]">{eyebrow}</div>
+            <div className="mt-1 text-[12px] font-bold leading-tight text-[#383d34] sm:text-[13px]">{title}</div>
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
@@ -325,7 +366,7 @@ function BladderMeter({ elapsedMs, burst = false }: { elapsedMs: number; burst?:
 }
 
 function Logo() {
-  return <div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-[#d7f36a] text-[#171914]"><Droplets size={22} strokeWidth={2.6}/></div><div><div className="display text-xl font-bold leading-none">TOILET ROYALE</div><div className="mt-1 text-[9px] font-bold tracking-[.24em] text-[#77796f]">THE LAST PLACE YOU WANT SMALL TALK</div></div></div>;
+  return <div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-[#dfe8d8] text-[#526b48]"><Droplets size={22} strokeWidth={2.6}/></div><div><div className="display text-xl font-bold leading-none">TOILET ROYALE</div><div className="mt-1 text-[9px] font-bold tracking-[.24em] text-[#77796f]">THE LAST PLACE YOU WANT SMALL TALK</div></div></div>;
 }
 
 function Meter({ label, value, color }: { label: string; value: number; color: string }) {
@@ -447,13 +488,13 @@ export default function Home() {
           {screen === "home" && <motion.section key="home" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: .35 }} className="grid flex-1 items-center gap-12 py-12 lg:grid-cols-[1.05fr_.95fr] lg:gap-16">
             <div className="max-w-[620px]">
               <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#ded7c9] bg-[#fff]/85 px-3 py-2 text-[10px] font-bold tracking-[.18em]"><Sparkles size={13}/> A QUESTIONABLE TEST OF CHARACTER</div>
-              <h1 className="display text-[clamp(4rem,10vw,8.5rem)] font-bold leading-[.82]">CHOOSE<br/><span className="text-[#8ca72d]">YOUR</span><br/>SPOT.</h1>
+              <h1 className="display text-[clamp(4rem,10vw,8.5rem)] font-bold leading-[.82]">CHOOSE<br/><span className="text-[#607451]">YOUR</span><br/>SPOT.</h1>
               <div className="mt-7 grid max-w-md grid-cols-3 gap-3">
-                {[[ "10", "ROOMS" ], [ "40", "BAD OPTIONS" ], [ "1", "FINAL VERDICT" ]].map(([value, label]) => <div key={label} className="rounded-2xl border border-[#ded7c9] bg-white/75 px-3 py-3"><div className="display text-3xl font-bold text-[#8ca72d]">{value}</div><div className="mt-1 text-[8px] font-black tracking-[.12em] text-[#77796f]">{label}</div></div>)}
+                {[[ "10", "ROOMS" ], [ "40", "BAD OPTIONS" ], [ "1", "FINAL VERDICT" ]].map(([value, label]) => <div key={label} className="rounded-2xl border border-[#ded7c9] bg-white/75 px-3 py-3"><div className="display text-3xl font-bold text-[#607451]">{value}</div><div className="mt-1 text-[8px] font-black tracking-[.12em] text-[#77796f]">{label}</div></div>)}
               </div>
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <button onClick={startGame} className="group inline-flex items-center gap-4 rounded-xl bg-[#d7f36a] px-6 py-4 text-sm font-bold text-[#171914] shadow-lg transition hover:-translate-y-1 hover:bg-[#c2e957]">START THE ROYALE <ArrowRight size={17} className="transition group-hover:translate-x-1"/></button>
-                <div className="inline-flex items-center gap-2 rounded-xl border border-[#ded7c9] bg-[#fff]/85 px-4 py-4 text-xs font-bold text-[#d7f36a]"><Droplets size={15}/> BLADDER MODE: ALWAYS ON</div>
+                <button onClick={startGame} className="group inline-flex items-center gap-4 rounded-xl bg-[#586f4d] px-6 py-4 text-sm font-bold text-[#fffdf7] shadow-[0_8px_20px_rgba(66,84,57,.18)] transition hover:-translate-y-1 hover:bg-[#465d3c]">START THE ROYALE <ArrowRight size={17} className="transition group-hover:translate-x-1"/></button>
+                <div className="inline-flex items-center gap-2 rounded-xl border border-[#ded7c9] bg-[#fff]/85 px-4 py-4 text-xs font-bold text-[#607451]"><Droplets size={15}/> BLADDER MODE: ALWAYS ON</div>
               </div>
               
             </div>
@@ -461,7 +502,7 @@ export default function Home() {
               <div className="absolute -right-3 top-4 z-10 rotate-6 rounded-lg bg-[#d7f36a] px-4 py-3 shadow-lg text-[#171914]"><div className="text-[9px] font-black tracking-[.2em]">DIGNITY LEFT THE BUILDING</div><div className="display text-2xl font-bold">YOU ARE NEXT.</div></div>
               <div className="panel-shadow overflow-hidden rounded-[28px] border border-[#d9d2c4] bg-[#e8e1d3] p-2">
                 <SceneArt scene="office" className="h-auto w-full rounded-[22px]"/>
-                <div className="flex items-center justify-between px-4 py-4"><div><div className="text-[9px] font-bold tracking-[.2em] text-[#77796f]">RESTROOM CONFESSIONAL</div><div className="display mt-1 text-2xl font-bold">THE ROOM IS FULL. SO IS YOUR REGRET.</div></div><div className="grid h-12 w-12 place-items-center rounded-full bg-[#d7f36a] text-[#171914]"><Gauge size={22}/></div></div>
+                <div className="flex items-center justify-between px-4 py-4"><div><div className="text-[9px] font-bold tracking-[.2em] text-[#77796f]">RESTROOM CONFESSIONAL</div><div className="display mt-1 text-2xl font-bold">THE ROOM IS FULL. SO IS YOUR REGRET.</div></div><div className="grid h-12 w-12 place-items-center rounded-full bg-[#dfe8d8] text-[#526b48]"><Gauge size={22}/></div></div>
               </div>
               <div className="absolute -bottom-6 -left-5 rounded-xl border border-[#c9c0b1] bg-[#fff] px-4 py-3 shadow-xl"><div className="text-[9px] font-bold tracking-[.16em] text-[#77796f]">YOUR FINAL VERDICT</div><div className="display text-lg font-bold">RESTROOM ROYALTY?</div></div>
             </div>
@@ -469,11 +510,11 @@ export default function Home() {
 
           {screen === "game" && <motion.section key="game" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} className="mx-auto w-full max-w-[980px] flex-1 py-8">
             <div className="mb-7 flex flex-wrap items-center justify-between gap-3"><button onClick={restart} className="inline-flex items-center gap-2 text-xs font-bold text-[#77796f] hover:text-[#171914]"><ArrowLeft size={15}/> QUIT ROUND</button><div className="text-[10px] font-black tracking-[.2em] text-[#77796f]">SCENARIO <span className="text-[#171914]">{String(index + 1).padStart(2, "0")}</span> / 10</div><BladderMeter elapsedMs={elapsedMs} burst={timedOut}/></div>
-            <div className="mb-8 h-1.5 overflow-hidden rounded-full bg-[#e3ddcf]"><motion.div className="h-full rounded-full bg-[#d7f36a] shadow-[0_0_14px_rgba(215,243,106,.6)]" animate={{ width: `${((index + (revealed ? 1 : 0)) / scenarios.length) * 100}%` }} transition={{ duration: .45 }}/></div>
+            <div className="mb-8 h-1.5 overflow-hidden rounded-full bg-[#e3ddcf]"><motion.div className="h-full rounded-full bg-[#d7f36a] shadow-none" animate={{ width: `${((index + (revealed ? 1 : 0)) / scenarios.length) * 100}%` }} transition={{ duration: .45 }}/></div>
             <div className="mx-auto max-w-[900px]">
               <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <div className="mb-1 text-[9px] font-black tracking-[.2em] text-[#8ca72d]">ROUND {String(index + 1).padStart(2, "0")} / {scenario.category}</div>
+                  <div className="mb-1 text-[9px] font-black tracking-[.2em] text-[#607451]">ROUND {String(index + 1).padStart(2, "0")} / {scenario.category}</div>
                   <h2 className="display text-2xl font-bold leading-none sm:text-3xl">{scenario.title}</h2>
                 </div>
                 <span className="rounded-full border border-[#d9d2c4] bg-white/80 px-2.5 py-1 text-[9px] font-black tracking-[.14em] text-[#77796f]">{scenario.difficulty}</span>
@@ -483,35 +524,35 @@ export default function Home() {
                 <InteractiveRestroom scenario={scenario} seed={roomSeed + index * 7919} selected={selected} onSelect={handleSpotSelect}/>
                 <div className="mt-4 flex items-center justify-between gap-3">
                   <span className="text-[10px] font-bold tracking-[.14em] text-[#999487]">{selected ? "SPOT SELECTED — READY?" : "CHOOSE A VACANT SPOT"}</span>
-                  <button disabled={!selected} onClick={commitChoice} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#d7f36a] px-5 py-3.5 text-xs font-bold text-[#171914] transition hover:bg-[#c2e957] disabled:cursor-not-allowed disabled:opacity-35">LOCK IT IN <ArrowRight size={15}/></button>
+                  <button disabled={!selected} onClick={commitChoice} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#586f4d] px-5 py-3.5 text-xs font-bold text-[#fffdf7] transition hover:bg-[#465d3c] disabled:cursor-not-allowed disabled:opacity-35">LOCK IT IN <ArrowRight size={15}/></button>
                 </div>
               </div> : <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border border-[#cbd99b] bg-[#edf4d9] p-5">
                 <div className="flex items-center gap-2 text-[9px] font-black tracking-[.2em] text-[#70851f]"><Sparkles size={13}/> CONSEQUENCE UNLOCKED</div>
-                <div className={`mt-3 inline-flex rounded-full px-3 py-1 text-[9px] font-black tracking-[.16em] ${timedOut ? "bg-[#f3dce7] text-[#ff9bc2]" : "bg-[#e9f2ca] text-[#d7f36a]"}`}>{timedOut ? "BLADDER BURST — TOO SLOW" : "DECISION LOCKED"}</div>
+                <div className={`mt-3 inline-flex rounded-full px-3 py-1 text-[9px] font-black tracking-[.16em] ${timedOut ? "bg-[#f3dce7] text-[#ff9bc2]" : "bg-[#e9f2ca] text-[#607451]"}`}>{timedOut ? "BLADDER BURST — TOO SLOW" : "DECISION LOCKED"}</div>
                 <h3 className="display mt-3 text-2xl font-bold">{timedOut && !currentChoice ? "THE BLADDER HAS LEFT THE CHAT." : currentChoice?.outcomeTitle ?? "Your decision is in."}</h3>
                 
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#ded7c9] bg-[#cfc5b4] px-3 py-3 text-[10px] font-black tracking-[.12em]">
                   <span className="text-[#77796f]">DECISION TIME</span>
-                  <span className="text-[#d7f36a]">{formatDecisionTime(decisionTimeMs ?? elapsedMs)}</span>
+                  <span className="text-[#607451]">{formatDecisionTime(decisionTimeMs ?? elapsedMs)}</span>
                   <span className={timedOut ? "text-[#ff80bd]" : "text-[#77796f]"}>{timedOut ? "PANIC / NO TIME LEFT" : decisionTimeMs != null && decisionTimeMs <= 9_000 ? "QUICK REFLEXES" : decisionTimeMs != null && decisionTimeMs <= 16_000 ? "MEASURED CALL" : "LAST-SECOND CALL"}</span>
                 </div>
-                {currentChoice && <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">{(Object.keys(statLabels) as StatKey[]).map((key) => <div key={key} className="rounded-lg bg-[#fff]/90 p-2.5"><div className="text-[9px] font-bold text-[#77796f]">{statLabels[key]}</div><div className={`mt-1 text-sm font-black ${currentChoice.scores[key] >= 0 ? "text-[#d7f36a]" : "text-[#ff8b83]"}`}>{currentChoice.scores[key] > 0 ? "+" : ""}{currentChoice.scores[key]}</div></div>)}</div>}
-                <button onClick={nextScenario} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#d7f36a] px-5 py-4 text-sm font-bold text-[#171914] hover:bg-[#c2e957]">{index === 9 ? "REVEAL MY VERDICT" : "NEXT SCENARIO"} <ArrowRight size={16}/></button>
+                {currentChoice && <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">{(Object.keys(statLabels) as StatKey[]).map((key) => <div key={key} className="rounded-lg bg-[#fff]/90 p-2.5"><div className="text-[9px] font-bold text-[#77796f]">{statLabels[key]}</div><div className={`mt-1 text-sm font-black ${currentChoice.scores[key] >= 0 ? "text-[#607451]" : "text-[#ff8b83]"}`}>{currentChoice.scores[key] > 0 ? "+" : ""}{currentChoice.scores[key]}</div></div>)}</div>}
+                <button onClick={nextScenario} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#586f4d] px-5 py-4 text-sm font-bold text-[#fffdf7] hover:bg-[#465d3c]">{index === 9 ? "REVEAL MY VERDICT" : "NEXT SCENARIO"} <ArrowRight size={16}/></button>
               </motion.div>}
             </div>
           </motion.section>}
 
           {screen === "result" && <motion.section key="result" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mx-auto w-full max-w-[900px] flex-1 py-10">
-            <div className="text-center"><div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-[#d7f36a] text-[#171914]"><Trophy size={27}/></div><div className="text-[10px] font-black tracking-[.25em] text-[#77796f]">THE ROYALE RESULTS ARE IN</div><h1 className="display mt-3 text-5xl font-bold sm:text-7xl">YOUR DIGNITY.<br/><span className="text-[#8ca72d]">OUR VERDICT.</span></h1></div>
+            <div className="text-center"><div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-[#dfe8d8] text-[#526b48]"><Trophy size={27}/></div><div className="text-[10px] font-black tracking-[.25em] text-[#77796f]">THE ROYALE RESULTS ARE IN</div><h1 className="display mt-3 text-5xl font-bold sm:text-7xl">YOUR DIGNITY.<br/><span className="text-[#607451]">OUR VERDICT.</span></h1></div>
             <div className="panel-shadow mx-auto mt-9 max-w-[700px] overflow-hidden rounded-[26px] border border-[#d9d2c4] bg-[#fff]/90">
-              <div className="bg-[#171914] px-6 py-8 text-center text-white sm:px-10"><div className="text-[9px] font-black tracking-[.25em] text-[#d7f36a]">YOUR RESTROOM PERSONA</div><div className="display mt-3 text-4xl font-bold sm:text-5xl">{archetype.name}</div><div className="mt-7 flex items-end justify-center gap-2"><span className="display text-7xl font-bold text-[#d7f36a]">{overall}</span><span className="mb-2 text-sm font-bold text-white/50">/ 100</span></div><div className="mt-5 inline-flex rounded-full border border-white/15 px-4 py-2 text-xs italic text-white/75">"{archetype.roast}"</div></div>
+              <div className="bg-[#171914] px-6 py-8 text-center text-white sm:px-10"><div className="text-[9px] font-black tracking-[.25em] text-[#607451]">YOUR RESTROOM PERSONA</div><div className="display mt-3 text-4xl font-bold sm:text-5xl">{archetype.name}</div><div className="mt-7 flex items-end justify-center gap-2"><span className="display text-7xl font-bold text-[#607451]">{overall}</span><span className="mb-2 text-sm font-bold text-white/50">/ 100</span></div><div className="mt-5 inline-flex rounded-full border border-white/15 px-4 py-2 text-xs italic text-white/75">"{archetype.roast}"</div></div>
               <div className="grid gap-6 p-6 sm:grid-cols-[1fr_auto] sm:p-9"><div><div className="mb-4 text-[10px] font-black tracking-[.2em] text-[#77796f]">YOUR STATS</div><div className="space-y-5"><Meter label="DIGNITY" value={stats.dignity} color="#d7f36a"/><Meter label="BRO CODE" value={stats.broCode} color="#54d4df"/><Meter label="SURVIVAL" value={stats.survival} color="#ffad73"/><Meter label="CONFIDENCE" value={stats.confidence} color="#c08aff"/></div></div><div className="flex min-w-[120px] items-center justify-center rounded-2xl bg-[#f0ecdf] p-5 text-center"><div><div className="text-[9px] font-black tracking-[.18em] text-[#77796f]">SURVIVED</div><div className="display mt-1 text-3xl font-bold">10 / 10</div></div></div></div>
               <div className="grid gap-3 border-t border-[#d9d2c4] p-5 sm:grid-cols-4">
-                <div className="rounded-xl bg-[#f0ecdf] p-3"><div className="text-[8px] font-black tracking-[.15em] text-[#77796f]">AVG. DECISION</div><div className="display mt-1 text-2xl font-bold text-[#d7f36a]">{formatDecisionTime(timing.averageMs)}</div></div>
+                <div className="rounded-xl bg-[#f0ecdf] p-3"><div className="text-[8px] font-black tracking-[.15em] text-[#77796f]">AVG. DECISION</div><div className="display mt-1 text-2xl font-bold text-[#607451]">{formatDecisionTime(timing.averageMs)}</div></div>
                 <div className="rounded-xl bg-[#f0ecdf] p-3"><div className="text-[8px] font-black tracking-[.15em] text-[#77796f]">FASTEST</div><div className="display mt-1 text-2xl font-bold text-[#54d4df]">{formatDecisionTime(timing.fastestMs)}</div></div>
                 <div className="rounded-xl bg-[#f0ecdf] p-3"><div className="text-[8px] font-black tracking-[.15em] text-[#77796f]">SLOWEST</div><div className="display mt-1 text-2xl font-bold text-[#ffad73]">{formatDecisionTime(timing.slowestMs)}</div></div>
                 <div className="rounded-xl bg-[#f0ecdf] p-3"><div className="text-[8px] font-black tracking-[.15em] text-[#77796f]">BLADDER BURSTS</div><div className="display mt-1 text-2xl font-bold text-[#ff80bd]">{timing.bustCount}</div></div>
-              </div><div className="flex flex-col gap-3 border-t border-[#d9d2c4] p-5 sm:flex-row"><button onClick={shareResult} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#d7f36a] px-5 py-4 text-sm font-bold text-[#171914] hover:bg-[#c2e957]"><Share2 size={16}/>{copied ? "COPIED TO CLIPBOARD" : "SHARE MY VERDICT"}</button><button onClick={restart} className="flex items-center justify-center gap-2 rounded-xl border border-[#ded7c9] px-5 py-4 text-sm font-bold hover:bg-[#f4f0e7] text-[#171914]"><RotateCcw size={16}/> PLAY AGAIN</button></div>
+              </div><div className="flex flex-col gap-3 border-t border-[#d9d2c4] p-5 sm:flex-row"><button onClick={shareResult} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#586f4d] px-5 py-4 text-sm font-bold text-[#fffdf7] hover:bg-[#465d3c]"><Share2 size={16}/>{copied ? "COPIED TO CLIPBOARD" : "SHARE MY VERDICT"}</button><button onClick={restart} className="flex items-center justify-center gap-2 rounded-xl border border-[#ded7c9] px-5 py-4 text-sm font-bold hover:bg-[#f4f0e7] text-[#171914]"><RotateCcw size={16}/> PLAY AGAIN</button></div>
             </div>
             {history.length > 0 && <div className="mx-auto mt-8 max-w-[700px]"><div className="mb-3 flex items-center gap-2 text-[10px] font-black tracking-[.2em] text-[#77796f]"><History size={14}/> RECENT VERDICTS</div><div className="space-y-2">{history.slice(0, 3).map((item, i) => <div key={item.date + i} className="flex items-center justify-between rounded-xl border border-[#ded7c9] bg-[#fff]/80 px-4 py-3 text-xs"><span className="font-bold">{item.archetype}</span><span className="tabular-nums text-[#77796f]">{item.score}/100 · {new Date(item.date).toLocaleDateString()}</span></div>)}</div></div>}
           </motion.section>}
