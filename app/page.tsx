@@ -155,14 +155,14 @@ function formatDecisionTime(ms: number): string {
   return `${(Math.max(0, ms) / 1000).toFixed(1)}s`;
 }
 
-function BladderMeter({ elapsedMs }: { elapsedMs: number }) {
+function BladderMeter({ elapsedMs, burst = false }: { elapsedMs: number; burst?: boolean }) {
   const pressure = Math.min(1, Math.max(0, elapsedMs / DECISION_WINDOW_MS));
   const fillY = 88 - pressure * 64;
-  const fillColor = pressure >= 0.86 ? "#ff4e91" : pressure >= 0.62 ? "#ffad55" : pressure >= 0.34 ? "#d7f36a" : "#64d8cb";
+  const fillColor = burst || pressure >= 0.86 ? "#ff4e91" : pressure >= 0.62 ? "#ffad55" : pressure >= 0.34 ? "#d7f36a" : "#64d8cb";
   const status = pressure >= 0.96 ? "ABOUT TO EXPLODE" : pressure >= 0.82 ? "DIGNITY IN DANGER" : pressure >= 0.62 ? "LEGS ARE SHAKING" : pressure >= 0.34 ? "GETTING DESPERATE" : "CALM. FOR NOW.";
   return (
     <div className={`flex w-full min-w-[190px] items-center gap-3 rounded-2xl border px-3 py-2.5 sm:w-auto ${pressure >= 0.82 ? "border-[#9d355f] bg-[#29131f]" : "border-[#353d43] bg-[#151b20]"}`} aria-label={`Bladder pressure ${Math.round(pressure * 100)} percent: ${status}`}>
-      <motion.svg viewBox="0 0 100 100" className="h-12 w-12 shrink-0" animate={pressure >= 0.72 ? { scale: [1, 1.06, 1], rotate: [0, -2, 2, 0] } : { scale: 1, rotate: 0 }} transition={pressure >= 0.72 ? { duration: pressure >= 0.9 ? 0.55 : 1.15, repeat: Infinity, ease: "easeInOut" } : { duration: 0.2 }}>
+      <motion.svg viewBox="0 0 100 100" className="h-12 w-12 shrink-0" animate={burst ? { scale: [1, 1.28, 0.82, 1.08], rotate: [0, -14, 12, -8, 0] } : pressure >= 0.72 ? { scale: [1, 1.06, 1], rotate: [0, -2, 2, 0] } : { scale: 1, rotate: 0 }} transition={burst ? { duration: 0.65, repeat: 2, ease: "easeOut" } : pressure >= 0.72 ? { duration: pressure >= 0.9 ? 0.55 : 1.15, repeat: Infinity, ease: "easeInOut" } : { duration: 0.2 }}>
         <defs>
           <clipPath id="bladder-fill-clip">
             <path d="M37 15 C28 6 13 15 14 35 C15 59 28 82 50 88 C72 82 85 59 86 35 C87 15 72 6 63 15 C56 23 44 23 37 15Z"/>
@@ -175,6 +175,7 @@ function BladderMeter({ elapsedMs }: { elapsedMs: number }) {
           <motion.path d={`M12 ${fillY + 3} Q30 ${fillY - 2} 50 ${fillY + 3} T88 ${fillY + 3}`} fill="none" stroke="#f4ffe1" strokeWidth="2.2" opacity={pressure > 0.08 ? 0.85 : 0}/>
           {pressure > 0.58 && <g fill="#f6ffe8" opacity=".7"><circle cx="31" cy="60" r="2"/><circle cx="69" cy="48" r="1.7"/><circle cx="55" cy="71" r="1.5"/></g>}
         </g>
+        {burst && <g stroke="#ff80bd" strokeWidth="4" strokeLinecap="round" fill="none"><path d="M12 24L3 16M9 47L1 47M18 72L10 80M88 22L97 14M91 47L99 47M82 72L90 80"/><path d="M50 91v7M29 7l-3-5M71 7l3-5"/></g>}
         <path d="M37 15 C28 6 13 15 14 35 C15 59 28 82 50 88 C72 82 85 59 86 35 C87 15 72 6 63 15 C56 23 44 23 37 15Z" fill="none" stroke="#dce5dc" strokeWidth="3"/>
       </motion.svg>
       <div className="min-w-0 flex-1">
@@ -330,7 +331,7 @@ export default function Home() {
           </motion.section>}
 
           {screen === "game" && <motion.section key="game" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} className="mx-auto w-full max-w-[980px] flex-1 py-8">
-            <div className="mb-7 flex flex-wrap items-center justify-between gap-3"><button onClick={restart} className="inline-flex items-center gap-2 text-xs font-bold text-[#a1a6ae] hover:text-[#f1f2eb]"><ArrowLeft size={15}/> QUIT ROUND</button><div className="text-[10px] font-black tracking-[.2em] text-[#a1a6ae]">SCENARIO <span className="text-[#f1f2eb]">{String(index + 1).padStart(2, "0")}</span> / 10</div><BladderMeter elapsedMs={elapsedMs}/></div>
+            <div className="mb-7 flex flex-wrap items-center justify-between gap-3"><button onClick={restart} className="inline-flex items-center gap-2 text-xs font-bold text-[#a1a6ae] hover:text-[#f1f2eb]"><ArrowLeft size={15}/> QUIT ROUND</button><div className="text-[10px] font-black tracking-[.2em] text-[#a1a6ae]">SCENARIO <span className="text-[#f1f2eb]">{String(index + 1).padStart(2, "0")}</span> / 10</div><BladderMeter elapsedMs={elapsedMs} burst={timedOut}/></div>
             <div className="mb-8 h-1.5 overflow-hidden rounded-full bg-[#252b32]"><motion.div className="h-full rounded-full bg-[#d7f36a] shadow-[0_0_14px_rgba(215,243,106,.6)]" animate={{ width: `${((index + (revealed ? 1 : 0)) / scenarios.length) * 100}%` }} transition={{ duration: .45 }}/></div>
             <div className="mx-auto max-w-[900px]">
               <div className="mb-5">
