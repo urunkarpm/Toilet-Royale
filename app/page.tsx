@@ -137,8 +137,8 @@ function createRestroomLayout(scenario: Scenario, seed: number) {
   ][Math.floor(random() * 6)];
   const props = ["mirror", "sink", "vent", "wet-floor", "pipe"][Math.floor(random() * 5)];
   const castConfig = cast[scenario.id] ?? { names: ["MYSTERY GUY", "REGULAR GUY"], minimum: 1 };
-  const peopleCount = scenario.id === "final-boss" ? 4 : castConfig.minimum + Math.floor(random() * (castConfig.names.length - castConfig.minimum + 1));
-  const namePool = shuffled(castConfig.names, random).slice(0, peopleCount);
+  const peopleCount = scenario.id === "final-boss" ? 4 : scenario.id === "office-politics" || scenario.id === "wedding" ? 3 : castConfig.minimum + Math.floor(random() * (castConfig.names.length - castConfig.minimum + 1));
+  const namePool = scenario.id === "airport" ? ["NECK-PILLOW NINJA", ...shuffled(castConfig.names.filter((name) => name !== "NECK-PILLOW NINJA"), random).slice(0, peopleCount - 1)] : shuffled(castConfig.names, random).slice(0, peopleCount);
   const shirts = ["#748776", "#b47e70", "#8b9277", "#7d9098", "#9d7880", "#ad9566"];
   const pants = ["#4d514c", "#5c5148", "#4d5860", "#62594f", "#4a5146"];
   const skins = ["#b77f5e", "#d29a72", "#98694f", "#e0ad84", "#a87459"];
