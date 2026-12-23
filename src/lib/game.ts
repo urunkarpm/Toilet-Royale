@@ -45,6 +45,12 @@ export function findChoice(scenario: Scenario, choiceId: string | null | undefin
   return scenario.choices.find((choice) => choice.id === choiceId);
 }
 
+// Decision time is captured at the click; waiting for an occupied fixture is measured separately.
+export function getEffectiveDecisionTime(answer: Answer): number {
+  const elapsed = answer.decisionTimeMs ?? 0;
+  return Math.max(0, Math.min(DECISION_WINDOW_MS, Number.isFinite(elapsed) ? elapsed : 0));
+}
+
 function getTempoAdjustment(answer: Answer, choice: Choice | undefined): Stats {
   const adjustment: Stats = { dignity: 0, broCode: 0, survival: 0, confidence: 0 };
 
@@ -59,7 +65,7 @@ function getTempoAdjustment(answer: Answer, choice: Choice | undefined): Stats {
 
   if (answer.decisionTimeMs == null) return adjustment;
 
-  const elapsed = Math.max(0, Math.min(DECISION_WINDOW_MS, answer.decisionTimeMs - (answer.waitedMs ?? 0)));
+  const elapsed = getEffectiveDecisionTime(answer);
   const tacticalQuality = choice ? choice.scores.dignity + choice.scores.survival : 0;
 
   if (elapsed <= 4_000) {
@@ -115,8 +121,8 @@ export function calculateStats(scenarios: Scenario[], answers: Answer[]): Stats 
 
 export function calculateTimingStats(answers: Answer[]): TimingStats {
   const times = answers
-    .map((answer) => answer.decisionTimeMs)
-    .filter((time): time is number => typeof time === "number" && Number.isFinite(time));
+    .map((answer) => answer.decisionTimeMs == null ? undefined : getEffectiveDecisionTime(answer))
+    .filter((time): time is number => typeof time === "number");
   if (times.length === 0) return { averageMs: 0, fastestMs: 0, slowestMs: 0, bustCount: 0 };
 
   return {
@@ -156,8 +162,8 @@ export function getHumanVerdict(scenarios: Scenario[], answers: Answer[], stats:
   const broCode = average("broCode");
   const survival = average("survival");
   const confidence = average("confidence");
-  const fast = completed.filter(({ answer }) => (answer.decisionTimeMs ?? DECISION_WINDOW_MS) <= 4_000).length;
-  const slow = completed.filter(({ answer }) => (answer.decisionTimeMs ?? 0) >= 16_000).length;
+  const fast = completed.filter(({ answer }) => getEffectiveDecisionTime(answer) <= 4_000).length;
+  const slow = completed.filter(({ answer }) => getEffectiveDecisionTime(answer) >= 16_000).length;
   const tactical = completed.filter(({ choice }) => choice.scores.dignity + choice.scores.survival >= 6).length;
   const sociallyAware = completed.filter(({ choice }) => choice.scores.broCode >= 4 || choice.scores.dignity >= 4).length;
   const questionable = completed.filter(({ choice }) => choice.scores.dignity + choice.scores.survival <= 1 && choice.scores.confidence >= 2).length;
