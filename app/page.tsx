@@ -351,7 +351,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
       </svg>
       <div className="flex items-center justify-between gap-3 border-t border-[#d2c9b8] px-3 py-3">
         <span className="text-[9px] font-black tracking-[.12em] text-[#77796f]">{layout.totalFixtures} SPOTS · {livePeople.length} OCCUPIED</span>
-        <span className="text-[10px] font-extrabold tracking-[.1em] text-[#789b16]">{walkingTo !== null ? (livePeople.some((person) => person.slotIndex === walkingTo) ? "WAITING FOR THE OCCUPANT" : "CLAIMING YOUR SPOT") : `${arrivalCount} WALK-INS EXPECTED · TAP ANY URINAL`}</span>
+        <span className="text-[10px] font-extrabold tracking-[.1em] text-[#789b16]">{walkingTo !== null ? (livePeople.some((person) => person.slotIndex === walkingTo) ? "WAITING FOR THE OCCUPANT" : "CLAIMING YOUR SPOT") : `${arrivalCount} WALK-INS EXPECTED · PICK A MARKED FIXTURE`}</span>
       </div>
     </div>
   );
