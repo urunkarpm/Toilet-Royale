@@ -122,7 +122,7 @@ function createRestroomLayout(scenario: Scenario, seed: number) {
     wall: "#e9e5dc",
     floor: "#d9d2c5",
     grid: "#d1cabd",
-    neon: "#607451",
+    neon: "#a4c53e",
     hot: "#a96560",
     water: "#6d9290",
   };
@@ -197,7 +197,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
         <g transform="translate(360 112)" opacity=".96">
           <path d="M-88 -22l176 0 0 45 -176 0z" fill="#fbf8f1" stroke={palette.hot} strokeWidth="1.5" transform="rotate(-2)"/>
           <text x="0" y="-3" textAnchor="middle" fill="#9a5f59" fontSize="9.5" fontWeight="800" letterSpacing="1">{signLines[0]}</text>
-          <text x="0" y="12" textAnchor="middle" fill="#607451" fontSize="9.5" fontWeight="800" letterSpacing="1">{signLines[1]}</text>
+          <text x="0" y="12" textAnchor="middle" fill="#a4c53e" fontSize="9.5" fontWeight="800" letterSpacing="1">{signLines[1]}</text>
         </g>
 
         {props === "mirror" && <g transform="translate(48 112)"><rect width="92" height="60" rx="6" fill="#ded6c7" stroke={palette.neon} strokeOpacity=".5" strokeWidth="2"/><rect x="8" y="8" width="76" height="44" rx="4" fill="#e2e9e3"/><path d="M8 39Q36 22 84 39" fill="none" stroke="#9ee1df" strokeWidth="2" opacity=".5"/></g>}
@@ -410,16 +410,11 @@ export default function Home() {
   const [roomSeed, setRoomSeed] = useState(0);
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
-  const [revealed, setRevealed] = useState(false);
-  const [decisionTimeMs, setDecisionTimeMs] = useState<number | null>(null);
   const bladderRef = useRef<BladderTimerHandle>(null);
   const screenHeadingRef = useRef<HTMLHeadingElement>(null);
-  const [timedOut, setTimedOut] = useState(false);
-  const selectedRef = useRef<string | null>(null);
   const [history, setHistory] = useState<SavedResult[]>([]);
   const [copied, setCopied] = useState(false);
   const scenario = scenarios[index];
-  const currentChoice = scenario.choices.find((choice) => choice.id === selected);
   const stats = useMemo(() => calculateStats(scenarios, answers), [answers]);
   const timing = useMemo(() => calculateTimingStats(answers), [answers]);
   const overall = calculateOverall(stats);
@@ -457,10 +452,6 @@ export default function Home() {
     const nextAnswers = [...answers.filter((item) => item.scenarioId !== scenario.id), answer];
     setAnswers(nextAnswers);
     setSelected(null);
-    selectedRef.current = null;
-    setDecisionTimeMs(null);
-    setTimedOut(false);
-    setRevealed(false);
     if (index === scenarios.length - 1) {
       finishGame(nextAnswers);
     } else {
@@ -471,7 +462,6 @@ export default function Home() {
   }, [answers, finishGame, index, scenario.id]);
 
   const handleTimeout = useCallback((elapsed: number) => {
-    setTimedOut(true);
     recordRound(null, elapsed, true);
   }, [recordRound]);
 
@@ -482,7 +472,7 @@ export default function Home() {
   }, [screen]);
 
   const startGame = useCallback(() => {
-    setIndex(0); setRoomSeed(Math.floor(Math.random() * 2_147_483_647)); setAnswers([]); setSelected(null); selectedRef.current = null; setRevealed(false);  setDecisionTimeMs(null); setTimedOut(false); setScreen("game");
+    setIndex(0); setRoomSeed(Math.floor(Math.random() * 2_147_483_647)); setAnswers([]); setSelected(null); roundCompletedRef.current = false; setScreen("game");
   }, []);
 
 
@@ -499,12 +489,11 @@ export default function Home() {
     if (roundCompletedRef.current) return;
     const elapsed = bladderRef.current?.getElapsed() ?? 0;
     if (elapsed >= DECISION_WINDOW_MS) { handleTimeout(DECISION_WINDOW_MS); return; }
-    selectedRef.current = choiceId;
     setSelected(choiceId);
     recordRound(choiceId, elapsed, false);
   }, [handleTimeout, recordRound]);
 
-  const restart = () => { setScreen("home"); setIndex(0); setAnswers([]); setSelected(null); selectedRef.current = null; setRevealed(false);  setDecisionTimeMs(null); setTimedOut(false); };
+  const restart = () => { setScreen("home"); setIndex(0); setAnswers([]); setSelected(null); roundCompletedRef.current = false; };
 
   return (
     <main className="relative min-h-screen overflow-x-clip bg-[#f4f0e7] text-[#171914]">
@@ -520,7 +509,7 @@ export default function Home() {
             <div className="max-w-[620px]">
               <h1 ref={screenHeadingRef} tabIndex={-1} className="display text-[clamp(4rem,10vw,8.5rem)] font-bold leading-[.82]">CHOOSE<br/><span className="text-[#789b16]">YOUR</span><br/>SPOT.</h1>
               <div className="mt-7 grid max-w-md grid-cols-3 gap-3">
-                {[[ "10", "ROOMS" ], [ "40", "BAD OPTIONS" ], [ "1", "FINAL VERDICT" ]].map(([value, label]) => <div key={label} className="rounded-2xl border border-[#ded7c9] bg-white/75 px-3 py-3"><div className="display text-3xl font-bold text-[#607451]">{value}</div><div className="mt-1 text-[8px] font-black tracking-[.12em] text-[#77796f]">{label}</div></div>)}
+                {[[ "10", "ROOMS" ], [ "40", "BAD OPTIONS" ], [ "1", "FINAL VERDICT" ]].map(([value, label]) => <div key={label} className="rounded-2xl border border-[#ded7c9] bg-white/75 px-3 py-3"><div className="display text-3xl font-bold text-[#789b16]">{value}</div><div className="mt-1 text-[8px] font-black tracking-[.12em] text-[#77796f]">{label}</div></div>)}
               </div>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <button onClick={startGame} className="group inline-flex items-center gap-4 rounded-xl bg-[#586f4d] px-6 py-4 text-sm font-bold text-[#fffdf7] shadow-[0_8px_20px_rgba(66,84,57,.18)] transition hover:-translate-y-1 hover:bg-[#465d3c]">START THE ROYALE <ArrowRight size={17} className="transition group-hover:translate-x-1"/></button>
@@ -539,8 +528,8 @@ export default function Home() {
           </motion.section>}
 
           {screen === "game" && <motion.section key="game" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} className="mx-auto w-full max-w-[980px] flex-1 py-8">
-            <div className="game-hud sticky top-0 z-40 -mx-5 mb-5 px-5 py-3 sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12"><div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 sm:gap-4"><button onClick={restart} aria-label="Quit round" className="inline-flex items-center gap-1.5 rounded-xl px-2 py-2 text-[10px] font-extrabold tracking-[.08em] text-[#77796f] transition hover:bg-white/70 hover:text-[#465a40] sm:gap-2 sm:px-3 sm:text-xs"><ArrowLeft size={15}/> <span>QUIT</span></button><div className="min-w-0 text-center"><div className="text-[8px] font-black tracking-[.16em] text-[#8a897e] sm:text-[9px] sm:tracking-[.2em]">ROUND</div><div className="display text-xl font-bold leading-none text-[#465a40] sm:text-2xl">{String(index + 1).padStart(2, "0")}<span className="mx-1 text-sm font-medium text-[#b0a99d]">/</span><span className="text-sm font-semibold text-[#8a897e]">10</span></div></div><BladderMeter key={index} ref={bladderRef} active={screen === "game"} onTimeout={handleTimeout} burst={timedOut}/></div></div>
-            <div className="mb-8 h-1.5 overflow-hidden rounded-full bg-[#e3ddcf]"><motion.div className="h-full rounded-full bg-[#a4c53e] shadow-none" animate={{ width: `${((index + (revealed ? 1 : 0)) / scenarios.length) * 100}%` }} transition={{ duration: .45 }}/></div>
+            <div className="game-hud sticky top-0 z-40 -mx-5 mb-5 px-5 py-3 sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12"><div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 sm:gap-4"><button onClick={restart} aria-label="Quit round" className="inline-flex items-center gap-1.5 rounded-xl px-2 py-2 text-[10px] font-extrabold tracking-[.08em] text-[#77796f] transition hover:bg-white/70 hover:text-[#465a40] sm:gap-2 sm:px-3 sm:text-xs"><ArrowLeft size={15}/> <span>QUIT</span></button><div className="min-w-0 text-center"><div className="text-[8px] font-black tracking-[.16em] text-[#8a897e] sm:text-[9px] sm:tracking-[.2em]">ROUND</div><div className="display text-xl font-bold leading-none text-[#465a40] sm:text-2xl">{String(index + 1).padStart(2, "0")}<span className="mx-1 text-sm font-medium text-[#b0a99d]">/</span><span className="text-sm font-semibold text-[#8a897e]">10</span></div></div><BladderMeter key={index} ref={bladderRef} active={screen === "game"} onTimeout={handleTimeout} burst={false}/></div></div>
+            <div className="mb-8 h-1.5 overflow-hidden rounded-full bg-[#e3ddcf]"><motion.div className="h-full rounded-full bg-[#a4c53e] shadow-none" animate={{ width: `${(index / scenarios.length) * 100}%` }} transition={{ duration: .45 }}/></div>
             <div className="mx-auto max-w-[900px]">
               <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
                 <div>
