@@ -47,29 +47,72 @@ function SceneArt({ scene, className = "" }: { scene: Scenario["scene"]; classNa
   );
 }
 
-function ToiletPicker({ choices, selected, onSelect }: { choices: Scenario["choices"]; selected: string | null; onSelect: (id: string) => void }) {
+function InteractiveRestroom({ choices, selected, onSelect }: { choices: Scenario["choices"]; selected: string | null; onSelect: (id: string) => void }) {
+  const positions = [78, 252, 426, 600];
   return (
-    <div className="toilet-picker grid grid-cols-2 gap-3 sm:gap-4" aria-label="Choose your toilet">
-      {choices.map((choice, index) => {
-        const active = selected === choice.id;
-        return (
-          <button key={choice.id} type="button" onClick={() => onSelect(choice.id)} aria-pressed={active}
-            className={`toilet-option group relative flex min-h-[172px] flex-col items-center justify-between overflow-hidden rounded-2xl border-2 p-3 text-center transition-all sm:min-h-[190px] sm:p-4 ${active ? "selected border-[#8ca72d] bg-[#edf4d9] shadow-[0_8px_24px_rgba(140,167,45,.18)]" : "border-[#ded7c9] bg-white/75 hover:-translate-y-1 hover:border-[#aebc7c] hover:bg-white"}`}>
-            <span className="absolute left-3 top-3 grid h-6 w-6 place-items-center rounded-full bg-[#eee9df] text-[10px] font-black text-[#77796f] group-[.selected]:bg-[#d7f36a]">{String(index + 1).padStart(2, "0")}</span>
-            <svg viewBox="0 0 120 104" className="mt-3 h-[88px] w-full max-w-[128px] sm:h-[102px]" role="img" aria-label="Toilet stall illustration">
-              <path d="M19 10h82v80H19z" fill={active ? "#dce8b8" : "#eee9df"} stroke="#c9c0b1" strokeWidth="2"/>
-              <path d="M29 19h62v55H29z" fill={active ? "#f7faed" : "#f8f4ea"} stroke="#c9c0b1" strokeWidth="2"/>
-              <path d="M42 25h36v16H42z" fill="#d5e0da" stroke="#aab8ad" strokeWidth="2"/>
-              <path d="M37 55q0-7 8-7h30q8 0 8 7v9q0 12-12 12H49Q37 76 37 64z" fill="#fff" stroke="#9ca69b" strokeWidth="2.5"/>
-              <path d="M43 55h34M48 78v6m24-6v6" stroke="#9ca69b" strokeWidth="3" strokeLinecap="round"/>
-              <path d="M24 91h72" stroke="#c9c0b1" strokeWidth="3" strokeLinecap="round"/>
-              {active && <path d="m88 18 5 5 10-11" fill="none" stroke="#78921e" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>}
-            </svg>
-            <span className="mt-2 line-clamp-2 text-sm font-extrabold leading-snug text-[#24261f] sm:text-[15px]">{choice.label}</span>
-            <span className={`mt-2 text-[9px] font-black tracking-[.18em] ${active ? "text-[#70851f]" : "text-[#9a968b"}`}>{active ? "SELECTED" : "TAP TO CHOOSE"}</span>
-          </button>
-        );
-      })}
+    <div className="overflow-hidden rounded-[26px] border border-[#d9d2c4] bg-[#e8e1d3] p-2 shadow-card sm:p-3">
+      <svg viewBox="0 0 680 440" className="block h-auto w-full rounded-[20px]" role="group" aria-label="Interactive restroom. Click one of the four urinals to choose your spot." xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="restroom-wall" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#f2ede2"/><stop offset="1" stopColor="#ded6c7"/></linearGradient>
+          <linearGradient id="porcelain" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff"/><stop offset="1" stopColor="#d8e0d9"/></linearGradient>
+          <filter id="selected-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <rect width="680" height="440" rx="22" fill="url(#restroom-wall)"/>
+        <path d="M0 0H680V74H0z" fill="#e3dccf"/>
+        {[0,170,340,510,680].map((x) => <path key={x} d={`M${x} 0V300`} stroke="#d1c8b8" strokeWidth="3"/>)}
+        <path d="M0 300H680V440H0z" fill="#cfc5b4"/>
+        <path d="M0 306H680" stroke="#b9ae9d" strokeWidth="4"/>
+        {[40,210,380,550].map((x) => <path key={x} d={`M${x} 330l-28 110M${x+90} 330l28 110`} stroke="#c2b8a8" strokeWidth="2" opacity=".65"/>)}
+        <rect x="24" y="24" width="632" height="42" rx="12" fill="#f8f4eb" opacity=".78"/>
+        <text x="340" y="51" textAnchor="middle" fill="#77796f" fontSize="12" fontWeight="800" letterSpacing="3">PICK YOUR POSITION</text>
+
+        {/* Background restroom users: fully clothed, with a playful animated water stream. */}
+        {[{x:168,shirt:"#7c9181",pants:"#454a43",delay:"0s"},{x:512,shirt:"#b68b70",pants:"#4b4c55",delay:"-.8s"}].map((person) => (
+          <g key={person.x} transform={`translate(${person.x} 0)`}>
+            <ellipse cx="0" cy="267" rx="29" ry="6" fill="#8d877b" opacity=".25"/>
+            <g className="restroom-person" style={{transformOrigin:"0px 190px",animationDelay:person.delay}}>
+              <circle cx="0" cy="112" r="17" fill="#b77f5e"/>
+              <path d="M-16 106q1-23 19-19q14 2 15 20q-13-9-34-1" fill="#3e3831"/>
+              <path d="M-20 137q-2-8 8-12h24q10 4 8 12l9 65H-29z" fill={person.shirt}/>
+              <path d="M-17 195h34l-3 65h-12l-2-44-3 44h-12z" fill={person.pants}/>
+              <path d="M-18 145l-10 42m46-42 10 42" stroke="#b77f5e" strokeWidth="8" strokeLinecap="round"/>
+              <path d="M-12 259h12m6 0h12" stroke="#383b37" strokeWidth="7" strokeLinecap="round"/>
+            </g>
+            <path className="pee-stream" d="M2 197q-10 15 0 34" fill="none" stroke="#77bfc7" strokeWidth="3.5" strokeLinecap="round" style={{animationDelay:person.delay}}/>
+            <ellipse cx="2" cy="235" rx="8" ry="3" fill="#8acbd0" opacity=".55"/>
+          </g>
+        ))}
+
+        {choices.map((choice, index) => {
+          const x = positions[index];
+          const active = selected === choice.id;
+          return (
+            <g key={choice.id} role="button" tabIndex={0} aria-label={`Choose urinal ${index + 1}: ${choice.label}`} aria-pressed={active}
+              onClick={() => onSelect(choice.id)}
+              onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelect(choice.id); } }}
+              className="urinal-target" style={{cursor:"pointer",outline:"none"}}>
+              <rect x={x-68} y="226" width="136" height="182" rx="18" fill={active ? "#d7f36a" : "#f7f3ea"} opacity={active ? ".34" : ".12"} stroke={active ? "#829d29" : "#c5bcad"} strokeWidth={active ? "3" : "1.5"} strokeDasharray={active ? "0" : "5 6"}/>
+              <g filter={active ? "url(#selected-glow)" : undefined}>
+                <path d={`M${x-30} 244h60l-5 18q-1 5-7 8v53q0 19-18 19t-18-19v-53q-6-3-7-8z`}
+                  fill={active ? "#faffeb" : "url(#porcelain)"} stroke={active ? "#78921e" : "#9da99f"} strokeWidth={active ? "4" : "3"}/>
+                <path d={`M${x-17} 269h34v48q0 10-17 10t-17-10z`} fill={active ? "#dcebb0" : "#d5e2df"} opacity=".9"/>
+                <path d={`M${x-14} 282h28`} stroke="#a9bcb8" strokeWidth="3" strokeLinecap="round"/>
+                <path d={`M${x-8} 343v9m16-9v9`} stroke="#9da99f" strokeWidth="4" strokeLinecap="round"/>
+              </g>
+              <circle cx={x} cy="238" r="12" fill={active ? "#d7f36a" : "#e5dfd3"} stroke={active ? "#78921e" : "#c5bcad"} strokeWidth="1.5"/>
+              <text x={x} y="242" textAnchor="middle" fill="#3d4431" fontSize="10" fontWeight="900">{index+1}</text>
+              <text x={x} y="382" textAnchor="middle" fill="#24261f" fontSize="11" fontWeight="800">{`SPOT ${index+1}`}</text>
+              {active && <g><rect x={x-48} y="388" width="96" height="23" rx="11" fill="#171914"/><text x={x} y="403" textAnchor="middle" fill="#d7f36a" fontSize="9" fontWeight="900" letterSpacing="1">YOUR PICK</text></g>}
+              <rect x={x-68} y="226" width="136" height="182" rx="18" fill="transparent"/>
+            </g>
+          );
+        })}
+        <text x="340" y="430" textAnchor="middle" fill="#77796f" fontSize="10" fontWeight="800" letterSpacing="2">TAP A FIXTURE TO CLAIM YOUR SPOT</text>
+      </svg>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3 text-[10px] font-bold tracking-[.12em] text-[#77796f]">
+        <span>{selected ? choices.find((choice) => choice.id === selected)?.label : "FOUR SPOTS. ONE DECISION."}</span>
+        <span className="text-[#8ca72d]">CLICK THE PORCELAIN</span>
+      </div>
     </div>
   );
 }
@@ -197,29 +240,27 @@ export default function Home() {
           {screen === "game" && <motion.section key="game" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} className="mx-auto w-full max-w-[980px] flex-1 py-8">
             <div className="mb-7 flex items-center justify-between gap-4"><button onClick={restart} className="inline-flex items-center gap-2 text-xs font-bold text-[#77796f] hover:text-[#171914]"><ArrowLeft size={15}/> QUIT ROUND</button><div className="text-[10px] font-black tracking-[.2em] text-[#77796f]">SCENARIO <span className="text-[#171914]">{String(index + 1).padStart(2, "0")}</span> / 10</div><div className="flex items-center gap-2 text-xs font-bold"><Clock3 size={14}/>{timerEnabled ? `00:${String(seconds).padStart(2, "0")}` : "NO TIMER"}</div></div>
             <div className="mb-8 h-1.5 overflow-hidden rounded-full bg-[#e3ddcf]"><motion.div className="h-full rounded-full bg-[#a4c53e]" animate={{ width: `${((index + (revealed ? 1 : 0)) / scenarios.length) * 100}%` }} transition={{ duration: .45 }}/></div>
-            <div className="grid items-start gap-6 lg:grid-cols-[.85fr_1.15fr] lg:gap-8">
-              <div className="overflow-hidden rounded-[24px] border border-[#e0d9cb] bg-[#e8e1d3] p-2 shadow-card">
-                <SceneArt scene={scenario.scene} className="h-auto w-full rounded-[18px]"/>
-                <div className="flex items-center justify-between px-3 py-3"><span className="text-[9px] font-black tracking-[.18em] text-[#77796f]">{scenario.category}</span><span className={`rounded-full px-2.5 py-1 text-[9px] font-black tracking-[.12em] ${scenario.difficulty === "MILD" ? "bg-[#d7f36a]" : scenario.difficulty === "SPICY" ? "bg-[#f3c38e]" : "bg-[#e8b1a4]"}`}>{scenario.difficulty}</span></div>
+            <div className="mx-auto max-w-[900px]">
+              <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <div className="text-[10px] font-black tracking-[.2em] text-[#8ca72d]">SCENARIO {String(index + 1).padStart(2, "0")} / {scenario.category}</div>
+                  <h2 className="display mt-2 text-3xl font-bold leading-[.98] sm:text-4xl">{scenario.title}</h2>
+                </div>
+                <p className="text-xs font-semibold text-[#77796f]">Choose by clicking the actual urinal.</p>
               </div>
-              <div>
-                <div className="text-[10px] font-black tracking-[.2em] text-[#8ca72d]">SCENARIO {String(index + 1).padStart(2, "0")}</div>
-                <h2 className="display mt-2 text-3xl font-bold leading-[.98] sm:text-4xl">{scenario.title}</h2>
-                <p className="mt-3 text-sm text-[#77796f]">Pick your spot. No overthinking. Just tap.</p>
-                {!revealed ? <div className="mt-5">
-                  <ToiletPicker choices={scenario.choices} selected={selected} onSelect={setSelected}/>
-                  <div className="mt-4 flex items-center justify-between gap-3">
-                    <span className="text-[10px] font-bold tracking-[.14em] text-[#999487]">{selected ? "YOUR SPOT IS LOCKED IN" : "CHOOSE ONE TO CONTINUE"}</span>
-                    <button disabled={!selected} onClick={commitChoice} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#171914] px-5 py-3.5 text-xs font-bold text-white transition hover:bg-[#303329] disabled:cursor-not-allowed disabled:opacity-35">LOCK IT IN <ArrowRight size={15}/></button>
-                  </div>
-                </div> : <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mt-6 rounded-2xl border border-[#cbd99b] bg-[#edf4d9] p-5">
-                  <div className="flex items-center gap-2 text-[9px] font-black tracking-[.2em] text-[#70851f]"><Sparkles size={13}/> CONSEQUENCE UNLOCKED</div>
-                  <h3 className="display mt-3 text-2xl font-bold">{currentChoice?.outcomeTitle ?? "The clock has made the choice."}</h3>
-                  <p className="mt-2 text-sm leading-6 text-[#62645b]">{currentChoice?.outcome ?? "Time ran out. Your instinct chose the fallback option. We hope it was worth it."}</p>
-                  {currentChoice && <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">{(Object.keys(statLabels) as StatKey[]).map((key) => <div key={key} className="rounded-lg bg-white/70 p-2.5"><div className="text-[9px] font-bold text-[#77796f]">{statLabels[key]}</div><div className={`mt-1 text-sm font-black ${currentChoice.scores[key] >= 0 ? "text-[#607b19]" : "text-[#b65c4a]"}`}>{currentChoice.scores[key] > 0 ? "+" : ""}{currentChoice.scores[key]}</div></div>)}</div>}
-                  <button onClick={nextScenario} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#171914] px-5 py-4 text-sm font-bold text-white hover:bg-[#303329]">{index === 9 ? "REVEAL MY VERDICT" : "NEXT SCENARIO"} <ArrowRight size={16}/></button>
-                </motion.div>}
-              </div>
+              {!revealed ? <div>
+                <InteractiveRestroom choices={scenario.choices} selected={selected} onSelect={setSelected}/>
+                <div className="mt-4 flex items-center justify-between gap-3">
+                  <span className="text-[10px] font-bold tracking-[.14em] text-[#999487]">{selected ? "SPOT SELECTED — READY?" : "PICK ONE OF THE FOUR SPOTS"}</span>
+                  <button disabled={!selected} onClick={commitChoice} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#171914] px-5 py-3.5 text-xs font-bold text-white transition hover:bg-[#303329] disabled:cursor-not-allowed disabled:opacity-35">LOCK IT IN <ArrowRight size={15}/></button>
+                </div>
+              </div> : <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border border-[#cbd99b] bg-[#edf4d9] p-5">
+                <div className="flex items-center gap-2 text-[9px] font-black tracking-[.2em] text-[#70851f]"><Sparkles size={13}/> CONSEQUENCE UNLOCKED</div>
+                <h3 className="display mt-3 text-2xl font-bold">{currentChoice?.outcomeTitle ?? "The clock has made the choice."}</h3>
+                <p className="mt-2 text-sm leading-6 text-[#62645b]">{currentChoice?.outcome ?? "Time ran out. Your instinct chose the fallback option. We hope it was worth it."}</p>
+                {currentChoice && <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">{(Object.keys(statLabels) as StatKey[]).map((key) => <div key={key} className="rounded-lg bg-white/70 p-2.5"><div className="text-[9px] font-bold text-[#77796f]">{statLabels[key]}</div><div className={`mt-1 text-sm font-black ${currentChoice.scores[key] >= 0 ? "text-[#607b19]" : "text-[#b65c4a]"}`}>{currentChoice.scores[key] > 0 ? "+" : ""}{currentChoice.scores[key]}</div></div>)}</div>}
+                <button onClick={nextScenario} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#171914] px-5 py-4 text-sm font-bold text-white hover:bg-[#303329]">{index === 9 ? "REVEAL MY VERDICT" : "NEXT SCENARIO"} <ArrowRight size={16}/></button>
+              </motion.div>}
             </div>
           </motion.section>}
 
