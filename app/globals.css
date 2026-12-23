@@ -26,3 +26,24 @@ button { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Restroom scene interaction and ambient animation */
+.urinal-target { transform-box: fill-box; transform-origin: center; transition: filter .18s ease, opacity .18s ease; }
+.urinal-target:hover { filter: drop-shadow(0 5px 5px rgba(38, 43, 29, .16)); }
+.urinal-target:focus-visible { filter: drop-shadow(0 0 5px rgba(132, 160, 42, .9)); }
+.urinal-target:active { transform: scale(.985); }
+.restroom-person { animation: restroom-sway 2.8s ease-in-out infinite; }
+.pee-stream { stroke-dasharray: 5 5; animation: stream-flow .65s linear infinite, stream-glint 1.8s ease-in-out infinite; }
+@keyframes restroom-sway {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(1.5px) rotate(.45deg); }
+}
+@keyframes stream-flow { to { stroke-dashoffset: -20; } }
+@keyframes stream-glint {
+  0%, 100% { opacity: .55; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .restroom-person, .pee-stream { animation: none !important; }
+  .urinal-target { transition: none !important; }
+}
