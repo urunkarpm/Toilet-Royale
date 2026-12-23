@@ -11,28 +11,28 @@ body {
   color: #171914;
   font-family: var(--font-body), Arial, sans-serif;
   background-image:
-    radial-gradient(ellipse at 12% 5%, rgba(215, 243, 106, .12), transparent 34rem),
-    radial-gradient(ellipse at 90% 26%, rgba(183, 164, 255, .08), transparent 30rem),
-    linear-gradient(180deg, #f8f5ed 0%, #f4f0e7 58%, #eee8dc 100%);
+    radial-gradient(ellipse at 12% 5%, rgba(112, 132, 94, .075), transparent 34rem),
+    radial-gradient(ellipse at 90% 26%, rgba(181, 137, 103, .055), transparent 30rem),
+    linear-gradient(180deg, #faf8f2 0%, #f4f1e9 58%, #eee9df 100%);
   background-attachment: scroll;
 }
 button { font: inherit; }
 button:not(:disabled) { cursor: pointer; }
 button:disabled { filter: saturate(.35); }
-::selection { background: #d7f36a; color: #171914; }
+::selection { background: #dce7d6; color: #354330; }
 
 /* Keep the scene crisp: the old full-screen turbulence texture was expensive. */
 .grain { display: none; pointer-events: none; }
 .display { font-family: var(--font-display), Arial, sans-serif; letter-spacing: -.065em; }
-.panel-shadow { box-shadow: 0 22px 70px rgba(28, 31, 23, .11); }
+.panel-shadow { box-shadow: 0 18px 48px rgba(67, 58, 42, .09); }
 .choice-button { transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease; }
 .choice-button:hover { transform: translateY(-2px); }
 .choice-button:active { transform: translateY(0) scale(.99); }
-.choice-button:focus-visible, button:focus-visible { outline: 3px solid #8ca72d; outline-offset: 3px; }
+.choice-button:focus-visible, button:focus-visible { outline: 3px solid #607451; outline-offset: 3px; }
 
 /* Restroom scene interaction and ambient animation */
 .urinal-target { transform-box: fill-box; transform-origin: center; transition: opacity .18s ease; }
-.urinal-target:hover { opacity: .88; }
+.urinal-target:hover { opacity: .94; }
 .urinal-target:focus-visible { outline: none; opacity: .9; }
 .urinal-target:active { transform: scale(.985); }
 .restroom-person { animation: restroom-sway 5s ease-in-out infinite; }
@@ -56,4 +56,16 @@ button:disabled { filter: saturate(.35); }
   }
   .restroom-person, .pee-stream { animation: none !important; }
   .urinal-target { transition: none !important; }
+}
+
+
+/* Sticky game HUD should remain readable over both the scene and page scroll. */
+.game-hud {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(244, 241, 233, .94);
+  border-bottom: 1px solid #ded8cc;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
 }
