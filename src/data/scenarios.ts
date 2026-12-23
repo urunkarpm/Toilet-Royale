@@ -78,7 +78,7 @@ export const scenarios: Scenario[] = [
       { id: "queue", label: "QUEUE", detail: "A civilised society depends on this.", outcomeTitle: "You believe in institutions.", outcome: "The queue moved at the speed of municipal paperwork. You returned for the final whistle. Even the snacks had moved on.", scores: { dignity: 4, broCode: 5, survival: 0, confidence: 1 } },
       { id: "urinal", label: "SHORT LINE", detail: "Tactical queue selection.", outcomeTitle: "The scout has done his work.", outcome: "You identified the optimal lane. A rare victory for logistics. You made it back before the referee could disappoint you.", scores: { dignity: 2, broCode: 3, survival: 4, confidence: 4 } },
       { id: "return", label: "BACK TO SEAT", detail: "Priorities. Questionable, but priorities.", outcomeTitle: "A sporting sacrifice.", outcome: "You returned to your seat. Your friend has eaten your snacks and is now explaining a decision neither of you understands.", scores: { dignity: 1, broCode: 1, survival: 2, confidence: 3 } },
-      { id: "other", label: "OTHER RESTROOM", detail: "A scenic route to personal peace.", outcomeTitle: "You have left the stadium ecosystem.", outcome: "You found a peaceful restroom outside the main concourse. You also missed the only goal of the match.", scores: { dignity: 5, broCode: 2, survival: -1, confidence: 0 } }
+      { id: "other", label: "OTHER", detail: "A scenic route to personal peace.", outcomeTitle: "You have left the stadium ecosystem.", outcome: "You found a peaceful restroom outside the main concourse. You also missed the only goal of the match.", scores: { dignity: 5, broCode: 2, survival: -1, confidence: 0 } }
     ]
   },
   {
