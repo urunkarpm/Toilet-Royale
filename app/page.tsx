@@ -4,7 +4,7 @@ import { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useMemo,
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Baby, Briefcase, BarChart3, Clock3, Coffee, Dumbbell, Droplets, Eye, Ghost, Gauge, History, Lightbulb, Megaphone, MessageCircle, Moon, Music2, Plane, RotateCcw, ScanFace, Share2, Timer, Trophy, Users, type LucideIcon } from "lucide-react";
 import { scenarios, type Scenario } from "@/data/scenarios";
-import { calculateOverall, calculateStats, calculateTimingStats, DECISION_WINDOW_MS, getArchetype, getHumanVerdict, type Answer, type Stats, type TimingStats } from "@/lib/game";
+import { calculateOverall, calculateStats, calculateTimingStats, DECISION_WINDOW_MS, getHumanVerdict, type Answer, type Stats, type TimingStats } from "@/lib/game";
 
 type Screen = "home" | "game" | "result";
 type SavedResult = { score: number; archetype: string; date: string; stats: Stats; timing?: TimingStats };
@@ -418,7 +418,6 @@ export default function Home() {
   const stats = useMemo(() => calculateStats(scenarios, answers), [answers]);
   const timing = useMemo(() => calculateTimingStats(answers), [answers]);
   const overall = calculateOverall(stats);
-  const archetype = getArchetype(overall);
   const humanVerdict = useMemo(() => getHumanVerdict(scenarios, answers, stats, timing), [answers, stats, timing]);
 
   useEffect(() => {
