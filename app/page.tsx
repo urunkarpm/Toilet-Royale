@@ -57,9 +57,9 @@ function ToiletPicker({ choices, selected, onSelect }: { choices: Scenario["choi
             className={`toilet-option group relative flex min-h-[172px] flex-col items-center justify-between overflow-hidden rounded-2xl border-2 p-3 text-center transition-all sm:min-h-[190px] sm:p-4 ${active ? "selected border-[#8ca72d] bg-[#edf4d9] shadow-[0_8px_24px_rgba(140,167,45,.18)]" : "border-[#ded7c9] bg-white/75 hover:-translate-y-1 hover:border-[#aebc7c] hover:bg-white"}`}>
             <span className="absolute left-3 top-3 grid h-6 w-6 place-items-center rounded-full bg-[#eee9df] text-[10px] font-black text-[#77796f] group-[.selected]:bg-[#d7f36a]">{String(index + 1).padStart(2, "0")}</span>
             <svg viewBox="0 0 120 104" className="mt-3 h-[88px] w-full max-w-[128px] sm:h-[102px]" role="img" aria-label="Toilet stall illustration">
-              <path d="M19 10h82v80H19z" fill={active ? "#dce8b8" : "#eee9df"} stroke="#c9c0b1" strokeWidth="2" rx="7"/>
+              <path d="M19 10h82v80H19z" fill={active ? "#dce8b8" : "#eee9df"} stroke="#c9c0b1" strokeWidth="2"/>
               <path d="M29 19h62v55H29z" fill={active ? "#f7faed" : "#f8f4ea"} stroke="#c9c0b1" strokeWidth="2"/>
-              <path d="M42 25h36v16H42z" rx="4" fill="#d5e0da" stroke="#aab8ad" strokeWidth="2"/>
+              <path d="M42 25h36v16H42z" fill="#d5e0da" stroke="#aab8ad" strokeWidth="2"/>
               <path d="M37 55q0-7 8-7h30q8 0 8 7v9q0 12-12 12H49Q37 76 37 64z" fill="#fff" stroke="#9ca69b" strokeWidth="2.5"/>
               <path d="M43 55h34M48 78v6m24-6v6" stroke="#9ca69b" strokeWidth="3" strokeLinecap="round"/>
               <path d="M24 91h72" stroke="#c9c0b1" strokeWidth="3" strokeLinecap="round"/>
