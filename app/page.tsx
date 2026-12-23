@@ -173,47 +173,95 @@ function createRestroomLayout(scenario: Scenario, seed: number) {
 }
 
 type LivePerson = { slotIndex: number; person: RestroomPerson; leavesAt: number; arriving: boolean };
-const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, roundIndex, selected, onSelect }: { scenario: Scenario; seed: number; roundIndex: number; selected: string | null; onSelect: (id: string, waitedMs?: number) => void }) {
+const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, roundIndex, selected, onSelect, onLockDecision }: { scenario: Scenario; seed: number; roundIndex: number; selected: string | null; onSelect: (id: string, decisionElapsed: number, waitedMs?: number) => void; onLockDecision: () => number | null }) {
   const layout = useMemo(() => createRestroomLayout(scenario, seed), [scenario, seed]);
   const [livePeople, setLivePeople] = useState<LivePerson[]>([]);
   const [walkingTo, setWalkingTo] = useState<number | null>(null);
   const [activeSlot, setActiveSlot] = useState<number | null>(null);
+  const peopleRef = useRef<LivePerson[]>([]);
+  const reservedSlotRef = useRef<number | null>(null);
+  const walkingToRef = useRef<number | null>(null);
+  const decisionElapsedRef = useRef(0);
   const waitStartedAtRef = useRef<number | null>(null);
+  const waitedMsRef = useRef(0);
+  const walkTimerRef = useRef<number | null>(null);
   const arrivalCount = Math.min(3, Math.floor(roundIndex / 3) + (roundIndex > 0 ? 1 : 0));
   const { slots: baseSlots, palette, signLines, props } = layout;
+  const commitPeople = useCallback((next: LivePerson[]) => { peopleRef.current = next; setLivePeople(next); }, []);
+
   useEffect(() => {
-    const now = Date.now();
-    setLivePeople(baseSlots.flatMap((slot, slotIndex) => slot.person ? [{ slotIndex, person: slot.person, leavesAt: now + 5000 + Math.random() * 7000, arriving: false }] : []));
-    setWalkingTo(null); setActiveSlot(null);
     const timers: number[] = [];
+    const initialPeople: LivePerson[] = baseSlots.flatMap((slot, slotIndex) => slot.person ? [{ slotIndex, person: slot.person, leavesAt: Date.now() + 5000 + Math.random() * 7000, arriving: false }] : []);
+    peopleRef.current = initialPeople;
+    setLivePeople(initialPeople);
+    walkingToRef.current = null;
+    reservedSlotRef.current = null;
+    setWalkingTo(null);
+    setActiveSlot(null);
+    waitStartedAtRef.current = null;
+    waitedMsRef.current = 0;
+
+    const scheduleDeparture = (slotIndex: number, delay: number) => {
+      timers.push(window.setTimeout(() => {
+        const current = peopleRef.current;
+        const next = current.filter((person) => person.slotIndex !== slotIndex);
+        if (next.length !== current.length) commitPeople(next);
+      }, delay));
+    };
+    initialPeople.forEach((person) => scheduleDeparture(person.slotIndex, person.leavesAt - Date.now()));
+
+    const names = ["LATE FOR A MEETING", "QUEUE JUMPER", "UNCLE WITH OPINIONS", "NPC WITH PRIORITIES"];
+    const shirts = ["#748776", "#b47e70", "#8b9277", "#7d9098"];
+    const phrases = ["JUST ONE SECOND.", "I WAS HERE FIRST.", "NO EYE CONTACT."];
     for (let i = 0; i < arrivalCount; i += 1) {
       timers.push(window.setTimeout(() => {
-        setLivePeople((current) => {
-          const occupied = new Set(current.map((person) => person.slotIndex));
-          const available = baseSlots.map((_, slotIndex) => slotIndex).filter((slotIndex) => !occupied.has(slotIndex));
-          if (!available.length) return current;
-          const slotIndex = available[Math.floor(Math.random() * available.length)];
-          const names = ["LATE FOR A MEETING", "QUEUE JUMPER", "UNCLE WITH OPINIONS", "NPC WITH PRIORITIES"];
-          const person: RestroomPerson = { name: names[Math.floor(Math.random() * names.length)], shirt: ["#748776", "#b47e70", "#8b9277", "#7d9098"][Math.floor(Math.random() * 4)], pants: "#4d514c", skin: "#b77f5e", hair: "#24211f", accessory: "none", delay: "0s", duration: "3s", phrase: ["JUST ONE SECOND.", "I WAS HERE FIRST.", "NO EYE CONTACT."][Math.floor(Math.random() * 3)] };
-          return [...current, { slotIndex, person, leavesAt: Date.now() + 5000 + Math.random() * 7000, arriving: true }];
-        });
+        const occupied = new Set(peopleRef.current.map((person) => person.slotIndex));
+        const available = baseSlots.map((_, slotIndex) => slotIndex).filter((slotIndex) => !occupied.has(slotIndex) && reservedSlotRef.current !== slotIndex);
+        if (!available.length) return;
+        const slotIndex = available[Math.floor(Math.random() * available.length)];
+        const person: RestroomPerson = { name: names[Math.floor(Math.random() * names.length)], shirt: shirts[Math.floor(Math.random() * shirts.length)], pants: "#4d514c", skin: "#b77f5e", hair: "#24211f", accessory: "none", delay: "0s", duration: "3s", phrase: phrases[Math.floor(Math.random() * phrases.length)] };
+        const leaveDelay = 5000 + Math.random() * 7000;
+        commitPeople([...peopleRef.current, { slotIndex, person, leavesAt: Date.now() + leaveDelay, arriving: true }]);
+        scheduleDeparture(slotIndex, leaveDelay);
       }, 2200 + i * 4200 + Math.random() * 1800));
     }
-    const interval = window.setInterval(() => setLivePeople((current) => current.filter((person) => person.leavesAt > Date.now())), 250);
-    return () => { timers.forEach(window.clearTimeout); window.clearInterval(interval); };
-  }, [baseSlots, arrivalCount]);
-  useEffect(() => {
-    if (walkingTo === null || livePeople.some((person) => person.slotIndex === walkingTo)) return;
-    const timer = window.setTimeout(() => {
-      const choice = baseSlots[walkingTo]?.choice;
-      if (choice) onSelect(choice.id, waitStartedAtRef.current === null ? 0 : Date.now() - waitStartedAtRef.current);
-      waitStartedAtRef.current = null;
-      setWalkingTo(null); setActiveSlot(null);
-    }, 1050);
-    return () => window.clearTimeout(timer);
-  }, [walkingTo, livePeople, baseSlots, onSelect]);
-  const slots = baseSlots.map((slot, slotIndex) => ({ ...slot, person: livePeople.find((person) => person.slotIndex === slotIndex)?.person, arriving: livePeople.find((person) => person.slotIndex === slotIndex)?.arriving ?? false }));
+    return () => { timers.forEach(window.clearTimeout); if (walkTimerRef.current !== null) window.clearTimeout(walkTimerRef.current); walkTimerRef.current = null; };
+  }, [baseSlots, arrivalCount, commitPeople]);
 
+  const beginWalkWhenClear = useCallback((slotIndex: number) => {
+    if (walkTimerRef.current !== null || peopleRef.current.some((person) => person.slotIndex === slotIndex)) return;
+    if (waitStartedAtRef.current !== null) { waitedMsRef.current = Date.now() - waitStartedAtRef.current; waitStartedAtRef.current = null; }
+    walkTimerRef.current = window.setTimeout(() => {
+      const choice = baseSlots[slotIndex]?.choice;
+      if (choice) onSelect(choice.id, decisionElapsedRef.current, waitedMsRef.current);
+      reservedSlotRef.current = null;
+      walkingToRef.current = null;
+      walkTimerRef.current = null;
+      setWalkingTo(null);
+      setActiveSlot(null);
+    }, 850);
+  }, [baseSlots, onSelect]);
+
+  useEffect(() => { if (walkingTo !== null) beginWalkWhenClear(walkingTo); }, [walkingTo, livePeople, beginWalkWhenClear]);
+  useEffect(() => () => { if (walkTimerRef.current !== null) window.clearTimeout(walkTimerRef.current); }, []);
+
+  const chooseSlot = (slotIndex: number) => {
+    if (walkingToRef.current !== null || !baseSlots[slotIndex]?.choice) return;
+    const decisionElapsed = onLockDecision();
+    if (decisionElapsed === null) return;
+    decisionElapsedRef.current = decisionElapsed;
+    waitedMsRef.current = 0;
+    reservedSlotRef.current = slotIndex;
+    walkingToRef.current = slotIndex;
+    waitStartedAtRef.current = peopleRef.current.some((person) => person.slotIndex === slotIndex) ? Date.now() : null;
+    setActiveSlot(slotIndex);
+    setWalkingTo(slotIndex);
+  };
+
+  const slots = baseSlots.map((slot, slotIndex) => {
+    const livePerson = livePeople.find((person) => person.slotIndex === slotIndex);
+    return { ...slot, person: livePerson?.person, arriving: livePerson?.arriving ?? false };
+  });
   return (
     <div className="overflow-hidden rounded-[28px] border border-[#e1d9cb] bg-[#fffdf8] p-2.5 shadow-[0_18px_48px_rgba(67,58,42,.10)] sm:p-3">
       <svg viewBox="0 0 720 520" className="block h-auto w-full rounded-[20px]" role="group" aria-label={`Dynamic restroom with ${layout.totalFixtures} fixtures and ${livePeople.length} people. Click any fixture; occupied ones require waiting.`} xmlns="http://www.w3.org/2000/svg">
