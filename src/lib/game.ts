@@ -1,7 +1,21 @@
 import type { Choice, Scenario, StatKey } from "@/data/scenarios";
 
 export type Stats = Record<StatKey, number>;
-export type Answer = { scenarioId: string; choiceId: string };
+export const DECISION_WINDOW_MS = 24_000;
+
+export type Answer = {
+  scenarioId: string;
+  choiceId: string | null;
+  decisionTimeMs?: number;
+  timedOut?: boolean;
+};
+
+export type TimingStats = {
+  averageMs: number;
+  fastestMs: number;
+  slowestMs: number;
+  bustCount: number;
+};
 export type Archetype = { name: string; subtitle: string; description: string; roast: string; min: number; max: number };
 
 export const statLabels: Record<StatKey, string> = {
@@ -24,8 +38,50 @@ export const archetypes: Archetype[] = [
   { name: "The Chaos Consultant", subtitle: "Nobody knows what you just did.", description: "Your choices defy conventional wisdom. You have not mastered the rules. You may have invented several new problems.", roast: "The incident report has been forwarded to management.", min: 0, max: 29 }
 ];
 
-export function findChoice(scenario: Scenario, choiceId: string): Choice | undefined {
-  return scenario.choices.find((choice) => choice.id === choiceId);
+export function findChoice(scenario: Scenario, choiceId: string | null | undefined): Choice | undefined {\n  if (!choiceId) return undefined;\n  return scenario.choices.find((choice) => choice.id === choiceId);\n}
+
+function getTempoAdjustment(answer: Answer, choice: Choice | undefined): Stats {
+  const adjustment: Stats = { dignity: 0, broCode: 0, survival: 0, confidence: 0 };
+
+  if (answer.timedOut) {
+    // A burst costs more than a slow choice: the player ignored the whole decision window.
+    adjustment.dignity = -2;
+    adjustment.broCode = -1;
+    adjustment.survival = -4;
+    adjustment.confidence = -3;
+    return adjustment;
+  }
+
+  if (answer.decisionTimeMs == null) return adjustment;
+
+  const elapsed = Math.max(0, Math.min(DECISION_WINDOW_MS, answer.decisionTimeMs));
+  const tacticalQuality = choice ? choice.scores.dignity + choice.scores.survival : 0;
+
+  if (elapsed <= 4_000) {
+    // Fast thinking is rewarded only when the actual choice is sensible.
+    if (tacticalQuality >= 5) {
+      adjustment.survival = 1;
+      adjustment.confidence = 1;
+    } else if (tacticalQuality <= 0) {
+      adjustment.dignity = -1;
+      adjustment.confidence = -1;
+    }
+  } else if (elapsed <= 9_000) {
+    if (tacticalQuality >= 4) adjustment.confidence = 1;
+    else if (tacticalQuality <= 0) adjustment.confidence = -1;
+  } else if (elapsed <= 16_000) {
+    // This is the sweet spot: enough thought, no panic.
+  } else if (elapsed <= 21_000) {
+    adjustment.confidence = -1;
+    adjustment.survival = -1;
+  } else {
+    // A good choice can still be made at the last second, but the panic is real.
+    const panicPenalty = tacticalQuality >= 6 ? 1 : 2;
+    adjustment.confidence = -panicPenalty;
+    adjustment.survival = -panicPenalty;
+  }
+
+  return adjustment;
 }
 
 export function calculateStats(scenarios: Scenario[], answers: Answer[]): Stats {
@@ -33,11 +89,29 @@ export function calculateStats(scenarios: Scenario[], answers: Answer[]): Stats 
   answers.forEach((answer) => {
     const scenario = scenarios.find((item) => item.id === answer.scenarioId);
     const choice = scenario && findChoice(scenario, answer.choiceId);
-    if (!choice) return;
-    (Object.keys(totals) as StatKey[]).forEach((key) => { totals[key] += choice.scores[key]; });
+    const tempo = getTempoAdjustment(answer, choice);
+
+    (Object.keys(totals) as StatKey[]).forEach((key) => {
+      if (choice) totals[key] += choice.scores[key];
+      totals[key] += tempo[key];
+    });
   });
   const keys = Object.keys(totals) as StatKey[];
   return Object.fromEntries(keys.map((key) => [key, Math.max(0, Math.min(100, Math.round(50 + (totals[key] / 50) * 50)))])) as Stats;
+}
+
+export function calculateTimingStats(answers: Answer[]): TimingStats {
+  const times = answers
+    .map((answer) => answer.decisionTimeMs)
+    .filter((time): time is number => typeof time === "number" && Number.isFinite(time));
+  if (times.length === 0) return { averageMs: 0, fastestMs: 0, slowestMs: 0, bustCount: 0 };
+
+  return {
+    averageMs: Math.round(times.reduce((sum, time) => sum + time, 0) / times.length),
+    fastestMs: Math.min(...times),
+    slowestMs: Math.max(...times),
+    bustCount: answers.filter((answer) => answer.timedOut).length
+  };
 }
 
 export function calculateOverall(stats: Stats): number {
