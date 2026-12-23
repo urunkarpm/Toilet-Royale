@@ -269,7 +269,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
           <linearGradient id="restroom-wall" x1="0" y1="0" x2="0" y2="1"><stop stopColor={palette.wall}/><stop offset="1" stopColor={palette.floor}/></linearGradient>
           <linearGradient id="porcelain" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff"/><stop offset="1" stopColor="#c5d4cf"/></linearGradient>
         </defs>
-        <rect width="720" height="470" rx="22" fill="url(#restroom-wall)"/>
+        <rect width="720" height="520" rx="22" fill="url(#restroom-wall)"/>
         <path d="M0 0H720V82H0z" fill="#f7f4ed" opacity=".58"/>
         {Array.from({ length: 8 }, (_, i) => <path key={i} d={`M${i * 104 - 18} 0V370`} stroke={palette.grid} strokeWidth="2" opacity=".72"/>)}
         {Array.from({ length: 4 }, (_, i) => <path key={i} d={`M0 ${92 + i * 68}H720`} stroke={palette.grid} strokeWidth="1.5" opacity=".44"/>)}
