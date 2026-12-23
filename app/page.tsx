@@ -8,6 +8,23 @@ import { calculateOverall, calculateStats, calculateTimingStats, DECISION_WINDOW
 
 type Screen = "home" | "game" | "result";
 type SavedResult = { score: number; archetype: string; date: string; stats: Stats; timing?: TimingStats };
+function isSavedResult(value: unknown): value is SavedResult {
+  if (!value || typeof value !== "object") return false;
+  const item = value as Record<string, unknown>;
+  const stats = item.stats;
+  if (typeof item.score !== "number" || !Number.isFinite(item.score) || item.score < 0 || item.score > 100) return false;
+  if (typeof item.archetype !== "string" || typeof item.date !== "string" || !Number.isFinite(Date.parse(item.date))) return false;
+  if (!stats || typeof stats !== "object") return false;
+  const statValues = stats as Record<string, unknown>;
+  if (!(["dignity", "broCode", "survival", "confidence"] as const).every((key) => typeof statValues[key] === "number" && Number.isFinite(statValues[key]) && (statValues[key] as number) >= 0 && (statValues[key] as number) <= 100)) return false;
+  if (item.timing !== undefined) {
+    if (!item.timing || typeof item.timing !== "object") return false;
+    const timing = item.timing as Record<string, unknown>;
+    if (!(["averageMs", "fastestMs", "slowestMs", "bustCount"] as const).every((key) => typeof timing[key] === "number" && Number.isFinite(timing[key]) && (timing[key] as number) >= 0)) return false;
+  }
+  return true;
+}
+
 
 function SceneArt({ scene, className = "" }: { scene: Scenario["scene"]; className?: string }) {
   const accent = scene === "office" || scene === "cafe" ? "#6d8060" : scene === "club" || scene === "concert" ? "#a86d68" : "#b38a59";
@@ -165,7 +182,6 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
         <defs>
           <linearGradient id="restroom-wall" x1="0" y1="0" x2="0" y2="1"><stop stopColor={palette.wall}/><stop offset="1" stopColor={palette.floor}/></linearGradient>
           <linearGradient id="porcelain" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff"/><stop offset="1" stopColor="#c5d4cf"/></linearGradient>
-          <filter id="selected-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
         </defs>
         <rect width="720" height="470" rx="22" fill="url(#restroom-wall)"/>
         <path d="M0 0H720V82H0z" fill="#f7f4ed" opacity=".58"/>
@@ -413,7 +429,10 @@ export default function Home() {
   useEffect(() => {
     try {
       const saved = localStorage.getItem("toilet-royale-history");
-      if (saved) setHistory(JSON.parse(saved) as SavedResult[]);
+      if (saved) {
+        const parsed: unknown = JSON.parse(saved);
+        if (Array.isArray(parsed)) setHistory(parsed.filter(isSavedResult).slice(0, 8));
+      }
     } catch { /* Ignore unavailable or malformed local storage. */ }
   }, []);
 
