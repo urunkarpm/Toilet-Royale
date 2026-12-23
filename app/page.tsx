@@ -107,7 +107,7 @@ function InteractiveRestroom({ choices, selected, onSelect }: { choices: Scenari
               </g>
               <circle cx={x} cy="238" r="12" fill={active ? "#d7f36a" : "#e5dfd3"} stroke={active ? "#78921e" : "#c5bcad"} strokeWidth="1.5" pointerEvents="none"/>
               <text x={x} y="242" textAnchor="middle" fill="#3d4431" fontSize="10" fontWeight="900" pointerEvents="none">{index+1}</text>
-              <text x={x} y="382" textAnchor="middle" fill="#24261f" fontSize="11" fontWeight="800" pointerEvents="none">{`SPOT ${index+1}`}</text>
+              <text x={x} y="376" textAnchor="middle" fill="#24261f" fontSize="11" fontWeight="800" pointerEvents="none">{`SPOT ${index+1}`}</text>
               {active && <g pointerEvents="none"><rect x={x-48} y="388" width="96" height="23" rx="11" fill="#171914"/><text x={x} y="403" textAnchor="middle" fill="#d7f36a" fontSize="9" fontWeight="900" letterSpacing="1">YOUR PICK</text></g>}
             </g>
           );
