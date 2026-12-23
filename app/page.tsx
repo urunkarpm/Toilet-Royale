@@ -1,13 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Check, Clock3, Droplets, Gauge, History, Info, RotateCcw, Share2, Sparkles, Trophy } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Droplets, Gauge, History, Info, RotateCcw, Share2, Sparkles, Trophy } from "lucide-react";
 import { scenarios, type Scenario, type StatKey } from "@/data/scenarios";
-import { calculateOverall, calculateStats, emptyStats, getArchetype, getAnswer, statLabels, type Answer, type Stats } from "@/lib/game";
+import { calculateOverall, calculateStats, calculateTimingStats, DECISION_WINDOW_MS, getArchetype, getAnswer, statLabels, type Answer, type Stats, type TimingStats } from "@/lib/game";
 
 type Screen = "home" | "game" | "result";
-type SavedResult = { score: number; archetype: string; date: string; stats: Stats };
+type SavedResult = { score: number; archetype: string; date: string; stats: Stats; timing?: TimingStats };
 
 function SceneArt({ scene, className = "" }: { scene: Scenario["scene"]; className?: string }) {
   const accent = scene === "office" || scene === "cafe" ? "#D7F36A" : scene === "club" || scene === "concert" ? "#B7A4FF" : "#F4B77D";
@@ -151,6 +151,46 @@ function InteractiveRestroom({ scenario, selected, onSelect }: { scenario: Scena
   );
 }
 
+function formatDecisionTime(ms: number): string {
+  return `${(Math.max(0, ms) / 1000).toFixed(1)}s`;
+}
+
+function BladderMeter({ elapsedMs }: { elapsedMs: number }) {
+  const pressure = Math.min(1, Math.max(0, elapsedMs / DECISION_WINDOW_MS));
+  const fillY = 78 - pressure * 54;
+  const fillColor = pressure >= 0.86 ? "#ff4e91" : pressure >= 0.62 ? "#ffad55" : pressure >= 0.34 ? "#d7f36a" : "#64d8cb";
+  const status = pressure >= 0.96 ? "ABOUT TO EXPLODE" : pressure >= 0.82 ? "DIGNITY IN DANGER" : pressure >= 0.62 ? "LEGS ARE SHAKING" : pressure >= 0.34 ? "GETTING DESPERATE" : "CALM. FOR NOW.";
+  return (
+    <div className={`flex min-w-[190px] items-center gap-3 rounded-2xl border px-3 py-2.5 ${pressure >= 0.82 ? "border-[#9d355f] bg-[#29131f]" : "border-[#353d43] bg-[#151b20]"}`} aria-label={`Bladder pressure ${Math.round(pressure * 100)} percent: ${status}`}>
+      <motion.svg viewBox="0 0 100 100" className="h-12 w-12 shrink-0" animate={pressure >= 0.72 ? { scale: [1, 1.06, 1], rotate: [0, -2, 2, 0] } : { scale: 1, rotate: 0 }} transition={pressure >= 0.72 ? { duration: pressure >= 0.9 ? 0.55 : 1.15, repeat: Infinity, ease: "easeInOut" } : { duration: 0.2 }}>
+        <defs>
+          <clipPath id="bladder-fill-clip">
+            <path d="M37 15 C28 6 13 15 14 35 C15 59 28 82 50 88 C72 82 85 59 86 35 C87 15 72 6 63 15 C56 23 44 23 37 15Z"/>
+          </clipPath>
+        </defs>
+        <path d="M39 10 C39 17 40 22 44 25 M61 10 C61 17 60 22 56 25" fill="none" stroke="#9da9a5" strokeWidth="5" strokeLinecap="round"/>
+        <path d="M37 15 C28 6 13 15 14 35 C15 59 28 82 50 88 C72 82 85 59 86 35 C87 15 72 6 63 15 C56 23 44 23 37 15Z" fill="#202b30" stroke="#a6b4ae" strokeWidth="4"/>
+        <g clipPath="url(#bladder-fill-clip)">
+          <motion.rect x="10" width="80" animate={{ y: fillY, height: 95 - fillY }} transition={{ duration: 0.22, ease: "linear" }} fill={fillColor}/>
+          <motion.path d={`M12 ${fillY + 3} Q30 ${fillY - 2} 50 ${fillY + 3} T88 ${fillY + 3}`} fill="none" stroke="#f4ffe1" strokeWidth="2.2" opacity={pressure > 0.08 ? 0.85 : 0}/>
+          {pressure > 0.58 && <g fill="#f6ffe8" opacity=".7"><circle cx="31" cy="60" r="2"/><circle cx="69" cy="48" r="1.7"/><circle cx="55" cy="71" r="1.5"/></g>}
+        </g>
+        <path d="M37 15 C28 6 13 15 14 35 C15 59 28 82 50 88 C72 82 85 59 86 35 C87 15 72 6 63 15 C56 23 44 23 37 15Z" fill="none" stroke="#dce5dc" strokeWidth="3"/>
+      </motion.svg>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[8px] font-black tracking-[.18em] text-[#a1a6ae]">BLADDER PRESSURE</span>
+          <span className="text-[10px] font-black tabular-nums" style={{ color: fillColor }}>{Math.round(pressure * 100)}%</span>
+        </div>
+        <div className="mt-1 text-[10px] font-black tracking-[.08em]" style={{ color: fillColor }}>{status}</div>
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#303740]">
+          <motion.div className="h-full rounded-full" animate={{ width: `${pressure * 100}%`, backgroundColor: fillColor }} transition={{ duration: 0.2 }} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Logo() {
   return <div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-[#d7f36a] text-[#11150d]"><Droplets size={22} strokeWidth={2.6}/></div><div><div className="display text-xl font-bold leading-none">TOILET ROYALE</div><div className="mt-1 text-[9px] font-bold tracking-[.24em] text-[#a1a6ae]">THE LAST PLACE YOU WANT SMALL TALK</div></div></div>;
 }
@@ -165,13 +205,16 @@ export default function Home() {
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
-  const [timerEnabled, setTimerEnabled] = useState(false);
-  const [seconds, setSeconds] = useState(20);
+  const [elapsedMs, setElapsedMs] = useState(0);
+  const [decisionTimeMs, setDecisionTimeMs] = useState<number | null>(null);
+  const [timedOut, setTimedOut] = useState(false);
+  const selectedRef = useRef<string | null>(null);
   const [history, setHistory] = useState<SavedResult[]>([]);
   const [copied, setCopied] = useState(false);
   const scenario = scenarios[index];
   const currentChoice = scenario.choices.find((choice) => choice.id === selected);
   const stats = useMemo(() => calculateStats(scenarios, answers), [answers]);
+  const timing = useMemo(() => calculateTimingStats(answers), [answers]);
   const overall = calculateOverall(stats);
   const archetype = getArchetype(overall);
   const progress = (index / scenarios.length) * 100;
@@ -180,31 +223,38 @@ export default function Home() {
     try {
       const saved = localStorage.getItem("toilet-royale-history");
       if (saved) setHistory(JSON.parse(saved) as SavedResult[]);
-      const pref = localStorage.getItem("toilet-royale-timer");
-      if (pref) setTimerEnabled(pref === "true");
     } catch { /* Ignore unavailable or malformed local storage. */ }
   }, []);
 
   useEffect(() => {
-    if (screen !== "game" || !timerEnabled || revealed) return;
-    if (seconds <= 0) {
-      const fallback = scenario.choices.find((choice) => choice.id === "wait") ?? scenario.choices[0];
-      setSelected((current) => current ?? fallback.id);
-      setRevealed(true);
-      return;
-    }
-    const id = window.setTimeout(() => setSeconds((value) => value - 1), 1000);
-    return () => window.clearTimeout(id);
-  }, [screen, timerEnabled, revealed, seconds, scenario]);
+    if (screen !== "game" || revealed) return;
+    const startedAt = window.performance.now();
+    const intervalId = window.setInterval(() => {
+      const elapsed = window.performance.now() - startedAt;
+      if (elapsed >= DECISION_WINDOW_MS) {
+        window.clearInterval(intervalId);
+        setElapsedMs(DECISION_WINDOW_MS);
+        setDecisionTimeMs(DECISION_WINDOW_MS);
+        setTimedOut(true);
+        // Keep a spot already selected; otherwise the bladder bursts without inventing a choice.
+        setSelected(selectedRef.current);
+        setRevealed(true);
+        return;
+      }
+      setElapsedMs(elapsed);
+    }, 100);
+    return () => window.clearInterval(intervalId);
+  }, [screen, index, revealed, scenario]);
 
   const startGame = useCallback(() => {
-    setIndex(0); setAnswers([]); setSelected(null); setRevealed(false); setSeconds(20); setScreen("game");
+    setIndex(0); setAnswers([]); setSelected(null); selectedRef.current = null; setRevealed(false); setElapsedMs(0); setDecisionTimeMs(null); setTimedOut(false); setScreen("game");
   }, []);
 
   const finishGame = useCallback((finalAnswers: Answer[]) => {
     const finalStats = calculateStats(scenarios, finalAnswers);
     const score = calculateOverall(finalStats);
-    const result = { score, archetype: getArchetype(score).name, date: new Date().toISOString(), stats: finalStats };
+    const finalTiming = calculateTimingStats(finalAnswers);
+    const result = { score, archetype: getArchetype(score).name, date: new Date().toISOString(), stats: finalStats, timing: finalTiming };
     setHistory((old) => {
       const next = [result, ...old].slice(0, 8);
       try { localStorage.setItem("toilet-royale-history", JSON.stringify(next)); } catch { /* Storage is optional. */ }
@@ -215,30 +265,38 @@ export default function Home() {
 
   const commitChoice = () => {
     if (!selected || revealed) return;
+    setDecisionTimeMs(elapsedMs);
+    setTimedOut(false);
     setRevealed(true);
   };
 
   const nextScenario = () => {
-    if (!selected) return;
-    const nextAnswers = [...answers.filter((answer) => answer.scenarioId !== scenario.id), { scenarioId: scenario.id, choiceId: selected }];
+    if (!selected && !timedOut) return;
+    const nextAnswer: Answer = {
+      scenarioId: scenario.id,
+      choiceId: selected,
+      decisionTimeMs: decisionTimeMs ?? elapsedMs,
+      timedOut
+    };
+    const nextAnswers = [...answers.filter((answer) => answer.scenarioId !== scenario.id), nextAnswer];
     setAnswers(nextAnswers);
     if (index === scenarios.length - 1) {
       finishGame(nextAnswers);
     } else {
       setIndex((value) => value + 1);
-      setSelected(null); setRevealed(false); setSeconds(20);
+      setSelected(null); selectedRef.current = null; setRevealed(false); setElapsedMs(0); setDecisionTimeMs(null); setTimedOut(false);
     }
   };
 
   const shareResult = async () => {
-    const text = `I scored ${overall}/100 in Toilet Royale and got "${archetype.name}". ${archetype.roast} Play: ${window.location.origin}`;
+    const text = `I scored ${overall}/100 in Toilet Royale and got "${archetype.name}". Average decision: ${formatDecisionTime(timing.averageMs)}. Bladder bursts: ${timing.bustCount}. ${archetype.roast} Play: ${window.location.origin}`;
     try {
       if (navigator.share) await navigator.share({ title: "My Toilet Royale verdict", text });
       else if (navigator.clipboard) { await navigator.clipboard.writeText(text); setCopied(true); window.setTimeout(() => setCopied(false), 2200); }
     } catch { /* User cancelled the native share sheet. */ }
   };
 
-  const restart = () => { setScreen("home"); setIndex(0); setAnswers([]); setSelected(null); setRevealed(false); };
+  const restart = () => { setScreen("home"); setIndex(0); setAnswers([]); setSelected(null); selectedRef.current = null; setRevealed(false); setElapsedMs(0); setDecisionTimeMs(null); setTimedOut(false); };
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#080a0d] text-[#f2f1e8]">
@@ -257,7 +315,7 @@ export default function Home() {
               <p className="mt-8 max-w-md text-lg leading-relaxed text-[#c0c1bb]">Ten awkward restroom scenarios. Forty questionable decisions. One verdict on your bathroom instincts.</p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <button onClick={startGame} className="group inline-flex items-center gap-4 rounded-xl bg-[#d7f36a] px-6 py-4 text-sm font-bold text-[#11150d] shadow-lg transition hover:-translate-y-1 hover:bg-[#c2e957]">START THE ROYALE <ArrowRight size={17} className="transition group-hover:translate-x-1"/></button>
-                <button onClick={() => { const next = !timerEnabled; setTimerEnabled(next); localStorage.setItem("toilet-royale-timer", String(next)); }} className={`inline-flex items-center gap-2 rounded-xl border px-4 py-4 text-xs font-bold transition ${timerEnabled ? "border-[#a4c53e] bg-[#26351a] text-[#d7f36a]" : "border-[#353b44] bg-[#171c22]/85"}`}><Clock3 size={15}/> TIMER {timerEnabled ? "ON" : "OFF"}</button>
+                <div className="inline-flex items-center gap-2 rounded-xl border border-[#353b44] bg-[#171c22]/85 px-4 py-4 text-xs font-bold text-[#d7f36a]"><Droplets size={15}/> BLADDER MODE: ALWAYS ON</div>
               </div>
               <div className="mt-10 flex items-center gap-6 border-t border-[#2b3038] pt-6 text-[10px] font-bold tracking-[.16em] text-[#a1a6ae]"><span>10 SCENARIOS</span><span>·</span><span>2–5 MINUTES</span><span>·</span><span>NO SIGN-UP</span></div>
             </div>
@@ -272,7 +330,7 @@ export default function Home() {
           </motion.section>}
 
           {screen === "game" && <motion.section key="game" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} className="mx-auto w-full max-w-[980px] flex-1 py-8">
-            <div className="mb-7 flex items-center justify-between gap-4"><button onClick={restart} className="inline-flex items-center gap-2 text-xs font-bold text-[#a1a6ae] hover:text-[#f1f2eb]"><ArrowLeft size={15}/> QUIT ROUND</button><div className="text-[10px] font-black tracking-[.2em] text-[#a1a6ae]">SCENARIO <span className="text-[#f1f2eb]">{String(index + 1).padStart(2, "0")}</span> / 10</div><div className="flex items-center gap-2 text-xs font-bold"><Clock3 size={14}/>{timerEnabled ? `00:${String(seconds).padStart(2, "0")}` : "NO TIMER"}</div></div>
+            <div className="mb-7 flex items-center justify-between gap-4"><button onClick={restart} className="inline-flex items-center gap-2 text-xs font-bold text-[#a1a6ae] hover:text-[#f1f2eb]"><ArrowLeft size={15}/> QUIT ROUND</button><div className="text-[10px] font-black tracking-[.2em] text-[#a1a6ae]">SCENARIO <span className="text-[#f1f2eb]">{String(index + 1).padStart(2, "0")}</span> / 10</div><BladderMeter elapsedMs={elapsedMs}/></div>
             <div className="mb-8 h-1.5 overflow-hidden rounded-full bg-[#252b32]"><motion.div className="h-full rounded-full bg-[#d7f36a] shadow-[0_0_14px_rgba(215,243,106,.6)]" animate={{ width: `${((index + (revealed ? 1 : 0)) / scenarios.length) * 100}%` }} transition={{ duration: .45 }}/></div>
             <div className="mx-auto max-w-[900px]">
               <div className="mb-5">
@@ -294,15 +352,21 @@ export default function Home() {
                 <p className="mt-4 text-center text-[10px] font-bold tracking-[.12em] text-[#a1a6ae]">NOW CHOOSE YOUR SPOT — CLICK THE PORCELAIN</p>
               </div>
               {!revealed ? <div>
-                <InteractiveRestroom scenario={scenario} selected={selected} onSelect={setSelected}/>
+                <InteractiveRestroom scenario={scenario} selected={selected} onSelect={(choiceId) => { selectedRef.current = choiceId; setSelected(choiceId); }}/>
                 <div className="mt-4 flex items-center justify-between gap-3">
                   <span className="text-[10px] font-bold tracking-[.14em] text-[#989fa8]">{selected ? "SPOT SELECTED — READY?" : "PICK ONE OF THE FOUR SPOTS"}</span>
                   <button disabled={!selected} onClick={commitChoice} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#d7f36a] px-5 py-3.5 text-xs font-bold text-[#11150d] transition hover:bg-[#c2e957] disabled:cursor-not-allowed disabled:opacity-35">LOCK IT IN <ArrowRight size={15}/></button>
                 </div>
               </div> : <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border border-[#586b2c] bg-[#1c2414] p-5">
                 <div className="flex items-center gap-2 text-[9px] font-black tracking-[.2em] text-[#c4ef57]"><Sparkles size={13}/> CONSEQUENCE UNLOCKED</div>
-                <h3 className="display mt-3 text-2xl font-bold">{currentChoice?.outcomeTitle ?? "The clock has made the choice."}</h3>
-                <p className="mt-2 text-sm leading-6 text-[#c0c1bb]">{currentChoice?.outcome ?? "Time ran out. Your instinct chose the fallback option. We hope it was worth it."}</p>
+                <div className={`mt-3 inline-flex rounded-full px-3 py-1 text-[9px] font-black tracking-[.16em] ${timedOut ? "bg-[#42182e] text-[#ff9bc2]" : "bg-[#26351a] text-[#d7f36a]"}`}>{timedOut ? "BLADDER BURST — TOO SLOW" : "DECISION LOCKED"}</div>
+                <h3 className="display mt-3 text-2xl font-bold">{timedOut && !currentChoice ? "THE BLADDER HAS LEFT THE CHAT." : currentChoice?.outcomeTitle ?? "Your decision is in."}</h3>
+                <p className="mt-2 text-sm leading-6 text-[#c0c1bb]">{timedOut && !currentChoice ? "You stared into the porcelain abyss for too long. No spot was chosen, so the bladder took the final decision. You lose points for hesitation." : currentChoice?.outcome ?? "The bladder burst before you could pick a spot. The restroom will remember this."}</p>
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#353b44] bg-[#11161c] px-3 py-3 text-[10px] font-black tracking-[.12em]">
+                  <span className="text-[#a1a6ae]">DECISION TIME</span>
+                  <span className="text-[#d7f36a]">{formatDecisionTime(decisionTimeMs ?? elapsedMs)}</span>
+                  <span className={timedOut ? "text-[#ff80bd]" : "text-[#a1a6ae]"}>{timedOut ? "PANIC / NO TIME LEFT" : decisionTimeMs != null && decisionTimeMs <= 9_000 ? "QUICK REFLEXES" : decisionTimeMs != null && decisionTimeMs <= 16_000 ? "MEASURED CALL" : "LAST-SECOND CALL"}</span>
+                </div>
                 {currentChoice && <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">{(Object.keys(statLabels) as StatKey[]).map((key) => <div key={key} className="rounded-lg bg-[#171c22]/90 p-2.5"><div className="text-[9px] font-bold text-[#a1a6ae]">{statLabels[key]}</div><div className={`mt-1 text-sm font-black ${currentChoice.scores[key] >= 0 ? "text-[#d7f36a]" : "text-[#ff8b83]"}`}>{currentChoice.scores[key] > 0 ? "+" : ""}{currentChoice.scores[key]}</div></div>)}</div>}
                 <button onClick={nextScenario} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#d7f36a] px-5 py-4 text-sm font-bold text-[#11150d] hover:bg-[#c2e957]">{index === 9 ? "REVEAL MY VERDICT" : "NEXT SCENARIO"} <ArrowRight size={16}/></button>
               </motion.div>}
@@ -314,7 +378,12 @@ export default function Home() {
             <div className="panel-shadow mx-auto mt-9 max-w-[700px] overflow-hidden rounded-[26px] border border-white/10 bg-[#171c22]/90">
               <div className="bg-[#11161c] px-6 py-8 text-center text-[#f2f1e8] sm:px-10"><div className="text-[9px] font-black tracking-[.25em] text-[#d7f36a]">YOUR RESTROOM PERSONA</div><div className="display mt-3 text-4xl font-bold sm:text-5xl">{archetype.name}</div><p className="mt-2 text-sm text-[#a1a6ae]">{archetype.subtitle}</p><div className="mt-7 flex items-end justify-center gap-2"><span className="display text-7xl font-bold text-[#d7f36a]">{overall}</span><span className="mb-2 text-sm font-bold text-[#a1a6ae]">/ 100</span></div><div className="mt-5 inline-flex rounded-full border border-white/15 px-4 py-2 text-xs italic text-[#d9dcd2]">"{archetype.roast}"</div></div>
               <div className="grid gap-8 p-6 sm:grid-cols-[1fr_1fr] sm:p-9"><div><div className="mb-4 text-[10px] font-black tracking-[.2em] text-[#a1a6ae]">YOUR STATS</div><div className="space-y-5"><Meter label="DIGNITY" value={stats.dignity} color="#d7f36a"/><Meter label="BRO CODE" value={stats.broCode} color="#54d4df"/><Meter label="SURVIVAL" value={stats.survival} color="#ffad73"/><Meter label="CONFIDENCE" value={stats.confidence} color="#c08aff"/></div></div><div className="flex flex-col justify-between"><div><div className="mb-3 text-[10px] font-black tracking-[.2em] text-[#a1a6ae]">THE OFFICIAL ASSESSMENT</div><p className="text-sm leading-7 text-[#c0c1bb]">{archetype.description}</p></div><div className="mt-6 rounded-xl bg-[#20262d] p-4"><div className="text-[9px] font-black tracking-[.18em] text-[#a1a6ae]">YOUR CAMPAIGN</div><div className="display mt-1 text-2xl font-bold">10 / 10</div><div className="text-xs text-[#a1a6ae]">Scenarios survived. Mostly.</div></div></div></div>
-              <div className="flex flex-col gap-3 border-t border-[#303740] p-5 sm:flex-row"><button onClick={shareResult} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#d7f36a] px-5 py-4 text-sm font-bold text-[#11150d] hover:bg-[#c2e957]"><Share2 size={16}/>{copied ? "COPIED TO CLIPBOARD" : "SHARE MY VERDICT"}</button><button onClick={restart} className="flex items-center justify-center gap-2 rounded-xl border border-[#353b44] px-5 py-4 text-sm font-bold hover:bg-[#080a0d] text-[#f2f1e8]"><RotateCcw size={16}/> PLAY AGAIN</button></div>
+              <div className="grid gap-3 border-t border-[#303740] p-5 sm:grid-cols-4">
+                <div className="rounded-xl bg-[#20262d] p-3"><div className="text-[8px] font-black tracking-[.15em] text-[#a1a6ae]">AVG. DECISION</div><div className="display mt-1 text-2xl font-bold text-[#d7f36a]">{formatDecisionTime(timing.averageMs)}</div></div>
+                <div className="rounded-xl bg-[#20262d] p-3"><div className="text-[8px] font-black tracking-[.15em] text-[#a1a6ae]">FASTEST</div><div className="display mt-1 text-2xl font-bold text-[#54d4df]">{formatDecisionTime(timing.fastestMs)}</div></div>
+                <div className="rounded-xl bg-[#20262d] p-3"><div className="text-[8px] font-black tracking-[.15em] text-[#a1a6ae]">SLOWEST</div><div className="display mt-1 text-2xl font-bold text-[#ffad73]">{formatDecisionTime(timing.slowestMs)}</div></div>
+                <div className="rounded-xl bg-[#20262d] p-3"><div className="text-[8px] font-black tracking-[.15em] text-[#a1a6ae]">BLADDER BURSTS</div><div className="display mt-1 text-2xl font-bold text-[#ff80bd]">{timing.bustCount}</div></div>
+              </div><div className="flex flex-col gap-3 border-t border-[#303740] p-5 sm:flex-row"><button onClick={shareResult} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#d7f36a] px-5 py-4 text-sm font-bold text-[#11150d] hover:bg-[#c2e957]"><Share2 size={16}/>{copied ? "COPIED TO CLIPBOARD" : "SHARE MY VERDICT"}</button><button onClick={restart} className="flex items-center justify-center gap-2 rounded-xl border border-[#353b44] px-5 py-4 text-sm font-bold hover:bg-[#080a0d] text-[#f2f1e8]"><RotateCcw size={16}/> PLAY AGAIN</button></div>
             </div>
             {history.length > 0 && <div className="mx-auto mt-8 max-w-[700px]"><div className="mb-3 flex items-center gap-2 text-[10px] font-black tracking-[.2em] text-[#a1a6ae]"><History size={14}/> RECENT VERDICTS</div><div className="space-y-2">{history.slice(0, 3).map((item, i) => <div key={item.date + i} className="flex items-center justify-between rounded-xl border border-[#353b44] bg-[#171c22]/80 px-4 py-3 text-xs"><span className="font-bold">{item.archetype}</span><span className="tabular-nums text-[#a1a6ae]">{item.score}/100 · {new Date(item.date).toLocaleDateString()}</span></div>)}</div></div>}
           </motion.section>}
