@@ -126,6 +126,98 @@ export function getArchetype(score: number): Archetype {
   return archetypes.find((item) => score >= item.min && score <= item.max) ?? archetypes[0];
 }
 
+
+export type HumanVerdict = {
+  name: string;
+  read: string;
+  roast: string;
+  tells: string[];
+  signature: string;
+};
+
+export function getHumanVerdict(scenarios: Scenario[], answers: Answer[], stats: Stats, timing: TimingStats): HumanVerdict {
+  const completed = answers.flatMap((answer) => {
+    const scenario = scenarios.find((item) => item.id === answer.scenarioId);
+    const choice = scenario && !answer.timedOut ? findChoice(scenario, answer.choiceId) : undefined;
+    return choice ? [{ answer, choice }] : [];
+  });
+  const count = Math.max(1, completed.length);
+  const average = (key: StatKey) => completed.reduce((sum, item) => sum + item.choice.scores[key], 0) / count;
+  const dignity = average("dignity");
+  const broCode = average("broCode");
+  const survival = average("survival");
+  const confidence = average("confidence");
+  const fast = completed.filter(({ answer }) => (answer.decisionTimeMs ?? DECISION_WINDOW_MS) <= 4_000).length;
+  const slow = completed.filter(({ answer }) => (answer.decisionTimeMs ?? 0) >= 16_000).length;
+  const tactical = completed.filter(({ choice }) => choice.scores.dignity + choice.scores.survival >= 6).length;
+  const sociallyAware = completed.filter(({ choice }) => choice.scores.broCode >= 4 || choice.scores.dignity >= 4).length;
+  const questionable = completed.filter(({ choice }) => choice.scores.dignity + choice.scores.survival <= 1 && choice.scores.confidence >= 2).length;
+  const escapeArtist = completed.filter(({ choice }) => choice.scores.survival >= 4 && choice.scores.confidence <= 1).length;
+  const timedOut = answers.filter((answer) => answer.timedOut).length;
+  const answered = completed.length;
+  const variance = Math.max(dignity, broCode, survival, confidence) - Math.min(dignity, broCode, survival, confidence);
+
+  let name = "The Unreadable One";
+  let read = "You kept everyone guessing, including the scoring system. Your decisions suggest a person who refuses to be reduced to a simple bathroom stereotype.";
+  let roast = "Even your own reflection needs a second opinion.";
+  let signature = "An unpredictable mix of instinct, caution and questionable timing.";
+
+  if (timedOut >= 2) {
+    name = "The Bladder's Intern";
+    read = "You let the pressure make the decisions. You weren't choosing a spot so much as negotiating with your own operating system.";
+    roast = "Your bladder has requested a performance review. You are not invited.";
+    signature = "Pressure builds. Decisions don't.";
+  } else if (slow >= Math.max(3, Math.ceil(answered * 0.45))) {
+    name = "The Committee of One";
+    read = "You consider every angle, every consequence and at least one outcome that hasn't happened in this universe. Thoughtful? Absolutely. Efficient? The queue has questions.";
+    roast = "You could turn choosing a urinal into a six-month procurement process.";
+    signature = "Thinks deeply. Moves eventually.";
+  } else if (questionable >= 3 && confidence >= 2.5) {
+    name = "The Main Character";
+    read = "You don't always read the room. Sometimes you assume the room is waiting for your entrance. Your confidence is real; the evidence is still under review.";
+    roast = "You didn't break the social rules. You made them watch.";
+    signature = "Maximum conviction. Optional situational awareness.";
+  } else if (sociallyAware >= Math.ceil(answered * 0.65) && broCode >= 3 && dignity >= 2) {
+    name = "The Accidental Diplomat";
+    read = "You notice the people around you and make space without turning it into a grand performance. You're socially switched on, even when the situation is deeply unserious.";
+    roast = "You probably say 'you go ahead' to an automatic door.";
+    signature = "Reads the room before entering the room.";
+  } else if (escapeArtist >= Math.max(3, Math.ceil(answered * 0.35))) {
+    name = "The Exit Strategist";
+    read = "You specialise in survival through elegant disappearance. You don't need to win the situation if you can leave it before it becomes a story.";
+    roast = "Your emergency contact is probably an exit sign.";
+    signature = "If awkwardness appears, you have already left.";
+  } else if (tactical >= Math.ceil(answered * 0.65) && survival >= 2.8 && fast >= 2) {
+    name = "The Quiet Operator";
+    read = "You make practical calls without needing an audience. You know when to act, when to wait and when the best move is simply not making things worse.";
+    roast = "You are so low-drama that even your chaos has a calendar invite.";
+    signature = "Calm under pressure. Suspiciously competent.";
+  } else if (variance >= 2.5) {
+    name = "The Beautiful Contradiction";
+    read = "Your stats are pulling in different directions. You can be considerate in one room and an absolute menace in the next. Context changes you. Apparently, so does the plumbing.";
+    roast = "Your personality has more plot twists than this restroom has plumbing issues.";
+    signature = "A different operating system every round.";
+  } else if (confidence >= 3 && survival < 2) {
+    name = "The Confidence Liability";
+    read = "You commit hard, even when the plan is held together by optimism and a loose screw. You don't lack courage. You may lack a risk assessment.";
+    roast = "You bring CEO confidence to intern-level decisions.";
+    signature = "Decisive first. Consequences later.";
+  } else if (stats.dignity >= 68 && stats.broCode >= 65) {
+    name = "The Porcelain Gentleman";
+    read = "You consistently protect your dignity and respect the unspoken social contract. A rare combination in a room with questionable acoustics.";
+    roast = "You hold the door for people who are still three buildings away.";
+    signature = "Good manners in deeply bad circumstances.";
+  }
+
+  const tells = [
+    fast >= 2 ? "Trusts first instincts" : slow >= 2 ? "Thinks before committing" : "Adapts to the pressure",
+    sociallyAware >= Math.ceil(answered * 0.6) ? "Notices other people" : questionable >= 2 ? "Occasionally ignores the room" : "Keeps social distance",
+    escapeArtist >= 2 ? "Has a reliable exit plan" : tactical >= Math.ceil(answered * 0.5) ? "Usually chooses the practical route" : "Enjoys an unnecessary plot twist",
+  ];
+
+  return { name, read, roast, tells, signature };
+}
+
 export function getAnswer(scenario: Scenario, answer?: Answer) {
   if (!answer) return undefined;
   return findChoice(scenario, answer.choiceId);
