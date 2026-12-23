@@ -161,7 +161,7 @@ function BladderMeter({ elapsedMs, burst = false }: { elapsedMs: number; burst?:
   const fillColor = burst || pressure >= 0.86 ? "#ff4e91" : pressure >= 0.62 ? "#ffad55" : pressure >= 0.34 ? "#d7f36a" : "#64d8cb";
   const status = pressure >= 0.96 ? "ABOUT TO EXPLODE" : pressure >= 0.82 ? "DIGNITY IN DANGER" : pressure >= 0.62 ? "LEGS ARE SHAKING" : pressure >= 0.34 ? "GETTING DESPERATE" : "CALM. FOR NOW.";
   return (
-    <div className={`flex w-full min-w-[190px] items-center gap-3 rounded-2xl border px-3 py-2.5 sm:w-auto ${pressure >= 0.82 ? "border-[#9d355f] bg-[#29131f]" : "border-[#353d43] bg-[#151b20]"}`} aria-label={`Bladder pressure ${Math.round(pressure * 100)} percent: ${status}`}>
+    <div className={`flex w-full min-w-[190px] items-center gap-3 rounded-2xl border px-3 py-2.5 sm:w-auto ${burst || pressure >= 0.82 ? "border-[#9d355f] bg-[#29131f]" : "border-[#353d43] bg-[#151b20]"}`} aria-label={`Bladder pressure ${Math.round(pressure * 100)} percent: ${status}`}>
       <motion.svg viewBox="0 0 100 100" className="h-12 w-12 shrink-0" animate={burst ? { scale: [1, 1.28, 0.82, 1.08], rotate: [0, -14, 12, -8, 0] } : pressure >= 0.72 ? { scale: [1, 1.06, 1], rotate: [0, -2, 2, 0] } : { scale: 1, rotate: 0 }} transition={burst ? { duration: 0.65, repeat: 2, ease: "easeOut" } : pressure >= 0.72 ? { duration: pressure >= 0.9 ? 0.55 : 1.15, repeat: Infinity, ease: "easeInOut" } : { duration: 0.2 }}>
         <defs>
           <clipPath id="bladder-fill-clip">
