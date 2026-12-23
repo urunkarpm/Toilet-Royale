@@ -39,7 +39,7 @@ function SceneArt({ scene, className = "" }: { scene: Scenario["scene"]; classNa
       <rect x="470" y="28" width="160" height="14" rx="7" fill="#d4ccbe"/>
       <rect x="250" y="36" width="178" height="96" rx="10" fill="#f9f6ef" stroke="#b8afa1" strokeWidth="2"/>
       <rect x="263" y="49" width="152" height="70" rx="5" fill="#e2e9e3"/>
-      <text x="339" y="79" textAnchor="middle" fill="#607451" fontSize="11" fontWeight="900" letterSpacing="2">NO SMALL</text>
+      <text x="339" y="79" textAnchor="middle" fill="#a4c53e" fontSize="11" fontWeight="900" letterSpacing="2">NO SMALL</text>
       <text x="339" y="99" textAnchor="middle" fill="#a96560" fontSize="15" fontWeight="900" letterSpacing="2">TALK.</text>
       <rect x="270" y="143" width="138" height="9" rx="4" fill="#c9c0b2"/>
       {people.map((color, i) => {
@@ -435,22 +435,7 @@ export default function Home() {
     } catch { /* Ignore unavailable or malformed local storage. */ }
   }, []);
 
-  const handleTimeout = useCallback((elapsed: number) => {
-    setDecisionTimeMs(elapsed);
-    setTimedOut(true);
-    setSelected(selectedRef.current);
-    setRevealed(true);
-  }, []);
-
-  useEffect(() => {
-    if (screen === "home") return;
-    const focusTimer = window.setTimeout(() => screenHeadingRef.current?.focus(), 450);
-    return () => window.clearTimeout(focusTimer);
-  }, [screen]);
-
-  const startGame = useCallback(() => {
-    setIndex(0); setRoomSeed(Math.floor(Math.random() * 2_147_483_647)); setAnswers([]); setSelected(null); selectedRef.current = null; setRevealed(false);  setDecisionTimeMs(null); setTimedOut(false); setScreen("game");
-  }, []);
+  const roundCompletedRef = useRef(false);
 
   const finishGame = useCallback((finalAnswers: Answer[]) => {
     const finalStats = calculateStats(scenarios, finalAnswers);
@@ -465,32 +450,42 @@ export default function Home() {
     setScreen("result");
   }, []);
 
-  const commitChoice = () => {
-    if (!selected || revealed) return;
-    const elapsed = bladderRef.current?.getElapsed() ?? 0;
-    if (elapsed >= DECISION_WINDOW_MS) { handleTimeout(DECISION_WINDOW_MS); return; }
-    setDecisionTimeMs(elapsed);
-    setTimedOut(false);
-    setRevealed(true);
-  };
-
-  const nextScenario = () => {
-    if (!selected && !timedOut) return;
-    const nextAnswer: Answer = {
-      scenarioId: scenario.id,
-      choiceId: selected,
-      decisionTimeMs: decisionTimeMs ?? 0,
-      timedOut
-    };
-    const nextAnswers = [...answers.filter((answer) => answer.scenarioId !== scenario.id), nextAnswer];
+  const recordRound = useCallback((choiceId: string | null, elapsed: number, didTimeout: boolean) => {
+    if (roundCompletedRef.current) return;
+    roundCompletedRef.current = true;
+    const answer: Answer = { scenarioId: scenario.id, choiceId, decisionTimeMs: elapsed, timedOut: didTimeout };
+    const nextAnswers = [...answers.filter((item) => item.scenarioId !== scenario.id), answer];
     setAnswers(nextAnswers);
+    setSelected(null);
+    selectedRef.current = null;
+    setDecisionTimeMs(null);
+    setTimedOut(false);
+    setRevealed(false);
     if (index === scenarios.length - 1) {
       finishGame(nextAnswers);
     } else {
-      setIndex((value) => value + 1); setRoomSeed(Math.floor(Math.random() * 2_147_483_647));
-      setSelected(null); selectedRef.current = null; setRevealed(false);  setDecisionTimeMs(null); setTimedOut(false);
+      setIndex(index + 1);
+      setRoomSeed(Math.floor(Math.random() * 2_147_483_647));
+      roundCompletedRef.current = false;
     }
-  };
+  }, [answers, finishGame, index, scenario.id]);
+
+  const handleTimeout = useCallback((elapsed: number) => {
+    setTimedOut(true);
+    recordRound(null, elapsed, true);
+  }, [recordRound]);
+
+  useEffect(() => {
+    if (screen === "home") return;
+    const focusTimer = window.setTimeout(() => screenHeadingRef.current?.focus(), 450);
+    return () => window.clearTimeout(focusTimer);
+  }, [screen]);
+
+  const startGame = useCallback(() => {
+    setIndex(0); setRoomSeed(Math.floor(Math.random() * 2_147_483_647)); setAnswers([]); setSelected(null); selectedRef.current = null; setRevealed(false);  setDecisionTimeMs(null); setTimedOut(false); setScreen("game");
+  }, []);
+
+
 
   const shareResult = async () => {
     const text = `I scored ${overall}/100 in Toilet Royale and got "${archetype.name}". Average decision: ${formatDecisionTime(timing.averageMs)}. Bladder bursts: ${timing.bustCount}. ${archetype.roast} Play: ${window.location.origin}`;
@@ -500,7 +495,14 @@ export default function Home() {
     } catch { /* User cancelled the native share sheet. */ }
   };
 
-  const handleSpotSelect = useCallback((choiceId: string) => { selectedRef.current = choiceId; setSelected(choiceId); }, []);
+  const handleSpotSelect = useCallback((choiceId: string) => {
+    if (roundCompletedRef.current) return;
+    const elapsed = bladderRef.current?.getElapsed() ?? 0;
+    if (elapsed >= DECISION_WINDOW_MS) { handleTimeout(DECISION_WINDOW_MS); return; }
+    selectedRef.current = choiceId;
+    setSelected(choiceId);
+    recordRound(choiceId, elapsed, false);
+  }, [handleTimeout, recordRound]);
 
   const restart = () => { setScreen("home"); setIndex(0); setAnswers([]); setSelected(null); selectedRef.current = null; setRevealed(false);  setDecisionTimeMs(null); setTimedOut(false); };
 
@@ -510,14 +512,13 @@ export default function Home() {
       <div className="relative mx-auto flex min-h-screen w-full max-w-[1240px] flex-col px-5 pb-8 pt-5 sm:px-8 lg:px-12">
         <header className="flex items-center justify-between border-b border-[#d9d2c4] pb-5">
           <Logo/>
-          <div className="flex items-center gap-2 text-[10px] font-bold tracking-[.2em] text-[#77796f]"><span className="h-2 w-2 rounded-full bg-[#a4c53e]"/> BROWSER GAME / VOL. 01</div>
+          <div className="flex items-center gap-2 text-[10px] font-bold tracking-[.2em] text-[#77796f]"><span className="h-2 w-2 rounded-full bg-[#a4c53e]"/> </div>
         </header>
 
         <AnimatePresence mode="wait">
           {screen === "home" && <motion.section key="home" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: .35 }} className="grid flex-1 items-center gap-12 py-12 lg:grid-cols-[1.05fr_.95fr] lg:gap-16">
             <div className="max-w-[620px]">
-              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#ded7c9] bg-[#fff]/85 px-3 py-2 text-[10px] font-bold tracking-[.18em]"><Sparkles size={13}/> A QUESTIONABLE TEST OF CHARACTER</div>
-              <h1 ref={screenHeadingRef} tabIndex={-1} className="display text-[clamp(4rem,10vw,8.5rem)] font-bold leading-[.82]">CHOOSE<br/><span className="text-[#607451]">YOUR</span><br/>SPOT.</h1>
+              <h1 ref={screenHeadingRef} tabIndex={-1} className="display text-[clamp(4rem,10vw,8.5rem)] font-bold leading-[.82]">CHOOSE<br/><span className="text-[#789b16]">YOUR</span><br/>SPOT.</h1>
               <div className="mt-7 grid max-w-md grid-cols-3 gap-3">
                 {[[ "10", "ROOMS" ], [ "40", "BAD OPTIONS" ], [ "1", "FINAL VERDICT" ]].map(([value, label]) => <div key={label} className="rounded-2xl border border-[#ded7c9] bg-white/75 px-3 py-3"><div className="display text-3xl font-bold text-[#607451]">{value}</div><div className="mt-1 text-[8px] font-black tracking-[.12em] text-[#77796f]">{label}</div></div>)}
               </div>
@@ -538,8 +539,8 @@ export default function Home() {
           </motion.section>}
 
           {screen === "game" && <motion.section key="game" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} className="mx-auto w-full max-w-[980px] flex-1 py-8">
-            <div className="game-hud sticky top-0 z-40 -mx-5 mb-5 px-5 py-3 sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12"><div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 sm:gap-4"><button onClick={restart} aria-label="Quit round" className="inline-flex items-center gap-1.5 rounded-xl px-2 py-2 text-[10px] font-extrabold tracking-[.08em] text-[#77796f] transition hover:bg-white/70 hover:text-[#465a40] sm:gap-2 sm:px-3 sm:text-xs"><ArrowLeft size={15}/> <span>QUIT</span></button><div className="min-w-0 text-center"><div className="text-[8px] font-black tracking-[.16em] text-[#8a897e] sm:text-[9px] sm:tracking-[.2em]">ROUND</div><div className="display text-xl font-bold leading-none text-[#465a40] sm:text-2xl">{String(index + 1).padStart(2, "0")}<span className="mx-1 text-sm font-medium text-[#b0a99d]">/</span><span className="text-sm font-semibold text-[#8a897e]">10</span></div></div><BladderMeter key={index} ref={bladderRef} active={screen === "game" && !revealed} onTimeout={handleTimeout} burst={timedOut}/></div></div>
-            <div className="mb-8 h-1.5 overflow-hidden rounded-full bg-[#e3ddcf]"><motion.div className="h-full rounded-full bg-[#607451] shadow-none" animate={{ width: `${((index + (revealed ? 1 : 0)) / scenarios.length) * 100}%` }} transition={{ duration: .45 }}/></div>
+            <div className="game-hud sticky top-0 z-40 -mx-5 mb-5 px-5 py-3 sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12"><div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 sm:gap-4"><button onClick={restart} aria-label="Quit round" className="inline-flex items-center gap-1.5 rounded-xl px-2 py-2 text-[10px] font-extrabold tracking-[.08em] text-[#77796f] transition hover:bg-white/70 hover:text-[#465a40] sm:gap-2 sm:px-3 sm:text-xs"><ArrowLeft size={15}/> <span>QUIT</span></button><div className="min-w-0 text-center"><div className="text-[8px] font-black tracking-[.16em] text-[#8a897e] sm:text-[9px] sm:tracking-[.2em]">ROUND</div><div className="display text-xl font-bold leading-none text-[#465a40] sm:text-2xl">{String(index + 1).padStart(2, "0")}<span className="mx-1 text-sm font-medium text-[#b0a99d]">/</span><span className="text-sm font-semibold text-[#8a897e]">10</span></div></div><BladderMeter key={index} ref={bladderRef} active={screen === "game"} onTimeout={handleTimeout} burst={timedOut}/></div></div>
+            <div className="mb-8 h-1.5 overflow-hidden rounded-full bg-[#e3ddcf]"><motion.div className="h-full rounded-full bg-[#a4c53e] shadow-none" animate={{ width: `${((index + (revealed ? 1 : 0)) / scenarios.length) * 100}%` }} transition={{ duration: .45 }}/></div>
             <div className="mx-auto max-w-[900px]">
               <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
                 <div>
@@ -549,25 +550,11 @@ export default function Home() {
                 <span className="rounded-full border border-[#d9d2c4] bg-white/80 px-2.5 py-1 text-[9px] font-black tracking-[.14em] text-[#77796f]">{scenario.difficulty}</span>
               </div>
               <div className="mb-3"><ScenarioClues scenarioId={scenario.id}/></div>
-              {!revealed ? <div>
-                <InteractiveRestroom scenario={scenario} seed={roomSeed + index * 7919} selected={selected} onSelect={handleSpotSelect}/>
-                <div className="mt-4 flex items-center justify-between gap-3">
-                  <span className="text-[10px] font-bold tracking-[.14em] text-[#999487]">{selected ? "SPOT SELECTED — READY?" : "CHOOSE A VACANT SPOT"}</span>
-                  <button disabled={!selected} onClick={commitChoice} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#586f4d] px-5 py-3.5 text-xs font-bold text-[#fffdf7] transition hover:bg-[#465d3c] disabled:cursor-not-allowed disabled:opacity-35">LOCK IT IN <ArrowRight size={15}/></button>
-                </div>
-              </div> : <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl border border-[#cbd99b] bg-[#edf4d9] p-5">
-                <div className="flex items-center gap-2 text-[9px] font-black tracking-[.2em] text-[#70851f]"><Sparkles size={13}/> CONSEQUENCE UNLOCKED</div>
-                <div className={`mt-3 inline-flex rounded-full px-3 py-1 text-[9px] font-black tracking-[.16em] ${timedOut ? "bg-[#f3dce7] text-[#ff9bc2]" : "bg-[#e9f2ca] text-[#607451]"}`}>{timedOut ? "BLADDER BURST — TOO SLOW" : "DECISION LOCKED"}</div>
-                <h3 className="display mt-3 text-2xl font-bold">{timedOut ? "THE BLADDER HAS LEFT THE CHAT." : currentChoice?.outcomeTitle ?? "Your decision is in."}</h3>
-                
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#ded7c9] bg-[#cfc5b4] px-3 py-3 text-[10px] font-black tracking-[.12em]">
-                  <span className="text-[#77796f]">DECISION TIME</span>
-                  <span className="text-[#607451]">{formatDecisionTime(decisionTimeMs ?? 0)}</span>
-                  <span className={timedOut ? "text-[#a96560]" : "text-[#77796f]"}>{timedOut ? "PANIC / NO TIME LEFT" : decisionTimeMs != null && decisionTimeMs <= 9_000 ? "QUICK REFLEXES" : decisionTimeMs != null && decisionTimeMs <= 16_000 ? "MEASURED CALL" : "LAST-SECOND CALL"}</span>
-                </div>
-                {currentChoice && <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">{(Object.keys(statLabels) as StatKey[]).map((key) => <div key={key} className="rounded-lg bg-[#fff]/90 p-2.5"><div className="text-[9px] font-bold text-[#77796f]">{statLabels[key]}</div><div className={`mt-1 text-sm font-black ${currentChoice.scores[key] >= 0 ? "text-[#607451]" : "text-[#a96560]"}`}>{currentChoice.scores[key] > 0 ? "+" : ""}{currentChoice.scores[key]}</div></div>)}</div>}
-                <button onClick={nextScenario} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#586f4d] px-5 py-4 text-sm font-bold text-[#fffdf7] hover:bg-[#465d3c]">{index === 9 ? "REVEAL MY VERDICT" : "NEXT SCENARIO"} <ArrowRight size={16}/></button>
-              </motion.div>}
+              <InteractiveRestroom scenario={scenario} seed={roomSeed + index * 7919} selected={selected} onSelect={handleSpotSelect}/>
+              <div className="mt-4 flex items-center justify-center gap-2 text-[10px] font-black tracking-[.14em] text-[#526b24]">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-[#a4c53e]"/>
+                {`TAP A VACANT URINAL — THAT'S YOUR ANSWER`}
+              </div>
             </div>
           </motion.section>}
 
