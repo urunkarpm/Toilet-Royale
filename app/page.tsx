@@ -245,7 +245,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
               <g>
                 <path
                   d={`M${x-24} 306h48l-4 17q-1 5-6 7v57q0 18-14 18t-14-18v-57q-5-2-6-7z`}
-                  fill={active ? "#edf2e8" : "url(#porcelain)"} stroke={active ? "#a4c53e" : "#9aa49a"} strokeWidth={active ? "4" : "2"}
+                  fill={active ? "#dff0b2" : "url(#porcelain)"} stroke="#9aa49a" strokeWidth="2"
                   className={choice ? "urinal-target" : ""} role={choice ? "button" : undefined} tabIndex={choice ? 0 : -1} focusable={choice ? "true" : "false"} aria-label={choice ? `Choose spot ${slot.physicalNumber}: ${choice.label}` : `Occupied by ${slot.person?.name}`} aria-pressed={choice ? active : undefined}
                   onClick={choice ? () => onSelect(choice.id) : undefined}
                   onKeyDown={choice ? (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelect(choice.id); } } : undefined}
@@ -253,7 +253,7 @@ const InteractiveRestroom = memo(function InteractiveRestroom({ scenario, seed, 
                 >
                   {choice && <title>{choice.label}</title>}
                 </path>
-                <path d={`M${x-14} 329h28v49q0 10-14 10t-14-10z`} fill={active ? "#dce8d5" : "#d6e0dc"} opacity=".92" pointerEvents="none"/>
+                <path d={`M${x-14} 329h28v49q0 10-14 10t-14-10z`} fill={active ? "#cde99a" : "#d6e0dc"} opacity=".92" pointerEvents="none"/>
                 <path d={`M${x-11} 344h22`} stroke="#788f89" strokeWidth="3" strokeLinecap="round" pointerEvents="none"/>
                 <path d={`M${x-7} 397v8m14-8v8`} stroke="#74817b" strokeWidth="3.5" strokeLinecap="round" pointerEvents="none"/>
               </g>
@@ -350,24 +350,35 @@ const BladderMeter = memo(forwardRef<BladderTimerHandle, { active: boolean; burs
   function BladderMeter({ active, burst = false, onTimeout }, ref) {
     const [elapsedMs, setElapsedMs] = useState(0);
     const startedAtRef = useRef<number | null>(null);
+    const accumulatedRef = useRef(0);
     const expiredRef = useRef(false);
     const elapsedRef = useRef(0);
-    useImperativeHandle(ref, () => ({ getElapsed: () => startedAtRef.current == null ? elapsedRef.current : Math.min(DECISION_WINDOW_MS, Math.max(0, window.performance.now() - startedAtRef.current)) }), []);
+    const getCurrentElapsed = () => Math.min(DECISION_WINDOW_MS, accumulatedRef.current + (startedAtRef.current === null ? 0 : Math.max(0, window.performance.now() - startedAtRef.current)));
+    useImperativeHandle(ref, () => ({ getElapsed: getCurrentElapsed }), []);
     useEffect(() => {
       if (!active) return;
-      startedAtRef.current = window.performance.now();
+      accumulatedRef.current = 0;
+      startedAtRef.current = document.hidden ? null : window.performance.now();
       expiredRef.current = false;
       elapsedRef.current = 0;
-      
+      const onVisibilityChange = () => {
+        if (document.hidden) {
+          if (startedAtRef.current !== null) accumulatedRef.current = getCurrentElapsed();
+          startedAtRef.current = null;
+        } else if (startedAtRef.current === null) {
+          startedAtRef.current = window.performance.now();
+        }
+      };
       const tick = () => {
-        const elapsed = Math.min(DECISION_WINDOW_MS, Math.max(0, window.performance.now() - (startedAtRef.current ?? window.performance.now())));
+        const elapsed = getCurrentElapsed();
         elapsedRef.current = elapsed;
         setElapsedMs(elapsed);
         if (elapsed >= DECISION_WINDOW_MS && !expiredRef.current) { expiredRef.current = true; onTimeout(DECISION_WINDOW_MS); }
       };
+      document.addEventListener("visibilitychange", onVisibilityChange);
       const intervalId = window.setInterval(tick, 200);
       tick();
-      return () => window.clearInterval(intervalId);
+      return () => { document.removeEventListener("visibilitychange", onVisibilityChange); window.clearInterval(intervalId); };
     }, [active, onTimeout]);
     const pressure = Math.min(1, Math.max(0, elapsedMs / DECISION_WINDOW_MS));
     const fillY = 88 - pressure * 64;
@@ -538,7 +549,7 @@ export default function Home() {
                 <span className="rounded-full border border-[#d9d2c4] bg-white/80 px-2.5 py-1 text-[9px] font-black tracking-[.14em] text-[#77796f]">{scenario.difficulty}</span>
               </div>
               <div className="mb-3"><ScenarioClues scenarioId={scenario.id}/></div>
-              <InteractiveRestroom scenario={scenario} seed={roomSeed + index * 7919} selected={selected} onSelect={handleSpotSelect}/>
+              <InteractiveRestroom key={`${scenario.id}-${roomSeed}`} scenario={scenario} seed={roomSeed + index * 7919} selected={selected} onSelect={handleSpotSelect}/>
               <div className="mt-4 flex items-center justify-center gap-2 text-[10px] font-black tracking-[.14em] text-[#526b24]">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-[#a4c53e]"/>
                 {`TAP A VACANT URINAL — THAT'S YOUR ANSWER`}
