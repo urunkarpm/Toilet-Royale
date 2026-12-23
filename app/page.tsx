@@ -1,0 +1,213 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowDown, ArrowLeft, ArrowRight, Award, Check, Clock3, Crown, Droplets, Gauge, History, Info, Medal, RotateCcw, Share2, Shield, Sparkles, Trophy, Volume2, VolumeX, X } from "lucide-react";
+import { scenarios, type Scenario, type StatKey } from "@/data/scenarios";
+import { calculateOverall, calculateStats, emptyStats, getArchetype, getAnswer, statLabels, type Answer, type Stats } from "@/lib/game";
+
+type Screen = "home" | "game" | "result";
+type SavedResult = { score: number; archetype: string; date: string; stats: Stats };
+
+function SceneArt({ scene, className = "" }: { scene: Scenario["scene"]; className?: string }) {
+  const accent = scene === "office" || scene === "cafe" ? "#D7F36A" : scene === "club" || scene === "concert" ? "#B7A4FF" : "#F4B77D";
+  const people = scene === "wedding" ? ["#E5A05D", "#7894A4", "#B8A0CE"] : scene === "office" ? ["#738B76", "#D6A078"] : ["#7894A4", "#D6A078", "#8E9A75"];
+  return (
+    <svg className={className} viewBox="0 0 680 360" role="img" aria-label="Illustrated restroom scene" xmlns="http://www.w3.org/2000/svg">
+      <rect width="680" height="360" rx="24" fill="#E8E1D3"/>
+      <path d="M0 275H680V360H0z" fill="#D2C9B8"/>
+      <path d="M0 90H680" stroke="#C9C0B1" strokeWidth="3"/>
+      {[35, 205, 375, 545].map((x) => <path key={x} d={`M${x} 0V275`} stroke="#D8D0C2" strokeWidth="2"/>)}
+      <rect x="42" y="30" width="180" height="12" rx="6" fill="#D1C8B8"/>
+      <rect x="470" y="28" width="160" height="14" rx="7" fill="#D1C8B8"/>
+      <rect x="250" y="36" width="178" height="96" rx="10" fill="#F7F3EA" stroke="#C9C0B1" strokeWidth="3"/>
+      <rect x="263" y="49" width="152" height="70" rx="5" fill="#D5E0DA"/>
+      <path d="M263 91H415" stroke="#F7F3EA" strokeWidth="4"/>
+      <rect x="270" y="143" width="138" height="9" rx="4" fill="#B6AA98"/>
+      {people.map((color, i) => {
+        const x = 120 + i * 180;
+        return <g key={i} transform={`translate(${x} 0)`}>
+          <ellipse cx="0" cy="264" rx="38" ry="8" fill="#B6AA98" opacity=".45"/>
+          <path d="M-24 190Q-29 153 0 150Q29 153 24 190L31 250H-31z" fill={color}/>
+          <circle cx="0" cy="126" r="25" fill="#B77F5E"/>
+          <path d="M-23 119Q-19 91 5 99Q24 101 25 119Q8 110 -2 114Q-13 120 -23 119" fill="#3E3831"/>
+          <path d="M-11 154L-34 192M11 154L34 192" stroke="#B77F5E" strokeWidth="11" strokeLinecap="round"/>
+          <path d="M-13 248L-17 272M13 248L17 272" stroke="#494943" strokeWidth="12" strokeLinecap="round"/>
+        </g>;
+      })}
+      <rect x="512" y="176" width="112" height="91" rx="12" fill={accent} opacity=".9"/>
+      <rect x="528" y="190" width="80" height="62" rx="7" fill="#F8F4EA"/>
+      <path d="M543 222H593" stroke="#C7BBA8" strokeWidth="5" strokeLinecap="round"/>
+      <path d="M561 205V239" stroke="#C7BBA8" strokeWidth="5" strokeLinecap="round"/>
+      <circle cx="590" cy="145" r="25" fill="#F7F3EA" stroke="#C9C0B1" strokeWidth="3"/>
+      <path d="M580 145H600M590 135V155" stroke="#77796F" strokeWidth="3" strokeLinecap="round"/>
+      <path d="M45 305H635" stroke="#B9B09F" strokeWidth="2" strokeDasharray="6 9"/>
+      <text x="42" y="338" fill="#77796F" fontSize="12" fontFamily="Arial" letterSpacing="2">{scene.toUpperCase()} / PUBLIC RESTROOM</text>
+    </svg>
+  );
+}
+
+function Logo() {
+  return <div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-[#d7f36a] text-[#171914]"><Droplets size={22} strokeWidth={2.6}/></div><div><div className="display text-xl font-bold leading-none">TOILET ROYALE</div><div className="mt-1 text-[9px] font-bold tracking-[.24em] text-[#77796f]">THE GREAT RESTROOM DECISION</div></div></div>;
+}
+
+function Meter({ label, value, color }: { label: string; value: number; color: string }) {
+  return <div><div className="mb-2 flex items-center justify-between text-xs font-bold"><span>{label}</span><span className="tabular-nums text-[#77796f]">{value}</span></div><div className="h-2 overflow-hidden rounded-full bg-[#e8e3d8]"><motion.div initial={{ width: 0 }} animate={{ width: `${value}%` }} transition={{ duration: .65, ease: "easeOut" }} className="h-full rounded-full" style={{ backgroundColor: color }}/></div></div>;
+}
+
+export default function Home() {
+  const [screen, setScreen] = useState<Screen>("home");
+  const [index, setIndex] = useState(0);
+  const [answers, setAnswers] = useState<Answer[]>([]);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [revealed, setRevealed] = useState(false);
+  const [timerEnabled, setTimerEnabled] = useState(false);
+  const [seconds, setSeconds] = useState(20);
+  const [history, setHistory] = useState<SavedResult[]>([]);
+  const [soundOn, setSoundOn] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const scenario = scenarios[index];
+  const currentChoice = scenario.choices.find((choice) => choice.id === selected);
+  const stats = useMemo(() => calculateStats(scenarios, answers), [answers]);
+  const overall = calculateOverall(stats);
+  const archetype = getArchetype(overall);
+  const progress = (index / scenarios.length) * 100;
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("toilet-royale-history");
+      if (saved) setHistory(JSON.parse(saved) as SavedResult[]);
+      const pref = localStorage.getItem("toilet-royale-timer");
+      if (pref) setTimerEnabled(pref === "true");
+    } catch { /* Ignore unavailable or malformed local storage. */ }
+  }, []);
+
+  useEffect(() => {
+    if (screen !== "game" || !timerEnabled || revealed) return;
+    if (seconds <= 0) {
+      const fallback = scenario.choices.find((choice) => choice.id === "wait") ?? scenario.choices[0];
+      setSelected((current) => current ?? fallback.id);
+      setRevealed(true);
+      return;
+    }
+    const id = window.setTimeout(() => setSeconds((value) => value - 1), 1000);
+    return () => window.clearTimeout(id);
+  }, [screen, timerEnabled, revealed, seconds, scenario]);
+
+  const startGame = useCallback(() => {
+    setIndex(0); setAnswers([]); setSelected(null); setRevealed(false); setSeconds(20); setScreen("game");
+  }, []);
+
+  const finishGame = useCallback((finalAnswers: Answer[]) => {
+    const finalStats = calculateStats(scenarios, finalAnswers);
+    const score = calculateOverall(finalStats);
+    const result = { score, archetype: getArchetype(score).name, date: new Date().toISOString(), stats: finalStats };
+    setHistory((old) => {
+      const next = [result, ...old].slice(0, 8);
+      try { localStorage.setItem("toilet-royale-history", JSON.stringify(next)); } catch { /* Storage is optional. */ }
+      return next;
+    });
+    setScreen("result");
+  }, []);
+
+  const commitChoice = () => {
+    if (!selected || revealed) return;
+    setRevealed(true);
+  };
+
+  const nextScenario = () => {
+    if (!selected) return;
+    const nextAnswers = [...answers.filter((answer) => answer.scenarioId !== scenario.id), { scenarioId: scenario.id, choiceId: selected }];
+    setAnswers(nextAnswers);
+    if (index === scenarios.length - 1) {
+      finishGame(nextAnswers);
+    } else {
+      setIndex((value) => value + 1);
+      setSelected(null); setRevealed(false); setSeconds(20);
+    }
+  };
+
+  const shareResult = async () => {
+    const text = `I scored ${overall}/100 in Toilet Royale and got "${archetype.name}". ${archetype.roast} Play: ${window.location.origin}`;
+    try {
+      if (navigator.share) await navigator.share({ title: "My Toilet Royale verdict", text });
+      else if (navigator.clipboard) { await navigator.clipboard.writeText(text); setCopied(true); window.setTimeout(() => setCopied(false), 2200); }
+    } catch { /* User cancelled the native share sheet. */ }
+  };
+
+  const restart = () => { setScreen("home"); setIndex(0); setAnswers([]); setSelected(null); setRevealed(false); };
+
+  return (
+    <main className="relative min-h-screen overflow-hidden bg-[#f4f0e7]">
+      <div className="grain absolute inset-0 opacity-[.12]"/>
+      <div className="relative mx-auto flex min-h-screen w-full max-w-[1240px] flex-col px-5 pb-8 pt-5 sm:px-8 lg:px-12">
+        <header className="flex items-center justify-between border-b border-[#d9d2c4] pb-5">
+          <Logo/>
+          <div className="flex items-center gap-2 text-[10px] font-bold tracking-[.2em] text-[#77796f]"><span className="h-2 w-2 rounded-full bg-[#a4c53e]"/> BROWSER GAME / VOL. 01</div>
+        </header>
+
+        <AnimatePresence mode="wait">
+          {screen === "home" && <motion.section key="home" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: .35 }} className="grid flex-1 items-center gap-12 py-12 lg:grid-cols-[1.05fr_.95fr] lg:gap-16">
+            <div className="max-w-[620px]">
+              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#d5cebf] bg-white/60 px-3 py-2 text-[10px] font-bold tracking-[.18em]"><Sparkles size={13}/> A GAME OF QUESTIONABLE INSTINCTS</div>
+              <h1 className="display text-[clamp(4rem,10vw,8.5rem)] font-bold leading-[.82]">CHOOSE<br/><span className="text-[#8ca72d]">YOUR</span><br/>SPOT.</h1>
+              <p className="mt-8 max-w-md text-lg leading-relaxed text-[#62645b]">Ten awkward restroom scenarios. Forty questionable decisions. One verdict on your bathroom instincts.</p>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <button onClick={startGame} className="group inline-flex items-center gap-4 rounded-xl bg-[#171914] px-6 py-4 text-sm font-bold text-white shadow-lg transition hover:-translate-y-1 hover:bg-[#303329]">START THE ROYALE <ArrowRight size={17} className="transition group-hover:translate-x-1"/></button>
+                <button onClick={() => { const next = !timerEnabled; setTimerEnabled(next); localStorage.setItem("toilet-royale-timer", String(next)); }} className={`inline-flex items-center gap-2 rounded-xl border px-4 py-4 text-xs font-bold transition ${timerEnabled ? "border-[#a4c53e] bg-[#e9f2ca]" : "border-[#d5cebf] bg-white/50"}`}><Clock3 size={15}/> TIMER {timerEnabled ? "ON" : "OFF"}</button>
+              </div>
+              <div className="mt-10 flex items-center gap-6 border-t border-[#d9d2c4] pt-6 text-[10px] font-bold tracking-[.16em] text-[#77796f]"><span>10 SCENARIOS</span><span>·</span><span>2–5 MINUTES</span><span>·</span><span>NO SIGN-UP</span></div>
+            </div>
+            <div className="relative mx-auto w-full max-w-[570px]">
+              <div className="absolute -right-3 top-4 z-10 rotate-6 rounded-lg bg-[#d7f36a] px-4 py-3 shadow-lg"><div className="text-[9px] font-black tracking-[.2em]">DIGNITY IS OPTIONAL</div><div className="display text-2xl font-bold">YOU ARE NOT.</div></div>
+              <div className="panel-shadow overflow-hidden rounded-[28px] border border-white/70 bg-[#e8e1d3] p-2">
+                <SceneArt scene="office" className="h-auto w-full rounded-[22px]"/>
+                <div className="flex items-center justify-between px-4 py-4"><div><div className="text-[9px] font-bold tracking-[.2em] text-[#77796f]">THE OFFICE ENCOUNTER</div><div className="display mt-1 text-2xl font-bold">A familiar kind of pressure.</div></div><div className="grid h-12 w-12 place-items-center rounded-full bg-[#d7f36a]"><Gauge size={22}/></div></div>
+              </div>
+              <div className="absolute -bottom-6 -left-5 rounded-xl border border-[#ded7c9] bg-white px-4 py-3 shadow-xl"><div className="text-[9px] font-bold tracking-[.16em] text-[#77796f]">YOUR FINAL VERDICT</div><div className="display text-lg font-bold">RESTROOM ROYALTY?</div></div>
+            </div>
+          </motion.section>}
+
+          {screen === "game" && <motion.section key="game" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} className="mx-auto w-full max-w-[980px] flex-1 py-8">
+            <div className="mb-7 flex items-center justify-between gap-4"><button onClick={restart} className="inline-flex items-center gap-2 text-xs font-bold text-[#77796f] hover:text-[#171914]"><ArrowLeft size={15}/> QUIT ROUND</button><div className="text-[10px] font-black tracking-[.2em] text-[#77796f]">SCENARIO <span className="text-[#171914]">{String(index + 1).padStart(2, "0")}</span> / 10</div><div className="flex items-center gap-2 text-xs font-bold"><Clock3 size={14}/>{timerEnabled ? `00:${String(seconds).padStart(2, "0")}` : "NO TIMER"}</div></div>
+            <div className="mb-8 h-1.5 overflow-hidden rounded-full bg-[#e3ddcf]"><motion.div className="h-full rounded-full bg-[#a4c53e]" animate={{ width: `${((index + (revealed ? 1 : 0)) / scenarios.length) * 100}%` }} transition={{ duration: .45 }}/></div>
+            <div className="grid gap-7 lg:grid-cols-[.92fr_1.08fr]">
+              <div className="overflow-hidden rounded-[24px] border border-[#e0d9cb] bg-[#e8e1d3] p-2 shadow-card">
+                <SceneArt scene={scenario.scene} className="h-auto w-full rounded-[18px]"/>
+                <div className="flex items-center justify-between px-3 py-4"><span className="text-[9px] font-black tracking-[.18em] text-[#77796f]">{scenario.category}</span><span className={`rounded-full px-2.5 py-1 text-[9px] font-black tracking-[.12em] ${scenario.difficulty === "MILD" ? "bg-[#d7f36a]" : scenario.difficulty === "SPICY" ? "bg-[#f3c38e]" : "bg-[#e8b1a4]"}`}>{scenario.difficulty}</span></div>
+              </div>
+              <div>
+                <div className="text-[10px] font-black tracking-[.2em] text-[#8ca72d]">THE SITUATION</div>
+                <h2 className="display mt-2 text-4xl font-bold leading-[.98] sm:text-5xl">{scenario.title}</h2>
+                <p className="mt-5 text-[15px] leading-7 text-[#62645b]">{scenario.setup}</p>
+                <div className="mt-4 flex gap-3 rounded-xl border border-[#e0d9cb] bg-white/55 p-3.5"><Info size={17} className="mt-0.5 shrink-0 text-[#8ca72d]"/><p className="text-xs leading-5 text-[#62645b]"><strong className="text-[#171914]">Plot twist: </strong>{scenario.twist}</p></div>
+                {!revealed ? <div className="mt-6 space-y-2.5">
+                  <div className="mb-3 text-[10px] font-black tracking-[.2em] text-[#77796f]">WHAT'S YOUR MOVE?</div>
+                  {scenario.choices.map((choice, i) => <button key={choice.id} onClick={() => setSelected(choice.id)} className={`choice-button flex w-full items-center gap-3 rounded-xl border p-3.5 text-left ${selected === choice.id ? "border-[#a4c53e] bg-[#edf4d9] shadow-[0_0_0_2px_rgba(164,197,62,.15)]" : "border-[#ded7c9] bg-white/65 hover:border-[#aebc7c]"}`}><span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg text-xs font-black ${selected === choice.id ? "bg-[#d7f36a]" : "bg-[#eee9df]"}`}>{String.fromCharCode(65 + i)}</span><span className="min-w-0 flex-1"><span className="block text-sm font-bold">{choice.label}</span><span className="mt-0.5 block text-xs text-[#77796f]">{choice.detail}</span></span>{selected === choice.id && <Check size={17} className="text-[#78921e]"/>}</button>)}
+                  <button disabled={!selected} onClick={commitChoice} className="mt-3 flex w-full items-center justify-center gap-3 rounded-xl bg-[#171914] px-5 py-4 text-sm font-bold text-white transition hover:bg-[#303329] disabled:cursor-not-allowed disabled:opacity-35">LOCK IN MY DECISION <ArrowRight size={16}/></button>
+                </div> : <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mt-6 rounded-2xl border border-[#cbd99b] bg-[#edf4d9] p-5">
+                  <div className="flex items-center gap-2 text-[9px] font-black tracking-[.2em] text-[#70851f]"><Sparkles size={13}/> CONSEQUENCE UNLOCKED</div>
+                  <h3 className="display mt-3 text-2xl font-bold">{currentChoice?.outcomeTitle ?? "The clock has made the choice."}</h3>
+                  <p className="mt-2 text-sm leading-6 text-[#62645b]">{currentChoice?.outcome ?? "Time ran out. Your instinct chose the fallback option. We hope it was worth it."}</p>
+                  {currentChoice && <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">{(Object.keys(statLabels) as StatKey[]).map((key) => <div key={key} className="rounded-lg bg-white/70 p-2.5"><div className="text-[9px] font-bold text-[#77796f]">{statLabels[key]}</div><div className={`mt-1 text-sm font-black ${currentChoice.scores[key] >= 0 ? "text-[#607b19]" : "text-[#b65c4a]"}`}>{currentChoice.scores[key] > 0 ? "+" : ""}{currentChoice.scores[key]}</div></div>)}</div>}
+                  <button onClick={nextScenario} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#171914] px-5 py-4 text-sm font-bold text-white hover:bg-[#303329]">{index === 9 ? "REVEAL MY VERDICT" : "NEXT SCENARIO"} <ArrowRight size={16}/></button>
+                </motion.div>}
+              </div>
+            </div>
+          </motion.section>}
+
+          {screen === "result" && <motion.section key="result" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mx-auto w-full max-w-[900px] flex-1 py-10">
+            <div className="text-center"><div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-[#d7f36a]"><Trophy size={27}/></div><div className="text-[10px] font-black tracking-[.25em] text-[#77796f]">THE ROYALE RESULTS ARE IN</div><h1 className="display mt-3 text-5xl font-bold sm:text-7xl">YOUR DIGNITY.<br/><span className="text-[#8ca72d]">OUR VERDICT.</span></h1></div>
+            <div className="panel-shadow mx-auto mt-9 max-w-[700px] overflow-hidden rounded-[26px] border border-white/70 bg-white/70">
+              <div className="bg-[#171914] px-6 py-8 text-center text-white sm:px-10"><div className="text-[9px] font-black tracking-[.25em] text-[#d7f36a]">YOUR RESTROOM PERSONA</div><div className="display mt-3 text-4xl font-bold sm:text-5xl">{archetype.name}</div><p className="mt-2 text-sm text-white/60">{archetype.subtitle}</p><div className="mt-7 flex items-end justify-center gap-2"><span className="display text-7xl font-bold text-[#d7f36a]">{overall}</span><span className="mb-2 text-sm font-bold text-white/50">/ 100</span></div><div className="mt-5 inline-flex rounded-full border border-white/15 px-4 py-2 text-xs italic text-white/75">"{archetype.roast}"</div></div>
+              <div className="grid gap-8 p-6 sm:grid-cols-[1fr_1fr] sm:p-9"><div><div className="mb-4 text-[10px] font-black tracking-[.2em] text-[#77796f]">YOUR STATS</div><div className="space-y-5"><Meter label="DIGNITY" value={stats.dignity} color="#9dbb37"/><Meter label="BRO CODE" value={stats.broCode} color="#7196a4"/><Meter label="SURVIVAL" value={stats.survival} color="#d49b64"/><Meter label="CONFIDENCE" value={stats.confidence} color="#a18cc5"/></div></div><div className="flex flex-col justify-between"><div><div className="mb-3 text-[10px] font-black tracking-[.2em] text-[#77796f]">THE OFFICIAL ASSESSMENT</div><p className="text-sm leading-7 text-[#62645b]">{archetype.description}</p></div><div className="mt-6 rounded-xl bg-[#f0ecdf] p-4"><div className="text-[9px] font-black tracking-[.18em] text-[#77796f]">YOUR CAMPAIGN</div><div className="display mt-1 text-2xl font-bold">10 / 10</div><div className="text-xs text-[#77796f]">Scenarios survived. Mostly.</div></div></div></div>
+              <div className="flex flex-col gap-3 border-t border-[#e4ded1] p-5 sm:flex-row"><button onClick={shareResult} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#171914] px-5 py-4 text-sm font-bold text-white hover:bg-[#303329]"><Share2 size={16}/>{copied ? "COPIED TO CLIPBOARD" : "SHARE MY VERDICT"}</button><button onClick={restart} className="flex items-center justify-center gap-2 rounded-xl border border-[#ded7c9] px-5 py-4 text-sm font-bold hover:bg-[#f4f0e7]"><RotateCcw size={16}/> PLAY AGAIN</button></div>
+            </div>
+            {history.length > 0 && <div className="mx-auto mt-8 max-w-[700px]"><div className="mb-3 flex items-center gap-2 text-[10px] font-black tracking-[.2em] text-[#77796f]"><History size={14}/> RECENT VERDICTS</div><div className="space-y-2">{history.slice(0, 3).map((item, i) => <div key={item.date + i} className="flex items-center justify-between rounded-xl border border-[#ded7c9] bg-white/45 px-4 py-3 text-xs"><span className="font-bold">{item.archetype}</span><span className="tabular-nums text-[#77796f]">{item.score}/100 · {new Date(item.date).toLocaleDateString()}</span></div>)}</div></div>}
+          </motion.section>}
+        </AnimatePresence>
+        <footer className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[#d9d2c4] pt-5 text-[9px] font-bold tracking-[.18em] text-[#89897f]"><span>TOILET ROYALE © 2026</span><span>MADE FOR MEN WITH IMPOSSIBLE DECISIONS.</span><button onClick={() => setSoundOn(!soundOn)} className="inline-flex items-center gap-1.5 hover:text-[#171914]">{soundOn ? <Volume2 size={13}/> : <VolumeX size={13}/>} SOUND {soundOn ? "ON" : "OFF"}</button></footer>
+      </div>
+    </main>
+  );
+}
