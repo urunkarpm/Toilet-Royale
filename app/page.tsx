@@ -69,6 +69,8 @@ function InteractiveRestroom({ choices, selected, onSelect }: { choices: Scenari
         {/* Background restroom users: fully clothed, with a playful animated water stream. */}
         {[{x:168,shirt:"#7c9181",pants:"#454a43",delay:"0s"},{x:512,shirt:"#b68b70",pants:"#4b4c55",delay:"-.8s"}].map((person) => (
           <g key={person.x} transform={`translate(${person.x} 0)`}>
+            <path d="M-25 194h50l-4 12v34q0 14-21 14t-21-14v-34z" fill="#f7f3ea" stroke="#aab4aa" strokeWidth="2.5"/>
+            <path d="M-14 205h28v28q0 8-14 8t-14-8z" fill="#d5e2df"/>
             <ellipse cx="0" cy="267" rx="29" ry="6" fill="#8d877b" opacity=".25"/>
             <g className="restroom-person" style={{transformOrigin:"0px 190px",animationDelay:person.delay}}>
               <circle cx="0" cy="112" r="17" fill="#b77f5e"/>
@@ -87,27 +89,30 @@ function InteractiveRestroom({ choices, selected, onSelect }: { choices: Scenari
           const x = positions[index];
           const active = selected === choice.id;
           return (
-            <g key={choice.id} role="button" tabIndex={0} aria-label={`Choose urinal ${index + 1}: ${choice.label}`} aria-pressed={active}
-              onClick={() => onSelect(choice.id)}
-              onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelect(choice.id); } }}
-              className="urinal-target" style={{cursor:"pointer",outline:"none"}}>
-              <rect x={x-68} y="226" width="136" height="182" rx="18" fill={active ? "#d7f36a" : "#f7f3ea"} opacity={active ? ".34" : ".12"} stroke={active ? "#829d29" : "#c5bcad"} strokeWidth={active ? "3" : "1.5"} strokeDasharray={active ? "0" : "5 6"}/>
+            <g key={choice.id}>
+              <ellipse cx={x} cy="365" rx="31" ry="7" fill="#8d877b" opacity=".2"/>
               <g filter={active ? "url(#selected-glow)" : undefined}>
-                <path d={`M${x-30} 244h60l-5 18q-1 5-7 8v53q0 19-18 19t-18-19v-53q-6-3-7-8z`}
-                  fill={active ? "#faffeb" : "url(#porcelain)"} stroke={active ? "#78921e" : "#9da99f"} strokeWidth={active ? "4" : "3"}/>
-                <path d={`M${x-17} 269h34v48q0 10-17 10t-17-10z`} fill={active ? "#dcebb0" : "#d5e2df"} opacity=".9"/>
-                <path d={`M${x-14} 282h28`} stroke="#a9bcb8" strokeWidth="3" strokeLinecap="round"/>
-                <path d={`M${x-8} 343v9m16-9v9`} stroke="#9da99f" strokeWidth="4" strokeLinecap="round"/>
+                <path
+                  d={`M${x-30} 244h60l-5 18q-1 5-7 8v53q0 19-18 19t-18-19v-53q-6-3-7-8z`}
+                  fill={active ? "#faffeb" : "url(#porcelain)"} stroke={active ? "#78921e" : "#9da99f"} strokeWidth={active ? "5" : "3"}
+                  className="urinal-target" role="button" tabIndex={0} focusable="true" aria-label={`Choose spot ${index + 1}: ${choice.label}`} aria-pressed={active}
+                  onClick={() => onSelect(choice.id)}
+                  onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelect(choice.id); } }}
+                >
+                  <title>{choice.label}</title>
+                </path>
+                <path d={`M${x-17} 269h34v48q0 10-17 10t-17-10z`} fill={active ? "#dcebb0" : "#d5e2df"} opacity=".9" pointerEvents="none"/>
+                <path d={`M${x-14} 282h28`} stroke="#a9bcb8" strokeWidth="3" strokeLinecap="round" pointerEvents="none"/>
+                <path d={`M${x-8} 343v9m16-9v9`} stroke="#9da99f" strokeWidth="4" strokeLinecap="round" pointerEvents="none"/>
               </g>
-              <circle cx={x} cy="238" r="12" fill={active ? "#d7f36a" : "#e5dfd3"} stroke={active ? "#78921e" : "#c5bcad"} strokeWidth="1.5"/>
-              <text x={x} y="242" textAnchor="middle" fill="#3d4431" fontSize="10" fontWeight="900">{index+1}</text>
-              <text x={x} y="382" textAnchor="middle" fill="#24261f" fontSize="11" fontWeight="800">{`SPOT ${index+1}`}</text>
-              {active && <g><rect x={x-48} y="388" width="96" height="23" rx="11" fill="#171914"/><text x={x} y="403" textAnchor="middle" fill="#d7f36a" fontSize="9" fontWeight="900" letterSpacing="1">YOUR PICK</text></g>}
-              <rect x={x-68} y="226" width="136" height="182" rx="18" fill="transparent"/>
+              <circle cx={x} cy="238" r="12" fill={active ? "#d7f36a" : "#e5dfd3"} stroke={active ? "#78921e" : "#c5bcad"} strokeWidth="1.5" pointerEvents="none"/>
+              <text x={x} y="242" textAnchor="middle" fill="#3d4431" fontSize="10" fontWeight="900" pointerEvents="none">{index+1}</text>
+              <text x={x} y="382" textAnchor="middle" fill="#24261f" fontSize="11" fontWeight="800" pointerEvents="none">{`SPOT ${index+1}`}</text>
+              {active && <g pointerEvents="none"><rect x={x-48} y="388" width="96" height="23" rx="11" fill="#171914"/><text x={x} y="403" textAnchor="middle" fill="#d7f36a" fontSize="9" fontWeight="900" letterSpacing="1">YOUR PICK</text></g>}
             </g>
           );
         })}
-        <text x="340" y="430" textAnchor="middle" fill="#77796f" fontSize="10" fontWeight="800" letterSpacing="2">TAP A FIXTURE TO CLAIM YOUR SPOT</text>
+        <text x="340" y="430" textAnchor="middle" fill="#77796f" fontSize="10" fontWeight="800" letterSpacing="2">TAP A URINAL TO CLAIM YOUR SPOT</text>
       </svg>
       <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3 text-[10px] font-bold tracking-[.12em] text-[#77796f]">
         <span>{selected ? choices.find((choice) => choice.id === selected)?.label : "FOUR SPOTS. ONE DECISION."}</span>
